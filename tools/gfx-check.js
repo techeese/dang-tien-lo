@@ -62,6 +62,19 @@ const path = require('path');
     await page.evaluate(() => { DTL_DEBUG.Scene.pulse('duel', 3, 0.95, 1, () => {}); }); await page.waitForTimeout(900); await shot('14-ty-thi'); await page.evaluate(() => DTL_DEBUG.Scene.cancelPulse());
     await page.evaluate(() => { const S = TD.S; S.tm.on = false; S.mh.list = []; S.pt.lv = {}; S.st.seen = {}; }); await page.waitForTimeout(400);
   });
+  await step('linh thú: trứng rồi thú hiện trên cảnh 3D, lớn hơn sau khi hóa hình, lao ra lúc giao chiến', async () => {
+    const st = () => page.evaluate(() => { const m = DTL_DEBUG.Scene.debug.three.scene.getObjectByName('pet'); if (!m) return null; const cv = m.material.map.image, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let k = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 60) k++; return [m.visible, k, +m.position.x.toFixed(2), +m.scale.y.toFixed(2)]; });
+    let a = await st(); if (!a) throw new Error('cảnh 3D không có tấm hình linh thú'); if (a[0]) throw new Error('chưa có thú mà tấm hình đã hiện: ' + a);
+    await page.evaluate(() => { const S = TD.S; S.stage = Math.max(S.stage, 10); TD.ltPick('ho'); S.lt.egg.w = 80; DTL_DEBUG.Scene.setRealm(1); DTL_DEBUG.Scene.path = null; }); await page.waitForTimeout(1200);
+    a = await st(); if (!a[0] || a[1] < 120) throw new Error('trứng không hiện trên cảnh: ' + a); await shot('17-trung');
+    await page.evaluate(() => { const S = TD.S; S.lt.egg.w = 100; TD.ltHatchStart(); TD.ltHatchFinish([2, 2, 2, 2, 2, 2]); }); await page.waitForTimeout(1200);
+    const b = await st(); if (!b[0] || b[1] < 300 || !(b[3] > a[3])) throw new Error('thú không hiện, hoặc không lớn hơn quả trứng: ' + b + ' so với ' + a); await shot('18-linh-thu');
+    await page.evaluate(() => { Object.assign(TD.S.lt.b, {st: 3, lv: 50, bond: 100}); DTL_DEBUG.Scene.setRealm(6); }); await page.waitForTimeout(1200);
+    const c = await st(); if (!(c[3] > b[3]) || !(c[1] > b[1])) throw new Error('hóa hình xong mà hình không lớn hơn: ' + c + ' so với ' + b); await shot('19-than-thu');
+    const xs = await page.evaluate(() => new Promise(ok => { const m = DTL_DEBUG.Scene.debug.three.scene.getObjectByName('pet'), x0 = m.position.x; let lo = x0, k = 0; DTL_DEBUG.Scene.fight({type: 'b', win: true, zone: 2, lt: 'ho'}); const loop = () => { lo = Math.min(lo, m.position.x); if (++k < 70) requestAnimationFrame(loop); else ok([+x0.toFixed(2), +lo.toFixed(2)]); }; requestAnimationFrame(loop); }));
+    console.log('      tấm hình: trứng', a.join('/'), '| ấu thú', b.join('/'), '| thần thú', c.join('/'), '| lúc lao ra x từ', xs[0], 'tới', xs[1]); if (!(xs[1] < xs[0] - 0.4)) throw new Error('giao chiến mà hồ không lao ra: ' + xs);
+    await page.waitForTimeout(1300);
+  });
   await step('đổi cỡ khung (mở rộng cảnh) không vỡ hình', async () => {
     await page.evaluate(() => { document.querySelector('#app').classList.add('big'); DTL_DEBUG.Scene.resize(); }); await page.waitForTimeout(700); await shot('10-khung-lon');
     await page.evaluate(() => { document.querySelector('#app').classList.remove('big'); DTL_DEBUG.Scene.resize(); }); await page.waitForTimeout(400);

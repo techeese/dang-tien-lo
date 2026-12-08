@@ -41,6 +41,9 @@ const Sfx = (() => {
     sheet: t => pluck(hz(PENTA[1] + 12), t, 0.05, fxG),
     coin: t => { bell(hz(31), t, 0.08, 0.25); bell(hz(36), t + 0.07, 0.08, 0.35); },
     story: t => { pluck(hz(0), t, 0.12, fxG); pluck(hz(7), t + 0.28, 0.09, fxG); pluck(hz(12), t + 0.62, 0.07, fxG); },
+    /* linh thú: mỗi loài một tiếng (hồ kêu hai tiếng cao, quy ậm ừ trầm, lộc ngân như chuông nhỏ); và tiếng vỏ trứng nứt */
+    pet: (t, k) => { if (k === 'quy') { tone(196, t, 0.16, 0.14, 'triangle', null, 150); tone(165, t + 0.15, 0.22, 0.12, 'triangle', null, 128); } else if (k === 'loc') { bell(hz(24), t, 0.1, 0.4); bell(hz(28), t + 0.11, 0.08, 0.55); } else { tone(740, t, 0.07, 0.11, 'triangle', null, 1040); tone(880, t + 0.1, 0.09, 0.11, 'triangle', null, 1320); } },
+    hatch: t => { noise(t, 0.04, 0.24, 'highpass', 2500, 0, 0.7); noise(t + 0.13, 0.05, 0.28, 'highpass', 2000, 0, 0.7); noise(t + 0.3, 0.09, 0.3, 'bandpass', 1500, 600, 1); [0, 2, 4].forEach((k, i) => bell(hz(12 + PENTA[k]), t + 0.44 + 0.1 * i, 0.11, 0.9)); },
     ach: t => { [0, 2, 4, 5].forEach((k, i) => bell(hz(12 + PENTA[k % 5] + (k >= 5 ? 12 : 0)), t + 0.09 * i, 0.12, 0.8)); },
     end: t => { [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => pluck(hz(PENTA[k % 5] + 12 * Math.floor(k / 5)), t + 0.34 * i, 0.12, fxG)); gong(hz(-12), t + 2.4, 0.25, 3); }
   };

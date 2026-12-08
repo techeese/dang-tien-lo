@@ -15,6 +15,7 @@ Dựng ngày 2026-12-08 cho dự án Đăng Tiên Lộ. Mục đích: mỗi khi 
 | `rut-ra/y-ban-0.6.json` | Tám ý của bản 0.6 (truyện ký, cốt truyện chia hồi, nhiều kết cục, di sản qua các đời...): mỗi ý có ở bao nhiêu game, mẫu tìm đã dùng, 12 kho nhắc nhiều nhất | Bản 0.6; làm mẫu khi cần đếm một ý mới |
 | `rut-ra/y-ban-0.7.json` | Tám ý của bản 0.7 (đấu với ảnh của người chơi khác, mã chia sẻ, đấu đồng cảnh, chiến báo, bạn bè, lượt thách đấu, đấu với chính mình, chống gian lận), cùng định dạng | Bản 0.7 |
 | `rut-ra/y-ban-0.8.json` | Chín ý của bản 0.8 (three.js, Pixi hay Phaser, bộ máy game lớn, tự vẽ Canvas 2D, âm thanh, âm thanh tự tổng hợp, thành tựu, thành tựu có thưởng, danh hiệu), cùng định dạng | Bản 0.8 |
+| `rut-ra/y-ban-0.9.json` | Mười hai ý của bản 0.9 về linh thú (nuôi thú nói chung, trứng và ấp nở, tiến hóa, cho ăn, độ thân mật, thú ra trận, bắt thú hoang, sai thú đi tìm bảo, thú cưỡi, thú theo chủ qua luân hồi, kỹ năng thú, thú chết), cùng định dạng | Bản 0.9 |
 | `game/game-thuong-mai.md` | Ghi chép về các game thương mại lớn, có link nguồn | Xem người chơi khen chê gì |
 | `doi-chieu/` | Mỗi bản một tệp: từng ý tưởng, bằng chứng, kết luận | Xem vì sao một quyết định được đưa ra |
 | `cong-cu/` | Các tệp lệnh đã dùng để tìm, tải và quét. `dem_y.py` đếm nhanh một ý bất kỳ theo từ khóa; `soi_y.py` mở vài chỗ khớp ngẫu nhiên của một ý để xem từ khóa bắt đúng hay sai | Dựng lại kho, đếm ý mới |

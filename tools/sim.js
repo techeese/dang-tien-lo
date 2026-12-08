@@ -1,6 +1,7 @@
 // Mô phỏng cân bằng: người chơi giả lập theo từng đạo lộ, có xung quan, đỡ lôi, bí cảnh, môn hạ, pháp tắc, tông môn, Thiên Kiêu Bảng, Lôi Đài.
 // Dùng: node tools/sim.js <core.js> [stage đích] [số lần chạy] [danh sách cấu hình, vd none,kiem,dan,the,tran]
-// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:all|bare|nobc|nomh|nopt|notm|noth|nold[:cốt truyện]]]]]
+// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:all|bare|nobc|nomh|nopt|notm|noth|nold|nolt[:cốt truyện]]]]]
+// Linh thú: Kiếm tu nuôi Hồ, Thể và Trận tu nuôi Quy, còn lại nuôi Lộc; đặt SIM_LT=ho|quy|loc để ép một loài. Đời sau (cốt truyện có chữ số) thì có cố nhân chờ sẵn.
 // Cốt truyện: mix (chọn ngẫu nhiên), t, d hoặc c (luôn theo tình, đạo, chấp), kèm một chữ số là số đời đã qua. Ví dụ kiem:casual:active:2:all:t1 = đời thứ hai, thiên về tình.
 // Đặt TH_CAL=1 để in hệ số sức chiến đấu của người chơi theo từng tiểu cảnh giới (dùng cho hai bảng TH_CL, TH_CH trong core.js)
 const fs = require('fs'), vm = require('vm');
@@ -19,13 +20,15 @@ const pick = p => { const x = Math.random(); return x < p[0] ? 0 : x < p[0] + p[
 function run(cfg) {
   const TD = mk(); TD.load(null);
   let S = TD.S; S.rerolls = 9999;
-  if (cfg.lives) { S.meta.lives = cfg.lives; S.meta.fruit = {den: 1}; S.meta.ends = {den: 1}; S.meta.clues = {1: 1, 2: 1}; }   // đời trước: giữ đèn, đã tìm được hai manh mối
+  if (cfg.lives) { S.meta.lives = cfg.lives; S.meta.fruit = {den: 1}; S.meta.ends = {den: 1}; S.meta.clues = {1: 1, 2: 1}; if (cfg.lt !== false) S.meta.lt = {k: cfg.ltKind, name: 'Cố Nhân', q: 2, lv: 40, bond: 100, st: 2, n: cfg.lives - 1}; }   // đời trước: giữ đèn, đã tìm được hai manh mối
   do { TD.rollChar(); } while (S.root.g !== cfg.grade);
   S.attr = {ngo: 5 + Math.min(2, cfg.lives || 0), van: 5, cot: 5}; S.rerolls = 0; TD.begin('Sim'); S = TD.S;
   const sk = SKILL[cfg.skill], active = cfg.mode === 'active';
-  const reached = {0: 0}, snap = {}, info = {fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0, thD: 0, thW: 0, thGift: 0, thTalk: 0, ldD: 0, ldW: 0, ldPaid: 0, ldSec: 0, endOpen: [], end: '', hoi: {}};
+  const reached = {0: 0}, snap = {}, info = {coreIn: 0, ltRes: 0, ltFed: 0, ltEvo: [], ltHatch: 0, fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0, thD: 0, thW: 0, thGift: 0, thTalk: 0, ldD: 0, ldW: 0, ldPaid: 0, ldSec: 0, endOpen: [], end: '', hoi: {}};
   let t = 0; const maxT = 70 * 3600; let oi = 0;
+  let core0 = 0;
   while (t < maxT && S.stage < TARGET) {
+    if (S.mats.core > core0) info.coreIn += S.mats.core - core0; core0 = S.mats.core;   // yêu đan kiếm được (để biết giá hóa hình nặng nhẹ ra sao)
     TD.tick(1, false); t++;
     if (S.evPending) { const ev = TD.nextEvent(); const i = ev.opts.findIndex(o => !o.off); TD.chooseEvent(i < 0 ? ev.opts.length - 1 : i); }
     if (TD.storyInfo().due) story(TD, S, cfg, info, t);   // cốt truyện: hồi nào tới lượt thì đọc và chọn
@@ -44,8 +47,9 @@ function run(cfg) {
     if (S.pills.bn > 0 && !TD.usePill('bn').err) info.bn++;
     if (t % 5 === 0) {
       const wantBn = S.path === 'dan' && S.sk.d4 && S.cave.dl >= 2 && S.boiNguyen + S.pills.bn < 10 * S.sk.d4;
-      if (wantBn) TD.craft('bn');
-      for (const id of ['tk', 'hx', 'pc']) { if (wantBn && id === 'tk' && t % 15 !== 0) continue; if (id === 'hx' && S.pills.hx >= 6) continue; if (id === 'pc' && S.pills.pc >= 1) continue; let n = 0; while (n++ < 3 && TD.craft(id).ok) {} }
+      const ev0 = cfg.lt !== false && S.lt.b ? TD.ltInfo().b.evo : null, saveCore = !!ev0 && ev0.lvOk && ev0.realmOk && !ev0.coreOk;   // thú đã đủ lớn để hóa hình mà thiếu yêu đan: tạm ngừng luyện những thứ tốn yêu đan
+      if (wantBn && !saveCore) TD.craft('bn');
+      for (const id of ['tk', 'hx', 'pc']) { if (saveCore && id !== 'hx') continue; if (wantBn && id === 'tk' && t % 15 !== 0) continue; if (id === 'hx' && S.pills.hx >= 6) continue; if (id === 'pc' && S.pills.pc >= 1) continue; let n = 0; while (n++ < 3 && TD.craft(id).ok) {} }
       spend(TD, S, cfg);
     }
     // bí cảnh: có lệnh bài và đang khỏe thì đi
@@ -96,6 +100,23 @@ function run(cfg) {
         if (tg) { const r = TD.ldDuel(tg.id, true, [pick(sk), pick(sk), pick(sk)]); info.ldD++; if (r.win) info.ldW++; if (r.paid) { info.ldPaid++; info.ldSec += r.tu / TD.rate(); } }
       }
     }
+    // linh thú: nhận trứng (hoặc nhận lại cố nhân), ấp, cho ăn món ưa khi dư, cộng minh khi có lượt, hóa hình khi đủ điều kiện
+    if (cfg.lt !== false && t % 7 === 3 && !S.kiep && !S.bc.run) {
+      const li = TD.ltInfo();
+      if (li.state === 'old') TD.ltReunion(true);
+      else if (li.state === 'offer') TD.ltPick(cfg.ltKind);
+      else if (li.state === 'egg' && li.egg.ready) { const st = TD.ltHatchStart(); if (st.ok) { const h = []; for (let i = 0; i < st.n; i++) h.push(pick(sk)); TD.ltHatchFinish(h); info.ltHatch = t; } }
+      else if (li.state === 'beast') {
+        const lb = li.b;
+        if (lb.hurt && S.pills.hx >= 4) TD.ltHeal();
+        if (lb.evo && lb.evo.ok) { const st = TD.ltEvoStart(); if (st.ok) { const h = []; for (let i = 0; i < st.n; i++) h.push(pick(sk)); const o = TD.ltEvoFinish(h); if (o && !o.err) info.ltEvo.push(Math.round(t / 60)); } }
+        else if (li.ch > 0 && !lb.hurt && (active || t % 600 < 7)) { const st = TD.ltResStart(); if (st.ok) { const h = []; for (let i = 0; i < st.n; i++) h.push(pick(sk)); TD.ltResFinish(h); info.ltRes++; } }
+        if (!lb.capped && !lb.top && lb.full < 40 && (active || t % 600 < 7)) {   // cho ăn món ưa, chừa lại phần cho hóa hình, luyện đan và xây điện
+          const keep = {herb: 60, core: (lb.evo ? lb.evo.core : 0) + 20, ore: 60}[lb.favId], f = li.foods.find(x => x.id === lb.favId), n = Math.min(f.max, Math.floor(f.have - keep));
+          if (n > 0) { const r = TD.ltFeed(lb.favId, n); if (r.ok) info.ltFed += r.n; }
+        }
+      }
+    }
     // lịch luyện
     const gap = S.path === 'kiem' && S.sk.k2 ? (S.sk.k2 === 3 ? 2 : 3) : 3;
     if (S.stage >= 1 && t % gap === 0 && (active || t % 9 === 0) && !(kiepSoon && S.hpf < 0.97)) hunt(TD, S);
@@ -117,7 +138,7 @@ function run(cfg) {
         const r = TD.tryBreak(false, bonus); if (r && !r.ok) info.fails++;
       }
     }
-    if (reached[S.stage] == null) { reached[S.stage] = t; snap[S.stage] = {mult: TD.rate() / Math.pow(4, TD.stageInfo(S.stage).r), age: S.age, life: TD.lifeMax(), cave: {...S.cave}, tech: {...S.tech}, zoneMax: S.zoneMax, zone: S.zone, kiz: TD.kiZone(), stones: S.stones, hx: S.pills.hx}; }
+    if (reached[S.stage] == null) { reached[S.stage] = t; snap[S.stage] = {mult: TD.rate() / Math.pow(4, TD.stageInfo(S.stage).r), age: S.age, life: TD.lifeMax(), cave: {...S.cave}, tech: {...S.tech}, zoneMax: S.zoneMax, zone: S.zone, kiz: TD.kiZone(), stones: S.stones, hx: S.pills.hx, lt: S.lt.b ? `${S.lt.b.lv}/${S.lt.b.st}/${Math.floor(S.lt.b.bond)}/${TD.ltInfo().b.pow.toFixed(2)}` : S.lt.egg ? 'trứng' : '-'}; }
     if (S.stage >= 6 && snap[S.stage] && snap[S.stage].rho == null) { const pr = TD.ldProbe(); snap[S.stage].rho = pr.c / pr.ref; snap[S.stage].k = pr.k; }   // sức của người chơi so với mặt bằng Lôi Đài lúc vừa tới tiểu cảnh giới này
     if (process.env.TH_CAL && snap[S.stage] && snap[S.stage].ce == null) {   // hệ số c để một đối thủ 100·P·c máu, 12·P·c công là ngang ngửa với người chơi lúc vừa tới tiểu cảnh giới này
       const P = TD.power(S.stage); let lo = 0.05, hi = 400; const hp0 = S.hpf; S.hpf = 1;
@@ -199,7 +220,7 @@ const MARK = [5, 9, 13, 17, 21, 25, 29, 33, 37, 38].filter(s => s <= TARGET);
 const rows = [], steps = [];   // SIM_STEPS=1: in thêm số phút của từng tiểu cảnh giới, để soi quãng nào chậm bất thường
 for (const w of WHICH) {
   const [p, skill = 'casual', mode = 'active', grade = '2', bc = 'bc', st = 'mix'] = w.split(':');
-  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare', ld: bc !== 'nold' && bc !== 'bare', story: st.replace(/\d/g, '') || 'mix', lives: +(st.match(/\d/) || [0])[0]};
+  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare', ld: bc !== 'nold' && bc !== 'bare', lt: bc !== 'nolt' && bc !== 'bare', ltKind: process.env.SIM_LT || ({kiem: 'ho', the: 'quy', tran: 'quy'})[p] || 'loc', story: st.replace(/\d/g, '') || 'mix', lives: +(st.match(/\d/) || [0])[0]};
   const runs = []; for (let i = 0; i < RUNS; i++) runs.push(run(cfg));
   const TD = runs[0].TD, r0 = runs[0];
   const times = MARK.map(s => { const ts = runs.map(r => r.reached[s]).filter(x => x != null); return ts.length === RUNS ? (med(ts) / 60).toFixed(0) : ts.length ? '(' + (med(ts) / 60).toFixed(0) + ')' : '—'; });
@@ -221,6 +242,7 @@ for (const w of WHICH) {
       + ` · kết cục mở trong ${runs.length} lần: ${END_PREF.filter(e => cnt[e]).map(e => e + ' ' + cnt[e]).join(', ') || 'chưa tới'} · đã chọn ${runs.map(r => r.info.end || '-').join(',')}`); }
   { const col = s => { const xs = runs.map(r => r.snap[s] && r.snap[s].rho).filter(x => x != null); return xs.length ? med(xs).toFixed(2) : '-'; };
     ex.push(`\n    lôi đài: sức so với mặt bằng tại mốc ${MARK.map(col).join(' ')} · tay nghề nhịp ${r0.TD.ldProbe().k}` + (cfg.ld ? ` · ${runs.map(r => r.info.ldW + '/' + r.info.ldD).join(', ')} trận thắng · có thưởng ${runs.map(r => r.info.ldPaid).join(', ')} · thưởng cả đời bằng ${runs.map(r => (r.info.ldSec / 60).toFixed(0)).join(', ')} phút tu luyện` : ' · không lên đài')); }
+  if (cfg.lt) { const b = r0.TD.S.lt.b; ex.push(`\n    linh thú (${cfg.ltKind}): cấp/hình thái/độ thân/sức tại mốc ${MARK.map(s => r0.snap[s] ? r0.snap[s].lt : '-').join(' ')} · nở phút ${Math.round(r0.info.ltHatch / 60)} · hóa hình phút ${r0.info.ltEvo.join(',') || '—'} · cộng minh ${r0.info.ltRes} buổi · ăn ${r0.info.ltFed} phần · yêu đan kiếm được cả đời ${runs.map(r => Math.round(r.info.coreIn)).join(', ')} · số lần hóa hình ${runs.map(r => r.info.ltEvo.length).join('')} · cuối đời ${b ? 'cấp ' + b.lv + ', ' + r0.TD.ltInfo().b.form + ', tư chất ' + r0.TD.ltInfo().b.qName + ', ' + r0.TD.ltInfo().b.fx.join(', ') : 'không có'}`); }
   if (process.env.CK_DUMP) console.log('\n===== TRUYỆN KÝ ' + w + ' =====\n' + r0.TD.chronicle().plain + '\n');
   if (r0.TD.S.pt.n) ex.push('pháp tắc ' + JSON.stringify(r0.TD.S.pt.lv) + ' sau ' + r0.TD.S.pt.n + ' buổi');
   if (r0.TD.S.mh.list.length) ex.push('đệ tử ' + r0.TD.S.mh.list.map(d => d.lv + ':' + d.job).join(','));

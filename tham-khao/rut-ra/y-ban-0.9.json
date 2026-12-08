@@ -1,0 +1,784 @@
+{
+ "nguong": 3,
+ "so_game": 725,
+ "y": [
+  {
+   "ma": "linh_thu",
+   "ten": "Linh thú, linh sủng (có nuôi thú nói chung)",
+   "mau": "灵兽|灵宠|宠物|妖宠|linh thú|linh sủng|thú cưng|spirit beast|spirit pet|\\bpets?\\b",
+   "so": 344,
+   "phan_tram": 47,
+   "kho_nhieu_nhat": [
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     12283,
+     "docs/GAMEPLAY.md"
+    ],
+    [
+     "deppinthesky128__wdcs-guaji",
+     3246,
+     "docs/reports/Development Record/规划第十一卷世界观 (4).md"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     2412,
+     "archive/backend_legacy/server/src/pet/pet-system.ts"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     2025,
+     "srv/index_v28.ts"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     1883,
+     "docs/combat-v6-shituoling-integration-plan.md"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     1733,
+     "domains/ui/renderers/pet.js"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     1714,
+     "nonebot_plugin_xiuxian_2/features/pet/presentation/pet_commands.py"
+    ],
+    [
+     "pplmx__xian",
+     1352,
+     "docs/development.md"
+    ],
+    [
+     "hhuua123__xianxia-idle",
+     1275,
+     "apps/web/src/components/pet/PetGrowth.tsx"
+    ],
+    [
+     "mutian-x__MT-bot",
+     973,
+     "plugins/pet.py"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     850,
+     "data/人界/第四百八十章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     840,
+     "凡人修仙传/0492_第四百八十章大战起.txt"
+    ]
+   ]
+  },
+  {
+   "ma": "trung_ap",
+   "ten": "Trứng và ấp nở",
+   "mau": "孵化|灵兽蛋|宠物蛋|兽卵|孵蛋|ấp trứng|trứng linh thú|trứng thú|nở trứng|hatch(ing|es|ed)?\\b|pet egg|beast egg",
+   "so": 103,
+   "phan_tram": 14,
+   "kho_nhieu_nhat": [
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     150,
+     "tests/test_pedigree.py"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     148,
+     "tests/test_pet_hatch_receipt_codec.py"
+    ],
+    [
+     "LzyJay__wenzhangsheng",
+     129,
+     "src/systems/BeastSystem.js"
+    ],
+    [
+     "whouare-dot__xiantu",
+     119,
+     "src/systems/beast.js"
+    ],
+    [
+     "159qazws__guixu-ji",
+     111,
+     "src/stores/player.ts"
+    ],
+    [
+     "traxanhnet6__tu-tien-online",
+     94,
+     "js/lang.js"
+    ],
+    [
+     "janperolino__cultivationgame",
+     94,
+     "art/manifest.json"
+    ],
+    [
+     "lxy0714__bu-he-meng-po-tang",
+     83,
+     "client/src/main.tsx"
+    ],
+    [
+     "Mac-XK__telegram-xiuxian",
+     76,
+     "docs/xiuxian-design.md"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     52,
+     "data/人界/第五百一十二章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     52,
+     "凡人修仙传/0515_第五百一十二章女修炉鼎.txt"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     48,
+     "js/pet.js"
+    ]
+   ]
+  },
+  {
+   "ma": "tien_hoa",
+   "ten": "Thú tiến hóa, hóa hình, thức tỉnh huyết mạch",
+   "mau": "宠物进化|灵兽进化|灵宠进化|灵兽进阶|宠物进阶|化形|血脉觉醒|linh thú tiến hóa|thú tiến hóa|hóa hình|huyết mạch thức tỉnh|thức tỉnh huyết mạch|pet evol|beast evol|bloodline awaken",
+   "so": 139,
+   "phan_tram": 19,
+   "kho_nhieu_nhat": [
+    [
+     "QuangNguyenLong__amazing-cultivation-simulator-vietphrase",
+     373,
+     "Language/VietLanguage/Settings/Npc/Backstories/Stories.txt"
+    ],
+    [
+     "kjrocker__cultivation",
+     366,
+     "ACS/Settings/Npc/Backstories/Stories.txt"
+    ],
+    [
+     "kamalvnda__IndonesianDesc",
+     291,
+     "Language/In/SL/Settings/TeachFile/JY-06/_Config.txt"
+    ],
+    [
+     "kamalvnda__IndonesianLanguage",
+     291,
+     "Language/In/SL/Settings/TeachFile/JY-06/_Config.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     264,
+     "凡人修仙传/1938_第十卷魔界之战第一千九百九十九章黑日.txt"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     259,
+     "data/灵界/第十卷魔界之战第一千八百二十章.txt"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     188,
+     "docs/worldbuilding/wiki/creatures/monsters.md"
+    ],
+    [
+     "LingTian__tao-kb",
+     182,
+     "chapters/無上秘要/legacy/00_無上秘要.tagged.md"
+    ],
+    [
+     "tray11415-cloud__fanren-xiuxian-chronicle",
+     171,
+     "fanren/data/canonBeats.ts"
+    ],
+    [
+     "LzyJay__wenzhangsheng",
+     134,
+     "docs/改动清单/改动清单-C2.md"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     100,
+     "docs/cloud-dungeon-mystery-redesign.md"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     89,
+     "patches/client/yl_066_ext.py"
+    ]
+   ]
+  },
+  {
+   "ma": "cho_an",
+   "ten": "Cho thú ăn, nuôi dưỡng",
+   "mau": "喂养|喂食|饲养|灵兽丹|饲料|cho ăn|nuôi thú|nuôi linh thú|thức ăn linh thú|feed (the |your )?(pet|beast)|pet food|feedPet|feed_pet",
+   "so": 114,
+   "phan_tram": 16,
+   "kho_nhieu_nhat": [
+    [
+     "ztkedou__moyuwang-xiuxian",
+     395,
+     "CHANGELOG.md"
+    ],
+    [
+     "YongzhiHuang1116__san_jie_lu",
+     150,
+     "versions/修仙世界_v1.16.html"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     100,
+     "docs/GAMEPLAY.md"
+    ],
+    [
+     "asdsa15__Game",
+     99,
+     "docs/04_叙事与文本/文本素材/13_方案C界面文案素材包_20261130.md"
+    ],
+    [
+     "tray11415-cloud__fanren-xiuxian-chronicle",
+     83,
+     "components/PetModal.tsx"
+    ],
+    [
+     "JeasonLoop__react-xiuxian-game",
+     79,
+     "components/PetModal.tsx"
+    ],
+    [
+     "lqszhsp__dangpu",
+     72,
+     "js/crafts.js"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     67,
+     "data/人界/第三百九十二章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     67,
+     "凡人修仙传/0412_第三百九十二章育虫.txt"
+    ],
+    [
+     "sssst1118__mist-valley",
+     66,
+     "tests/RanchingSystemTests.cs"
+    ],
+    [
+     "iris-cat-dev__qqbot_xianyuan",
+     62,
+     "tests/xiuxian.pets.test.node.cjs"
+    ],
+    [
+     "qq601359558__xiuxian",
+     61,
+     "docs/compose/spec/pets.md"
+    ]
+   ]
+  },
+  {
+   "ma": "than_mat",
+   "ten": "Độ thân mật, trung thành, khế ước nhận chủ",
+   "mau": "亲密度|忠诚度|灵兽契约|主仆契约|认主|độ thân mật|độ trung thành|khế ước linh thú|kết khế|nhận chủ|pet loyalty|pet bond|intimacy|soul contract|beast contract",
+   "so": 146,
+   "phan_tram": 20,
+   "kho_nhieu_nhat": [
+    [
+     "xiuN1ng__project-xundao",
+     521,
+     "server/server.js"
+    ],
+    [
+     "KIFresh__cultivation-simulator",
+     297,
+     "src/lib/narrative-effects.ts"
+    ],
+    [
+     "whouare-dot__xiantu",
+     191,
+     "src/data/beasts.js"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     180,
+     "docs/0.8.8-design/T2-灵宠玩法扩展.md"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     152,
+     "game.js"
+    ],
+    [
+     "HerSophia__xianxia-farmstead",
+     110,
+     "docs/模块设计/公共基础/炼器、器谱与锻造系统设计.md"
+    ],
+    [
+     "jhonitoguero363-crypto__text-based-cultivation",
+     103,
+     "src/stores/player.ts"
+    ],
+    [
+     "cdotlock__Open-Cultivation-Simulator",
+     100,
+     "src/app/actions/module/bondSystem.ts"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     91,
+     "docs/世界观参考/模板/炼器师模板.md"
+    ],
+    [
+     "tp321546__eleckoi-card-studio",
+     85,
+     "prototype/接口登记.js"
+    ],
+    [
+     "asdsa15__Game",
+     79,
+     "legacy/engine/wxcs3-ext-40-benming.js"
+    ],
+    [
+     "skykhans__SoloRxjh",
+     77,
+     "docs/09-实施与验证记录.md"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_ra_tran",
+   "ten": "Thú ra trận cùng chủ",
+   "mau": "灵兽出战|宠物出战|出战宠物|出战灵兽|协战|助战|xuất chiến|trợ chiến|thú xuất trận|battle pet|pet (joins|assists?|attacks?)|companion attack|activePet|active_pet",
+   "so": 99,
+   "phan_tram": 14,
+   "kho_nhieu_nhat": [
+    [
+     "deppinthesky128__wdcs-guaji",
+     1030,
+     "docs/reports/Development Record/规划第十一卷世界观 (4).md"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     521,
+     "src/plugins/nonebot_plugin_spirit_pet/gameplay/support.py"
+    ],
+    [
+     "sjh328__fanren-wendao",
+     180,
+     "js/systems/beast.js"
+    ],
+    [
+     "zaicrybg111__Tu-Tien-Lo-1.0",
+     117,
+     "src/core.js"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     109,
+     "packages/game-content/src/sects/data/xiaoyue-paths.json"
+    ],
+    [
+     "YongzhiHuang1116__san_jie_lu",
+     99,
+     "versions/修仙世界_v1.9.html"
+    ],
+    [
+     "JeasonLoop__react-xiuxian-game",
+     98,
+     "components/PetModal.tsx"
+    ],
+    [
+     "www159753-2334__xiuxian-game",
+     97,
+     "docs/superpowers/specs/2026-11-29-道侣系统与动态界面-design.md"
+    ],
+    [
+     "tray11415-cloud__fanren-xiuxian-chronicle",
+     92,
+     "services/battleService.ts"
+    ],
+    [
+     "hhuua123__xianxia-idle",
+     90,
+     "packages/shared/tests/petBattle.test.ts"
+    ],
+    [
+     "lyxizq__Spirit_Box_Odyssey",
+     88,
+     "game.js"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     84,
+     "nonebot_plugin_xiuxian_2/features/pet/presentation/pet_commands.py"
+    ]
+   ]
+  },
+  {
+   "ma": "bat_thu",
+   "ten": "Bắt, thuần phục thú hoang",
+   "mau": "捕捉|抓捕|驯服|收服|降服|驭兽|御兽|thuần phục|thu phục|bắt thú|ngự thú|\\btam(e|ed|ing)\\b|capture (the )?(beast|pet|monster)",
+   "so": 201,
+   "phan_tram": 28,
+   "kho_nhieu_nhat": [
+    [
+     "1656970772__CultivationWorld",
+     238,
+     "docs/世界观参考/武炼巅峰/御兽师.md"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     217,
+     "data/灵界/第一千四百一十八章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     217,
+     "凡人修仙传·仙界篇/0928_第一千一十一章 不可思议之人.txt"
+    ],
+    [
+     "handsomezhifeng-jpg__zouluxiuxian-h5",
+     212,
+     "rw.json"
+    ],
+    [
+     "sjh328__fanren-wendao",
+     207,
+     "releases/v33/game.js"
+    ],
+    [
+     "janperolino__cultivationgame",
+     147,
+     "content/atlas/entries.json"
+    ],
+    [
+     "159qazws__guixu-ji",
+     141,
+     "src/stores/player.ts"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     141,
+     "server/game/beast_api.js"
+    ],
+    [
+     "52-Moyna__tianxuan-xiuxian",
+     132,
+     "tests/test-newfeatures.mjs"
+    ],
+    [
+     "zhaolei1458__shanhe-wenjian-lu",
+     130,
+     "src/content/beasts4.js"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     128,
+     "docs/combat-v6-summoned-beast-system-design.md"
+    ],
+    [
+     "RhaZenZ0__Xianxia-bot",
+     126,
+     "app/bot/commands/beast.py"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_di_lam",
+   "ten": "Sai thú đi tìm bảo, đi kiếm ăn",
+   "mau": "灵兽探险|宠物探险|派遣宠物|派遣灵兽|寻宝鼠|寻宝兽|觅食|thú đi tìm|phái thú|sai thú|tầm bảo|pet expedition|pet explor|treasure[- ]hunting (pet|beast|mouse)|forag(e|ing)",
+   "so": 40,
+   "phan_tram": 6,
+   "kho_nhieu_nhat": [
+    [
+     "RhaZenZ0__Xianxia-bot",
+     481,
+     "docs/history/AUTHORITY_MIGRATION_0_15_TO_0_18.md"
+    ],
+    [
+     "nguyenvanduc03082003-commits__game-tu-tien",
+     80,
+     "src/modules/animals/AnimalAISystem.ts"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     50,
+     "docs/superpowers/reports/2026-06-07-NPC效用评分公式升级验证.md"
+    ],
+    [
+     "lqszhsp__dangpu",
+     33,
+     "tools/guide/en.json"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     26,
+     "systems/mcp/ToolRouter.js"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     20,
+     "nonebot_plugin_xiuxian_2/features/pet/storage.py"
+    ],
+    [
+     "qq601359558__xiuxian",
+     14,
+     "tests/test_pets.py"
+    ],
+    [
+     "zkksdk__xiuxian-worldbox",
+     12,
+     "js/units.js"
+    ],
+    [
+     "Kizunad__Bong",
+     12,
+     "docs/finished_plans/plan-npc-daily-life-v1.md"
+    ],
+    [
+     "angusshang__fusheng-world",
+     11,
+     "index.html"
+    ],
+    [
+     "rockbenben__thousand-lives",
+     10,
+     "src/scenarios/wasteland.ts"
+    ],
+    [
+     "tancau__shushan-game",
+     9,
+     "docs/LORE/蜀山剑侠传/第199回_第二○○回.md"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_cuoi",
+   "ten": "Thú cưỡi, tọa kỵ",
+   "mau": "坐骑|灵骑|骑乘|tọa kỵ|thú cưỡi|spirit mount|flying mount|rideable",
+   "so": 56,
+   "phan_tram": 8,
+   "kho_nhieu_nhat": [
+    [
+     "BerryP1e__project-cultivation",
+     1266,
+     "cultivation/Assets/Scripts/Player/MountRider.cs"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     278,
+     "docs/世界观参考/神墓/神墓.storygraph/intermediate/reviewed-bundles/chunk-0029.json"
+    ],
+    [
+     "xiaojiege021__MyMMOGame",
+     222,
+     "docs/开发日志.md"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     165,
+     "server/backend/routes/mount.js"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_3",
+     94,
+     "nonebot_plugin_xiuxian_3/xiuxian/livelihood/route_use_cases.py"
+    ],
+    [
+     "xiemingxin1145__wobuxian",
+     76,
+     "docs/art_specs.md"
+    ],
+    [
+     "Hoocs151__Tu-Tien-Bot-Discord",
+     70,
+     "src/commands/general/toaky.ts"
+    ],
+    [
+     "Grrreymane__mouse-cultivation-2",
+     63,
+     "public/changelog.html"
+    ],
+    [
+     "zhema7__xiuxian-dungeon",
+     59,
+     "src/mount-system.ts"
+    ],
+    [
+     "Kizunad__Bong",
+     39,
+     "docs/plans-skeleton/plan-creature-wiring-v1.md"
+    ],
+    [
+     "janperolino__cultivationgame",
+     36,
+     "docs/plan-archive.md"
+    ],
+    [
+     "wanglongxiang__fantasy-mobile-game",
+     33,
+     "docs/PANELS.md"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_qua_doi",
+   "ten": "Thú theo chủ qua luân hồi",
+   "mau": "宠物继承|灵兽继承|转世.{0,12}(灵兽|宠物)|轮回.{0,12}(灵兽|宠物)|(灵兽|宠物).{0,12}(转世|轮回)|linh thú.{0,30}luân hồi|luân hồi.{0,30}linh thú|pet.{0,30}(rebirth|reincarn)|(rebirth|reincarn).{0,30}pet",
+   "so": 14,
+   "phan_tram": 2,
+   "kho_nhieu_nhat": [
+    [
+     "siruiweb__zhutianxiantu",
+     42,
+     "src/views/secondPage.vue"
+    ],
+    [
+     "kkivo__vue-xiuxiangame",
+     16,
+     "src/views/homePage.vue"
+    ],
+    [
+     "Firfr__xiuxiangame",
+     14,
+     "src/views/homePage.vue"
+    ],
+    [
+     "setube__vue-xiuxiangame",
+     14,
+     "src/views/homePage.vue"
+    ],
+    [
+     "pplmx__xian",
+     11,
+     "docs/design.md"
+    ],
+    [
+     "Hometer__qingyun-idle-game",
+     9,
+     "docs/阶段文档/规划/参考站体验对照与v0.3候选清单.md"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     7,
+     "docs/party-formations-design.md"
+    ],
+    [
+     "whouare-dot__xiantu",
+     7,
+     "src/ui/panels/beastPanel.js"
+    ],
+    [
+     "radiantpluvia-hue__path-to-the-freedom-of-the-Dao",
+     6,
+     "data/items.json"
+    ],
+    [
+     "setube__yunyin-xiuxian",
+     5,
+     "CHANGELOG.md"
+    ],
+    [
+     "shanawakiminouso-hub__xiuxian-idle",
+     4,
+     "DATA_NOTES.md"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     3,
+     "docs/CONTENT.md"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_ky_nang",
+   "ten": "Kỹ năng, thiên phú của thú",
+   "mau": "宠物技能|灵兽技能|灵宠技能|兽技|kỹ năng linh thú|kỹ năng thú|kỹ năng của thú|pet skill|beast skill|petSkill|pet_skill",
+   "so": 32,
+   "phan_tram": 4,
+   "kho_nhieu_nhat": [
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     229,
+     "nonebot_plugin_xiuxian_2/features/pet/storage.py"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     146,
+     "archive/backend_legacy/server/src/pet/index.ts"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     111,
+     "docs/GAMEPLAY.md"
+    ],
+    [
+     "JeasonLoop__react-xiuxian-game",
+     92,
+     "services/battle/turnBased.ts"
+    ],
+    [
+     "tray11415-cloud__fanren-xiuxian-chronicle",
+     87,
+     "services/battleService.ts"
+    ],
+    [
+     "159qazws__guixu-ji",
+     77,
+     "src/core/petTraining.spec.ts"
+    ],
+    [
+     "Codesoulme__wo-kao-mo-ni-cheng-xian",
+     60,
+     "scripts/xianxia-regression-smoke.ts"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     43,
+     "docs/art/skill-icon-emoji-audit.md"
+    ],
+    [
+     "Hoocs151__Tu-Tien-Bot-Discord",
+     41,
+     "src/commands/general/sanyeuthu.ts"
+    ],
+    [
+     "zaicrybg111__Tu-Tien-Lo-1.0",
+     39,
+     "src/pet.js"
+    ],
+    [
+     "kkivo__vue-xiuxiangame",
+     28,
+     "src/views/explorePage.vue"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     25,
+     "js/pet.js"
+    ]
+   ]
+  },
+  {
+   "ma": "thu_chet",
+   "ten": "Thú chết, mất thú",
+   "mau": "宠物死亡|灵兽死亡|灵兽陨落|宠物阵亡|灵宠死亡|thú chết|linh thú tử|linh thú chết|pet (dies|died|death)|beast (dies|died)",
+   "so": 2,
+   "phan_tram": 0,
+   "kho_nhieu_nhat": [
+    [
+     "Crystalpiny__fanren-xiuxian-simulator",
+     4,
+     "凡人修仙传-人生模拟器-规则总纲-补全版.md"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     4,
+     "docs/v6.0-beast-craft-alchemy.md"
+    ]
+   ]
+  }
+ ]
+}

@@ -55,6 +55,7 @@ let aura = null, path = null, pulses = [], pulseMode = null, pulseCb = null, shi
 const WIN_G = 0.14, WIN_P = 0.06;   // cửa sổ chạm (giây) quanh lúc vòng thu về chạm vòng vàng: trúng nhịp, hoàn mỹ
 const AU = () => aura || L.glow;
 let T = 0, lastF = 0, used = -1, streak = 0, lastPerf = -99, lastTap = 0, ready = false, active = false, craneT = 5, arcT = 1;
+const petA = typeof Beast !== 'undefined' ? Beast.actor() : null;   // linh thú ngồi bên trái nhân vật; không nạp được beast.js thì cảnh vẫn chạy
 
 /* ---------- lớp nền tĩnh ---------- */
 function ridge(rnd, base, amp, n) {
@@ -110,8 +111,8 @@ function paintBg() {
 }
 function paintRock() {
   const r = RK.c; RK.cv.width = cv.width; RK.cv.height = cv.height; r.setTransform(D, 0, 0, D, 0, 0); r.clearRect(0, 0, W, H);
-  const rnd = rng(4242), top = seatY + 0.55 * u, Lp = [], Rp = [], n = 7;
-  for (let k = 0; k <= n; k++) { const y = top + (H + 8 - top) * k / n; Lp.push([fx - (4.9 + k * 0.62 + (k ? rnd() * 0.9 : 0)) * u, y]); Rp.push([fx + (4.8 + k * 0.72 + (k ? rnd() * 0.9 : 0)) * u, y]); }
+  const rnd = rng(4242), top = seatY + 0.55 * u, Lp = [], Rp = [], n = 7, ext = petA && petA.on ? (path === 'dan' ? 6.6 : 3.6) : 0;   // có linh thú thì mỏm đá rộng thêm về bên trái cho nó ngồi
+  for (let k = 0; k <= n; k++) { const y = top + (H + 8 - top) * k / n; Lp.push([fx - (4.9 + ext * (1 - k / n * 0.55) + k * 0.62 + (k ? rnd() * 0.9 : 0)) * u, y]); Rp.push([fx + (4.8 + k * 0.72 + (k ? rnd() * 0.9 : 0)) * u, y]); }
   r.beginPath(); r.moveTo(Lp[0][0], Lp[0][1]);
   for (let k = 1; k <= 6; k++) r.lineTo(lerp(Lp[0][0], Rp[0][0], k / 7), top + (rnd() - 0.5) * 0.25 * u);
   Rp.forEach(p => r.lineTo(p[0], p[1])); for (let k = n; k >= 0; k--) r.lineTo(Lp[k][0], Lp[k][1]); r.closePath();
@@ -468,6 +469,11 @@ function hero() {
 }
 
 /* ---------- giao chiến: yêu thú hiện bên trái, kiếm khí bay tới ---------- */
+function petDraw(dt) {   // linh thú (hoặc quả trứng trong ổ) ngồi mép trái mỏm đá, quay mặt về phía chủ
+  if (!petA || !petA.on) return;
+  petA.step(dt); const o = petA.state, s = (o.egg ? 3.3 : 4.4 + 0.45 * o.st) * u;   // mỗi lần hóa hình lớn thêm một chút; Đan tu có đan lô bên trái nên thú ngồi xa hơn
+  c.save(); c.translate(fx - (path === 'dan' ? 9.9 : 6.7) * u, seatY + 0.6 * u); c.scale(s, s); petA.draw(c, T); c.restore(); c.lineJoin = 'miter'; c.lineCap = 'butt';
+}
 function creature(f, hitFlash) {
   const p = PATHS[f.type === 'd' ? 's' : f.type] || PATHS.b;
   if (f.boss) { const g = c.createRadialGradient(50, 40, 6, 50, 40, 62); g.addColorStop(0, hexA(f.col, 0.4)); g.addColorStop(1, hexA(f.col, 0)); c.fillStyle = g; c.beginPath(); c.arc(50, 40, 62, 0, TAU); c.fill(); }
@@ -513,7 +519,7 @@ function pulseStep() {
     c.strokeStyle = guard ? `rgba(160,190,255,${0.35 * a})` : `rgba(246,222,140,${0.3 * a})`; c.lineWidth = 8; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
     c.strokeStyle = p.res === 0 ? `rgba(220,90,70,${a})` : guard ? `rgba(225,235,255,${a})` : `rgba(255,244,200,${a})`; c.lineWidth = 2.6; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
   }
-  const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'duel' ? 'Tụ khí thế: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
+  const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'duel' ? 'Tụ khí thế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'ap' ? 'Ấp trứng: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'thu' ? 'Cộng minh: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'hoa' ? 'Hóa hình: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
   c.textAlign = 'center'; c.font = '600 13px "Be Vietnam Pro",system-ui,sans-serif'; const lw = c.measureText(label).width;
   if (lw > W - 20) c.font = `600 ${Math.max(10, Math.floor(13 * (W - 20) / lw))}px "Be Vietnam Pro",system-ui,sans-serif`;
   c.lineWidth = 3; c.strokeStyle = 'rgba(6,12,16,.6)'; c.fillStyle = guard ? 'rgba(215,228,255,.98)' : 'rgba(246,222,140,.98)';
@@ -526,7 +532,7 @@ function pulseTap() {
   const d = Math.abs(T - p.at); p.res = d <= WIN_P ? 2 : d <= WIN_G ? 1 : 0;
   say(p.res === 2 ? 'Hoàn mỹ!' : p.res === 1 ? 'Trúng nhịp!' : (T < p.at ? 'Vội quá' : 'Trễ rồi'), p.res > 0);
   if (opt.onPulse) opt.onPulse(p.res);
-  if (p.res) { rings.push({a: r1, b: r1 * 1.25, t: 0, d: 0.45}); burst(mx, my, p.res === 2 ? 16 : 8); boost = 1; }
+  if (p.res) { rings.push({a: r1, b: r1 * 1.25, t: 0, d: 0.45}); burst(mx, my, p.res === 2 ? 16 : 8); boost = 1; if (petA && (pulseMode === 'ap' || pulseMode === 'thu' || pulseMode === 'hoa')) petA.fx(pulseMode === 'ap' ? 'warm' : 'hop'); }
 }
 
 /* ---------- vẽ mỗi khung hình ---------- */
@@ -601,6 +607,7 @@ function draw(dt) {
   if (realm === 2) core();
   if (realm >= 3) infant();
   if (realm >= 5) orbit(true);
+  petDraw(dt);
   battle(dt);
   band(1, H * 0.845); band(2, H * 0.905);
   ambient(dt);
@@ -665,7 +672,7 @@ cv.addEventListener('pointerdown', () => {
   else if (used !== cyc) { if (e > 0.62) kind = ph < 0.5 ? 'early' : 'late'; else { kind = 'off'; streak = 0; } }
   const s = opt.onTap(kind, streak); if (s == null) return;
   floats.push({x: clamp(mx + rf(-34, 34), 50, W - 50), y: my - Rm * 0.62, t: 0, s, big: kind === 'perfect'});
-  if (kind === 'perfect') { rings.push({a: r1, b: r1 * 1.3, t: 0, d: 0.6}); burst(mx, my, 14); boost = 1; gust = 1; } else burst(mx, my, 2);
+  if (kind === 'perfect') { rings.push({a: r1, b: r1 * 1.3, t: 0, d: 0.6}); burst(mx, my, 14); boost = 1; gust = 1; if (petA && petA.on) petA.fx(petA.state.egg ? 'warm' : 'nod'); } else burst(mx, my, 2);
 });
 requestAnimationFrame(frame);
 
@@ -686,12 +693,15 @@ return {
     const el = opt.titleEl; if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   },
   failFx() { flashCol = '184,55,31'; flash = RM ? 0.1 : 0.3; shake = RM ? 0 : 5; },
-  fight(o) { if (!ready || RM) return; foe = {type: o.type || 'b', boss: !!o.boss, win: !!o.win, t: 0, col: ZCOL[(o.zone || 0) % ZCOL.length]}; slashes = []; },
+  fight(o) { if (!ready || RM) return; foe = {type: o.type || 'b', boss: !!o.boss, win: !!o.win, t: 0, col: ZCOL[(o.zone || 0) % ZCOL.length]}; slashes = []; if (petA && o.lt) petA.fx(o.lt === 'ho' ? 'lunge' : o.lt === 'quy' ? 'brace' : 'bless'); },
+  /* linh thú: {k: 'ho' | 'quy' | 'loc', st: 0..3, egg, warm: 0..1, hurt, sleep} hoặc null; petFx(tên) cho nó một cử động (hop, love, eat, guard, evolve, hatch, gift) */
+  set pet(v) { if (!petA) return; const was = petA.on; petA.set(v); if (ready && was !== petA.on) paintRock(); },
+  petFx(name) { if (petA) petA.fx(name); },
   get streak() { return streak; },
   set active(v) { active = v; },
   set cue(v) { cue = !!v; },
   set aura(v) { aura = v || null; },
-  set path(v) { path = v || null; },
+  set path(v) { const was = path; path = v || null; if (ready && petA && petA.on && (was === 'dan') !== (path === 'dan')) paintRock(); },
   /* n vòng thu về, cách nhau gap giây, mỗi vòng bay dur giây; xong thì gọi cb([0 hụt | 1 trúng | 2 hoàn mỹ, ...]) */
   pulse(mode, n, gap, dur, cb) { pulses = []; for (let i = 0; i < n; i++) pulses.push({at: T + dur + 0.25 + (Array.isArray(gap) ? gap[i] : i * gap), dur, res: null}); pulseMode = mode; pulseCb = cb; },   // gap: khoảng đều, hoặc mảng thời điểm của từng vòng
   cancelPulse() { pulseMode = null; pulseCb = null; pulses = []; },

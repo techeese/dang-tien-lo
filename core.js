@@ -150,7 +150,7 @@ function fresh() {
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
     market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
-    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}, ach: {}, title: ''}, ascended: false, savedAt: 0, last: 0};
+    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, lt: {egg: null, b: null, ch: 3, cT: 0, cur: null, gT: 0, re: 0, asked: 0, n: 0, fed: 0, res: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}, ach: {}, title: '', lt: null}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
 function fill(dst, def) {
@@ -176,7 +176,10 @@ function load(data) {
   if (!S.meta.ach || typeof S.meta.ach !== 'object') S.meta.ach = {};
   if (!S.meta.ld || !Array.isArray(S.meta.ld.list)) S.meta.ld = {pid: '', list: [], msg: '', w: 0, l: 0};
   ldCache = null;
-  if (S.pt.cur) { S.pt.cur = null; S.pt.ch = Math.min(3, S.pt.ch + 1); }   // buổi ngộ đạo bị ngắt giữa chừng: trả lại đạo tâm
+  if (S.pt.cur) { S.pt.cur = null; S.pt.ch = Math.min(3, S.pt.ch + 1); }
+  if (!S.lt || typeof S.lt !== 'object') S.lt = fresh().lt;
+  if (S.lt.cur) { if (S.lt.cur === 'res') S.lt.ch = Math.min(3, S.lt.ch + 1); S.lt.cur = null; }
+  if (S.lt.b && !LT_KINDS[S.lt.b.k]) S.lt.b = null; if (S.lt.egg && !LT_KINDS[S.lt.egg.k]) S.lt.egg = null; if (S.meta.lt && !LT_KINDS[S.meta.lt.k]) S.meta.lt = null;   // buổi ngộ đạo bị ngắt giữa chừng: trả lại đạo tâm
   if (!Array.isArray(S.log)) S.log = [];
   if (!Array.isArray(S.buffs)) S.buffs = [];
   if (!S.market || !Array.isArray(S.market.gear)) S.market = {t: 0, stock: {}, gear: [], tech: null};
@@ -250,6 +253,7 @@ function rate(off) {
   if (mhOpen() && S.mh.pt === 'tu') m *= 1.15;
   m *= (1 + 0.02 * ptL('hoa') + (ptPk('hoa', 6) ? 0.06 : 0)) * (1 + 0.02 * tmH('kinh')) * (S.th.first ? 1.1 : 1);
   m *= (1 + legacy()) * (fruit('den') ? 1.1 : 1) * (fruit('van') ? 1.1 : 1);   // di sản các đời trước
+  if (ltIs('loc')) m *= 1 + 0.18 * ltPow();   // linh lộc
   return expired() ? m * 0.7 : m;
 }
 function stats() {
@@ -262,6 +266,7 @@ function stats() {
   hp *= (1 + 0.05 * bcP('hp')) * (1 + 0.03 * ptL('tho')); atk *= (1 + 0.05 * bcP('atk')) * (1 + 0.03 * ptL('kim') + (ptPk('kim', 9) ? 0.1 : 0));
   if (ptPk('kim', 3)) crit += 0.04; if (ptPk('kim', 6)) critMul += 0.3; if (ptPk('tho', 3)) taken -= 0.06;
   { const q = (fruit('doat') ? 1.12 : 1) * (fruit('van') ? 1.1 : 1); hp *= q; atk *= q; }   // đạo quả đời trước
+  { const pw = ltPow(); if (ltIs('ho')) { atk *= 1 + 0.3 * pw; crit += 0.08 * pw; } else if (ltIs('quy')) hp *= 1 + 0.3 * pw; }   // linh thú
   if (S.bc.run) { const g = mhGuard(); hp *= 1 + g; atk *= 1 + g; }   // hộ pháp theo vào bí cảnh
   atk *= 1 + duelBuff;   // khí thế lúc tỷ thí, chỉ có trong trận ấy
   return {hp, atk, crit, critMul, taken, boss, first, dodge: 0.04 + (v === 'phong' ? 0.12 : 0)};
@@ -270,7 +275,7 @@ function addTu(g) { S.tu = Math.min(stageInfo(S.stage).need * 2, S.tu + g); }
 function tap(perfect, streak) {
   let g = perfect ? rate() * 1.5 * (1 + 0.1 * Math.min(streak, 10)) * (1 + 0.03 * ptL('hoa')) : rate() * 0.15;
   if (perfect && isP('kiem') && sk('k8')) { g *= 1 + 0.15 * sk('k8'); S.ki = Math.min(kiCap(), S.ki + 1); S.kiT = 0; }
-  addTu(g); S.stat.taps++; if (perfect) { S.stat.perfect++; S.stat.streak = Math.max(S.stat.streak || 0, (streak | 0) + 1); }
+  addTu(g); S.stat.taps++; if (perfect) { S.stat.perfect++; S.stat.streak = Math.max(S.stat.streak || 0, (streak | 0) + 1); if (S.lt.egg) S.lt.egg.w = Math.min(100, S.lt.egg.w + 2); }
   return g;
 }
 
@@ -282,7 +287,7 @@ function kiepDmg() {
   if (S.pcReady) m *= 0.8 - (isP('dan') ? 0.05 * sk('d7') : 0);
   if (isP('the')) m *= 1 - 0.08 * sk('t5');
   if (isP('tran') && sk('r4') >= 2) m *= 0.9;
-  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran')) * (1 - 0.04 * thSoul()) * (fruit('tat') ? 0.9 : 1);
+  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran')) * (1 - 0.04 * thSoul()) * (fruit('tat') ? 0.9 : 1) * (ltIs('quy') ? 1 - 0.12 * ltPow() : 1);
   return 100 * power(S.stage) * (3.6 + 0.84 * (cur.r - 1)) * q * m;
 }
 /* Hệ số sát thương của một đạo lôi theo cách đỡ: 0 hụt nhịp, 1 trúng nhịp, 2 hoàn mỹ */
@@ -293,7 +298,7 @@ function breakInfo(auto) {
   const o = {major, ready: S.tu >= cur.need, type: 'minor', chance: 0.9, strikes: 0, per: 0, good: 0, miss: 0, absorb: 0, next: stageName(S.stage + 1)};
   if (major && nx.r >= 2) {
     const per = kiepDmg() / stats().hp;
-    o.type = 'kiep'; o.strikes = Math.min(9, nx.r + 1); o.per = per; o.good = per * blockMul(1); o.miss = per * blockMul(0); o.absorb = isP('tran') && sk('r4') ? (sk('r4') === 3 ? 2 : 1) : 0;
+    o.type = 'kiep'; o.strikes = Math.min(9, nx.r + 1); o.per = per; o.guard = ltGuardOk() ? S.lt.b.name : ''; o.good = per * blockMul(1); o.miss = per * blockMul(0); o.absorb = isP('tran') && sk('r4') ? (sk('r4') === 3 ? 2 : 1) : 0;
     return o;
   }
   if (major) { o.type = 'major'; o.chance = 0.6; }
@@ -325,6 +330,7 @@ function advance() {
   if (S.stage === 21) log('Hóa Thần rồi, thần thức ngươi chạm được vào pháp tắc của thiên địa. Mục Nhân vật có thêm Pháp tắc.', 'tip');
   if (S.stage === 17) log('Nguyên Anh đã thành, có thể xuất khiếu làm phân thân. Danh tiếng ngươi cũng đủ để người ta tìm tới bái sư. Mục Động phủ có thêm Môn hạ.', 'tip');
   if (S.stage === 13) log('Kim Đan đã kết, thần thức ngươi chạm tới những bí cảnh ẩn trong thiên địa. Mục Lịch luyện có thêm Bí cảnh.', 'tip');
+  if (S.stage === LT_AT && !S.lt.b && !S.lt.egg && !ltOld()) log('Sau một trận mưa lớn, trong hốc đá sau động phủ có ba quả trứng linh thú bị nước cuốn tới. Linh khí của ngươi chỉ đủ sưởi một quả. Mục Động phủ có thêm Linh thú.', 'tip');
   if (S.stage === 9 && !S.path) log('Đạo cơ đã thành. Đã tới lúc chọn đạo lộ của riêng ngươi: Kiếm, Đan, Thể hay Trận.', 'tip');
   return {major, r: nx.r, name: nm};
 }
@@ -351,7 +357,12 @@ function kiepStrike(block) {   // block: 0 hụt nhịp, 1 trúng nhịp, 2 hoà
   const k = S.kiep; if (!k) return null;
   block = block | 0; let f = blockMul(block), note = ''; k.perf = (k.perf || 0) + (block === 2 ? 1 : 0);
   if (k.absorb > 0) { k.absorb--; f = 0; note = 'tran'; }
+  else if (block === 0 && !k.lt && ltGuardOk()) {   // hụt nhịp: linh thú lao ra đỡ thay, mỗi kiếp một lần, rồi phải dưỡng thương
+    const b = S.lt.b; k.lt = 1; f *= b.k === 'quy' ? 0.15 : 0.45; note = 'lt';
+    if (!S.st.f.ltg) { S.st.f.ltg = 1; ck('ltg', b.name); }
+  }
   S.hpf -= k.dmg * f * rf(0.9, 1.1) / stats().hp; k.i++; k.pill = false;
+  if (note === 'lt') { const b = S.lt.b; b.hurt = b.k === 'quy' ? 240 : 480; ltBond(3); }   // đỡ xong mới gục: nó dưỡng thương một lúc, và thân với ngươi hơn
   if (S.hpf <= 0 && k.saved) { k.saved = 0; S.hpf = 0.01; note = 'kimcuong'; }
   if (S.hpf <= 0) {
     S.hpf = 0.1; S.kiep = null; S.tu = Math.max(0, S.tu - 0.3 * stageInfo(S.stage).need); S.pity++; S.stat.fails++; stFail(stageName(S.stage + 1).realm, true);
@@ -432,16 +443,18 @@ function enemy(kind, zi) {
   const v = rf(0.9, 1.1); return {name: z.mobs[i], hp: 50 * P * v, atk: 5 * P * v, type: z.ty[i]};
 }
 function duel(e) {
-  const ps = stats(), start = S.hpf, am = e.boss ? ps.boss : 1; let php = S.hpf * ps.hp, ehp = e.hp - ps.first * ps.atk * am;
+  const ps = stats(), start = S.hpf, am = e.boss ? ps.boss : 1, lt = ltHelp(), pw = lt ? ltPow() : 0, tk = ps.taken * (lt && lt.k === 'quy' ? 1 - (0.06 + 0.14 * pw) : 1);
+  let php = S.hpf * ps.hp, ehp = e.hp - ps.first * ps.atk * am - (lt && lt.k === 'ho' ? ps.atk * am * (0.2 + 0.6 * pw) : 0);   // linh hồ cắn trước một đòn, linh quy gánh bớt sát thương
   for (let i = 0; i < 80 && php > 0 && ehp > 0; i++) {
     let d = ps.atk * am * rf(0.85, 1.15); if (R() < ps.crit) d *= ps.critMul;
     ehp -= d; if (ehp <= 0) break;
-    if (R() >= ps.dodge) php -= e.atk * ps.taken * rf(0.85, 1.15);
+    if (R() >= ps.dodge) php -= e.atk * tk * rf(0.85, 1.15);
   }
   const win = ehp <= 0 && php > 0, keep = isP('the') && sk('t8') ? [0.3, 0.45, 0.6][sk('t8') - 1] : 0.05;
   S.hpf = win ? Math.max(0.01, php / ps.hp) : Math.max(0.05, Math.min(start, keep));
+  if (win && lt && lt.k === 'loc') S.hpf = Math.min(1, S.hpf + 0.01 + 0.03 * pw);   // linh lộc liếm lành
   S.stat.fights++; if (win) S.stat.wins++;
-  return {win, lost: start - S.hpf};
+  return {win, lost: start - S.hpf, lt: lt ? lt.k : ''};
 }
 function threatOf(hp0, atk0, boss) {   // ước lượng phần sinh mệnh sẽ mất khi đánh một kẻ địch
   const ps = stats(), am = boss ? ps.boss : 1, hp = hp0 - ps.first * ps.atk * am, atk = atk0 * ps.taken;
@@ -455,7 +468,8 @@ function hunt(kind) {
   const zi = S.zone, z = ZONES[zi], boss = kind === 'boss';
   if (boss && ((!S.bossDone[zi] && (S.kills[zi] || 0) < BOSS_KILLS) || S.bossCd > 0)) return {err: 'Thủ lĩnh chưa xuất hiện.'};
   const e = enemy(boss ? 'boss' : 'mob', zi), r = duel(e), ec = econ(z.st), loot = [];
-  const out = {win: r.win, name: e.name, boss, lost: r.lost, loot, type: e.type, zone: zi};
+  const out = {win: r.win, name: e.name, boss, lost: r.lost, loot, type: e.type, zone: zi, lt: r.lt};
+  if (r.lt) { if (r.win) ltAddXp(boss ? 4 : 0.3); else if (boss) { S.lt.b.hurt = 180; out.ltHurt = 1; log(`${S.lt.b.name} bị ${e.name} hất văng, phải dưỡng thương một lúc.`, 'bad'); } }
   if (!r.win) { S.resting = true; if (isP('kiem')) S.ki = Math.floor(kiNow() * (sk('k3') ? [0.6, 0.7, 0.8][sk('k3') - 1] : 0.5)); log(`Thua ${e.name} ở ${z.name}, ngươi trọng thương rút lui.`, 'bad'); return out; }
   if (isP('kiem')) {   // lấy chiến dưỡng đạo: thắng yêu thú ngang sức thì Kiếm ý dày thêm
     const cz = kiCapAt(zi);
@@ -468,7 +482,7 @@ function hunt(kind) {
     S.mats.core += first ? 3 : 1; loot.push(`+${first ? 3 : 1} yêu đan`);
     if (first || R() < 0.4) loot.push(giveGear(genGear(stageInfo(z.st).r, first ? 2 : 1, 0.05)));
     if (first) {
-      S.bossDone[zi] = 1; tmRep(25); ck('boss', e.name, z.name);
+      S.bossDone[zi] = 1; tmRep(25); ck('boss', e.name, z.name); if (r.lt) ltBond(1);
       if (zi + 1 < ZONES.length) { S.zoneMax = Math.max(S.zoneMax, zi + 1); out.unlocked = ZONES[zi + 1].name; }
       if (z.tech != null && z.tech > S.tech.tier) { learnTech(z.tech); out.tech = S.tech.name; loot.push(`Trong hang ổ của nó có ngọc giản ${S.tech.name} (${TIERS[S.tech.tier]} phẩm)`); }
       log(`Hạ ${e.name}, thủ lĩnh ${z.name}! ${loot.join(' · ')}`, 'up');
@@ -1209,6 +1223,12 @@ function ckLine(e) {   // một việc đã ghi thành một vế câu, chưa c�
     case 'thamb': return v[1] ? `bị ${v[0]} phục kích giữa đường, đánh lui được` : `bị ${v[0]} phục kích giữa đường, mất sạch linh thạch mang theo`;
     case 'thdebt': return `cho ${v[0]} vay linh thạch, bị quỵt`;
     case 'ach': return `đạt thành tựu «${v[0]}»`;
+    case 'lt0': return `sau một trận mưa, nhặt được ba quả trứng linh thú trong hốc đá; giữ lại quả ${v[0]}`;
+    case 'lt1': return `ấp nở một con ${v[0]}, tư chất ${v[1]} phẩm${S.lt.b ? ', đặt tên là ' + S.lt.b.name : ''}`;
+    case 'ltev': return `${S.lt.b ? S.lt.b.name : 'linh thú'} hóa hình thành ${v[0]}`;
+    case 'ltg': return `lúc độ kiếp, ${v[0]} lao ra đỡ thay một đạo lôi`;
+    case 'ltb': return `${v[0]} nhận ngươi làm bản mệnh chi chủ`;
+    case 'ltre': return `mới dọn vào động phủ đã thấy một con ${v[1]} ngồi chờ sẵn ở cửa, như biết trước ngươi sẽ tới; gọi thử «${v[0]}» thì nó vẫy đuôi`;
     case 'ldwin': return `lần đầu lên Lôi Đài, thắng bóng của ${v[0]}, một tu sĩ ở giới khác`;
     case 'ldpast': return 'gặp bóng tiền kiếp của chính mình trên Lôi Đài, và thắng';
     case 'st': case 'ch': return v[0];
@@ -1433,6 +1453,14 @@ function epilogue() {   // những dòng «về sau», lấy từ chính những
   else if (H) L.push(`${H} vẫn đặt một chùm linh quả trước cửa động mỗi đầu tháng.`);
   else if (f.hac === 'xua') L.push('Con hạc trắng năm nào thỉnh thoảng vẫn lượn một vòng trên động phủ, rất cao.');
   if (thOpen() && S.th.order.length && thRank() === 1) L.push(`Thiên Kiêu Bảng lứa ấy, cái tên trên cùng là ${S.name}.`);
+  if (S.lt.b) { const b = S.lt.b, n = b.name, fm = LT_KINDS[b.k].forms[b.st];
+    L.push(b.bond < 30 ? `${n} trở lại rừng. Có người bảo từng thấy một con ${fm} ngồi trên bãi đá cũ, nhìn lên đỉnh núi.`
+      : ({den: `${n} leo hết con đường đá, nằm xuống dưới chân trụ đèn. Người giữ đèn không còn nhớ nó là ai, nhưng đêm nào cũng để tay lên đầu nó.`,
+        ve: `${n} theo ngươi xuống núi, và là kẻ duy nhất không hỏi vì sao ngươi về.`,
+        doat: `${n} không lên theo. Nó ngồi ở bậc đá cuối cùng nhìn lên rất lâu, rồi quay xuống.`,
+        dong: `Những đêm tới phiên ngươi giữ đèn, ${n} nằm canh ở bậc đá dưới cùng.`,
+        tat: `Đèn tắt rồi, ${n} là thứ ấm nhất còn lại trên đỉnh núi.`,
+        van: `${n} chạy dọc con đường, qua từng bậc đá vừa sáng, như đếm hộ ngươi.`})[S.st.end] || `${n} ở lại giữ động phủ.`); }
   return L;
 }
 function endBuild(id) {
@@ -1485,6 +1513,7 @@ function reincarnate() {   // luân hồi: giữ ký ức và đạo quả, bỏ
   m.past.push({n: m.lives + 1, name: old.name, g: old.root.g, path: old.path, age: Math.floor(old.age), end: old.st.end, rank: thOpen() && old.th.order.length ? thRank() : 0, sect: old.tm.on ? old.tm.name : ''});
   if (m.past.length > 12) m.past.shift();
   ldPast();
+  if (old.lt.b) { const b = old.lt.b; m.lt = {k: b.k, name: b.name, q: b.q, lv: b.lv, bond: Math.round(b.bond), st: b.st, n: b.re | 0}; }   // đời sau nó còn nhận ra ngươi
   m.lives++;
   S = fresh(); S.meta = m; S.flags = old.flags; S.tut = old.tut; S.autoMinor = old.autoMinor; S.rerolls = 3 + Math.min(3, m.lives); S.last = Date.now();
   curEv = null; curSt = null;
@@ -1526,7 +1555,7 @@ function ldPid() { const L = ldM(); if (!L.pid) L.pid = Math.floor(R() * 6046617
 function ldSelf() {   // bóng của ngươi lúc này, xếp thành mảng cho mã ngắn: [bản, dấu nhận dạng, đạo hiệu, tiểu cảnh giới, linh căn, đạo lộ, hệ số sức, tay nghề nhịp, đời thứ, số kết cục đã thấy, kết cục đời này, tông môn, hạng Thiên Kiêu Bảng, lời nhắn, lúc khắc]
   const L = ldM();
   return [1, ldPid(), ldStr(S.name, 16) || 'Vô Danh', S.stage, S.root.g, S.path || '', Math.round(ldCoef() * 1000) / 1000, ldK(), metaLives() + 1, END_ORDER.filter(x => S.meta.ends[x]).length, S.st.end || '',
-    S.tm.on ? ldStr(S.tm.name, 18) : '', thOpen() && S.th.order.length ? thRank() : 0, ldStr(L.msg, 60), Math.floor(Date.now() / 1000), ldStr(achTitle(), 24)];
+    S.tm.on ? ldStr(S.tm.name, 18) : '', thOpen() && S.th.order.length ? thRank() : 0, ldStr(L.msg, 60), Math.floor(Date.now() / 1000), ldStr(achTitle(), 24), ltTag()];
 }
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function b64e(str) {   // chuỗi bất kỳ (qua UTF-8) thành base64 dùng được trong đường link
@@ -1553,7 +1582,7 @@ function ldParse(code) {   // tìm mã trong bất cứ đoạn chữ nào (cả
   const num = (x, lo, hi, d) => { x = typeof x === 'number' ? x : NaN; return isFinite(x) ? clamp(x, lo, hi) : d; };
   const g = {i: ldStr(a[1], 16).replace(/[^a-z0-9]/gi, ''), n: ldStr(a[2], 16) || 'Vô Danh', s: Math.round(num(a[3], 0, LAST + 60, 0)), g: Math.round(num(a[4], 0, 5, 2)), p: typeof a[5] === 'string' && Object.prototype.hasOwnProperty.call(PATHS, a[5]) ? a[5] : '',
     c: num(a[6], 0.02, 4000, 1), k: num(a[7], 0, 1, 0.5), lf: Math.round(num(a[8], 1, 999, 1)), e: Math.round(num(a[9], 0, 6, 0)), d: typeof a[10] === 'string' && Object.prototype.hasOwnProperty.call(ENDS, a[10]) ? a[10] : '',
-    tm: ldStr(a[11], 18), rk: Math.round(num(a[12], 0, 13, 0)), m: ldStr(a[13], 60), t: Math.round(num(a[14], 0, 4e9, 0)), tt: ldStr(a[15], 24)};
+    tm: ldStr(a[11], 18), rk: Math.round(num(a[12], 0, 13, 0)), m: ldStr(a[13], 60), t: Math.round(num(a[14], 0, 4e9, 0)), tt: ldStr(a[15], 24), lt: ltUntag(a[16])};
   if (g.i.length < 4) return {err: 'Mã bóng thiếu dấu nhận dạng.'};
   return {ok: true, g};
 }
@@ -1600,7 +1629,7 @@ const ldThreat = (g, same, buff) => { const f = ldFoe(g, same), b0 = duelBuff; d
 const ldOdds = (g, same) => { const x = ldThreat(g, same, 0.3 * ldK()); return x < 0.45 ? 'chắc thắng' : x < 0.8 ? 'nhỉnh hơn' : x < 1.2 ? 'ngang ngửa' : x < 1.8 ? 'lép vế' : 'quá sức'; };
 function ldInfo() {
   const L = ldM(), now = S.stat.play, me = {me: true, name: S.name, stage: S.stage, realm: stageName(S.stage).full, path: S.path ? PATHS[S.path].name : '', pow: ldPow(S.stage, ldCoef())};
-  const list = L.list.map(g => ({id: g.i, name: g.n, stage: g.s, realm: stageName(g.s).full, path: g.p ? PATHS[g.p].name : '', life: g.lf, ends: g.e, end: g.d ? ENDS[g.d].title : '', sect: g.tm, title: g.tt || '', rk: g.rk, msg: g.m, t: g.t,
+  const list = L.list.map(g => ({id: g.i, name: g.n, stage: g.s, realm: stageName(g.s).full, path: g.p ? PATHS[g.p].name : '', life: g.lf, ends: g.e, end: g.d ? ENDS[g.d].title : '', sect: g.tm, title: g.tt || '', pet: g.lt && LT_KINDS[g.lt.k] ? {name: g.lt.n, form: LT_KINDS[g.lt.k].forms[g.lt.st], k: g.lt.k, st: g.lt.st} : null, rk: g.rk, msg: g.m, t: g.t,
     pow: ldPow(g.s, g.c), w: g.w, l: g.l, cd: Math.max(0, Math.ceil((g.cd - now) / 60)), src: g.src, mine: g.src === 'code' && g.i === L.pid, lead: g.s - S.stage, oddsSame: ldOdds(g, true), oddsRaw: ldOdds(g, false)}));
   const all = list.concat([me]).sort((a, b) => b.pow - a.pow); all.forEach((x, i) => { x.rank = i + 1; });
   return {open: ldOpen(), list: all, n: list.length, real: list.filter(x => x.src === 'code' && !x.mine).length, rank: me.rank, total: all.length, w: L.w, l: L.l, msg: L.msg || '', ch: S.ld.ch, chMax: LD_CH, chWait: S.ld.ch < LD_CH ? Math.ceil((LD_CHT - S.ld.cT) / 60) : 0, max: LD_MAX, hpLow: S.hpf < 0.5};
@@ -1633,8 +1662,176 @@ function ldDuel(id, same, hits) {   // hits: ba nhịp chạm tụ khí thế, n
 const ldProbe = () => ({c: ldCoef(), ref: ldRef(S.stage), k: ldK()});   // cho công cụ mô phỏng: sức của ngươi so với mặt bằng cùng cảnh giới
 function ldStep(dt) { const d = S.ld; if (d.ch < LD_CH) { d.cT += dt; if (d.cT >= LD_CHT) { d.cT -= LD_CHT; d.ch++; } } else d.cT = 0; }
 
+/* ----- Linh thú (bản 0.9, mở ở Trúc Cơ trung kỳ): một con thú theo ngươi cả đời. Ấp bằng hơi thở, nuôi bằng linh vật, cộng minh bằng nhịp.
+   Nó trợ chiến, đỡ lôi thay lúc độ kiếp, tha quà về, và đời sau còn nhận ra ngươi. Chỉ nuôi một con: đây là bạn đồng hành, không phải bộ sưu tập.
+   Sức của nó gói trong một số ltPow() từ 0 tới 1 (cấp, hình thái, tư chất, độ thân); mọi phần cộng cho chủ đều nhân với số ấy và đều hiện ra bằng con số ở thẻ Linh thú. ----- */
+const LT_AT = 10, LT_RE = 3, LT_CH = 600, LT_MAX = 60;
+const LT_EVO = [{lv: 10, r: 2, core: 6, e: 10}, {lv: 25, r: 4, core: 20, e: 15}, {lv: 45, r: 7, core: 60, e: 20}];
+const LT_Q = ['Phàm', 'Linh', 'Huyền', 'Địa', 'Thiên'], LT_STN = ['ấu thú', 'thành thú', 'linh thú', 'thần thú'], LT_STW = [0.1, 0.25, 0.4, 0.5];
+const LT_BOND = [[0, 'còn lạ hơi'], [10, 'quen hơi'], [30, 'quấn chủ'], [60, 'hộ chủ'], [100, 'bản mệnh']];
+const LT_KINDS = {
+  ho: {name: 'Hồ', egg: 'Trứng đỏ vân lửa', eggD: 'Vỏ ấm như than ủ, thỉnh thoảng tự nảy lên một cái.', forms: ['Xích Hồ', 'Tam Vĩ Linh Hồ', 'Lục Vĩ Yêu Hồ', 'Cửu Vĩ Thiên Hồ'], def: 'A Hỏa', food: 'core', role: 'Công', beat: 'nhanh, dồn từng đôi', gaps: [0.5, 0.95, 0.5, 0.95, 0.5, 0.95, 0.5], dur: 0.8, gift: ['core', 1],
+    d: 'Loài hồ lanh và dữ. Nó lớn thì công kích và bạo kích của ngươi tăng theo; lúc giao chiến nó lao ra cắn trước một đòn.'},
+  quy: {name: 'Quy', egg: 'Trứng xám như đá cuội', eggD: 'Nặng trịch, gõ vào nghe đặc như đá.', forms: ['Thạch Quy', 'Huyền Giáp Quy', 'Bối Sơn Linh Quy', 'Huyền Vũ'], def: 'Thạch Đầu', food: 'ore', role: 'Thủ', beat: 'chậm và nặng', gaps: [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2], dur: 1.25, gift: ['ore', 1],
+    d: 'Loài quy chậm mà lì. Nó lớn thì sinh mệnh của ngươi dày thêm, lôi kiếp nhẹ đi; lúc giao chiến nó gánh bớt sát thương, lúc độ kiếp nó đỡ lôi giỏi hơn mọi loài.'},
+  loc: {name: 'Lộc', egg: 'Trứng trắng lấm tấm sao', eggD: 'Áp tai vào nghe như có gió qua rừng.', forms: ['Linh Lộc', 'Bạch Lộc', 'Cửu Sắc Lộc', 'Kỳ Lân'], def: 'Tiểu Lộc', food: 'herb', role: 'Tu', beat: 'dài ngắn xen nhau', gaps: [1.05, 0.6, 1.05, 0.6, 1.05, 0.6, 1.05], dur: 0.95, gift: ['herb', 3],
+    d: 'Loài lộc hiền, ưa chỗ linh khí trong. Nó lớn thì ngươi tu luyện nhanh hơn, kỳ ngộ tới dày hơn; mỗi trận thắng nó liếm lành cho ngươi một phần vết thương.'}};
+const LT_FOOD = {herb: {xp: 3, full: 4}, core: {xp: 8, full: 8}, ore: {xp: 8, full: 8}, tk: {xp: 25, full: 20, pill: 1}};
+const ltOpen = () => S.stage >= LT_AT || !!S.lt.b || !!S.lt.egg || !!ltOld();
+const ltQ = b => Math.min(4, b.q + (b.bond >= 100 ? 1 : 0));   // thân tới mức bản mệnh thì bù được một bậc tư chất
+const ltCap = () => Math.min(LT_MAX, 10 + 6 * Math.min(9, stageInfo(S.stage).r));   // thú không vượt được chủ quá xa
+const ltNeed = L => 12 + 5 * L;   // lên cấp 10 cần 333 kinh nghiệm cả thảy, cấp 25 cần 1.788, cấp 45 cần 5.478, cấp 60 cần 9.558
+const ltGrow = () => { const b = S.lt.b; return 1 + 0.5 * Math.min(4, b ? b.re | 0 : 0); };   // mỗi đời nó đã theo ngươi, nó lớn nhanh hơn một nửa (tối đa gấp ba): đời sau ngắn hơn đời trước, thú vẫn kịp lớn lại
+const ltPowAt = (b, st, q) => (b.lv / LT_MAX * 0.5 + LT_STW[st]) * (1 + 0.1 * q) / 1.4 * (0.7 + 0.3 * b.bond / 100) * (b.hurt > 0 ? 0.5 : 1);
+const ltPow = () => { const b = S.lt.b; return b ? ltPowAt(b, b.st, ltQ(b)) : 0; };
+const ltIs = k => !!S.lt.b && S.lt.b.k === k;
+const ltHelp = () => { const b = S.lt.b; return b && b.bond >= 30 && !(b.hurt > 0) ? b : null; };   // đủ thân, không bị thương thì theo chủ ra trận
+const ltGuardOk = () => { const b = S.lt.b; return !!b && b.bond >= 60 && !(b.hurt > 0); };
+const ltBeat = (k, n, sp) => { const d = LT_KINDS[k], offs = [0]; for (let i = 0; i < n - 1; i++) offs.push(offs[i] + d.gaps[i % d.gaps.length] * sp * rf(0.96, 1.04)); return {offs, dur: d.dur * sp, n}; };
+const ltBusy = () => S.kiep || S.bc.run;
+function ltOld() { const o = S.meta.lt; return o && !S.lt.re && !S.lt.b && !S.lt.egg && S.stage >= LT_RE && LT_KINDS[o.k] ? o : null; }   // linh thú đời trước đang chờ
+function ltAddXp(x) {
+  const b = S.lt.b; if (!b || !(x > 0)) return 0; const cap = ltCap(), l0 = b.lv, E = LT_EVO[b.st];
+  x *= ltGrow(); b.xp += x;
+  while (b.lv < cap && b.xp >= ltNeed(b.lv)) { b.xp -= ltNeed(b.lv); b.lv++; }
+  if (b.lv >= cap) b.xp = Math.min(b.xp, ltNeed(b.lv) - 1);   // chạm trần theo cảnh giới của chủ: giữ gần đầy, chủ đột phá là lên tiếp
+  if (E && l0 < E.lv && b.lv >= E.lv) { log(`${b.name} đã lên cấp ${b.lv}, đủ lớn để hóa hình thành ${LT_KINDS[b.k].forms[b.st + 1]}.`, 'tip'); if (!ltOff && hook.lt) hook.lt('grown'); }
+  return x;   // số kinh nghiệm thật sự nhận được
+}
+let ltOff = false;   // đang tính bù lúc vắng mặt: không gọi giao diện
+function ltBond(x) {
+  const b = S.lt.b; if (!b || !(x > 0)) return; const b0 = b.bond; b.bond = Math.min(100, b.bond + x);
+  for (const [at, msg] of [[10, 'đã quen hơi ngươi, bắt đầu tha quà về'], [30, 'quấn ngươi không rời, từ nay theo ngươi ra trận'], [60, 'đã coi ngươi là chủ: lúc độ kiếp nó sẽ đỡ thay ngươi một đạo lôi'], [100, 'nhận ngươi làm bản mệnh chi chủ. Tư chất của nó tính cao thêm một bậc']])
+    if (b0 < at && b.bond >= at) { log(`${b.name} ${msg}.`, 'up'); if (at === 100) ck('ltb', b.name); if (!ltOff && hook.lt) hook.lt('bond', at); }
+}
+function ltPick(k) {
+  if (!LT_KINDS[k] || S.lt.b || S.lt.egg || S.stage < LT_AT) return {err: 'Chưa chọn được.'};
+  S.lt.re = 1;   // đã chọn trứng mới thì thôi không chờ cố nhân nữa
+  S.lt.egg = {k, w: 0}; ck('lt0', LT_KINDS[k].egg.toLowerCase());
+  log(`Ngươi mang quả ${LT_KINDS[k].egg.toLowerCase()} về động phủ, đặt cạnh bồ đoàn. Hơi thở lúc thổ nạp sẽ sưởi ấm nó.`, 'ev');
+  return {ok: true};
+}
+function ltHatchStart() {
+  const e = S.lt.egg; if (!e || S.lt.cur) return {err: 'Chưa có trứng để ấp.'};
+  if (e.w < 100) return {err: 'Trứng chưa đủ ấm.'};
+  if (ltBusy()) return {err: 'Lúc này không yên tâm ấp trứng được.'};
+  S.lt.cur = 'hatch'; return Object.assign({ok: true, k: e.k}, ltBeat(e.k, 6, 1));
+}
+function ltHatchFinish(hits) {
+  const e = S.lt.egg; if (!e || S.lt.cur !== 'hatch') return null; S.lt.cur = null; hits = hits || [];
+  const sc = hits.reduce((a, x) => a + (x | 0), 0), q = sc >= 9 ? 2 : sc >= 5 ? 1 : 0, d = LT_KINDS[e.k];
+  S.lt.egg = null; S.lt.b = {k: e.k, name: d.def, q, lv: 1, xp: 0, bond: 5, st: 0, hurt: 0, full: 0, re: 0};
+  S.lt.n++; ck('lt1', d.forms[0], LT_Q[q]);
+  log(`Vỏ trứng nứt. Một con ${d.forms[0]} chui ra, tư chất ${LT_Q[q]} phẩm, và thứ đầu tiên nó nhìn thấy là ngươi.`, 'ch');
+  return {k: e.k, form: d.forms[0], q, qName: LT_Q[q], sc, good: hits.filter(x => x > 0).length, n: hits.length, name: d.def};
+}
+function ltName(name) {
+  const b = S.lt.b; if (!b) return {err: 'Chưa có linh thú.'};
+  name = ldStr(name, 12); if (name.length < 1) return {err: 'Tên cần ít nhất một chữ.'};
+  b.name = name; return {ok: true, name};
+}
+function ltFeed(id, n) {
+  const b = S.lt.b, f = LT_FOOD[id]; if (!b || !f) return {err: 'Không cho ăn được.'};
+  const nm = f.pill ? PILLS[id].name : MAT_NAME[id], have = Math.floor(f.pill ? S.pills[id] : S.mats[id]), room = Math.floor((100 - b.full) / f.full);
+  if (have < 1) return {err: `Ngươi không còn ${nm}.`};
+  n = Math.min(Math.max(1, n | 0), have, room); if (n < 1) return {err: `${b.name} no rồi, quay mặt đi. Lát nữa hãy cho ăn tiếp.`};
+  const fav = LT_KINDS[b.k].food === id, xp = n * f.xp * (fav ? 1.5 : 1), l0 = b.lv;
+  if (f.pill) S.pills[id] -= n; else S.mats[id] -= n;
+  b.full += n * f.full; const got = ltAddXp(xp); if (fav) ltBond(Math.min(1, 0.2 * n)); S.lt.fed += n;
+  return {ok: true, n, xp: Math.round(got * 10) / 10, fav, up: b.lv - l0, lv: b.lv, food: nm};
+}
+function ltResStart() {   // cộng minh: tám vòng theo nhịp thở riêng của loài
+  const b = S.lt.b; if (!b || S.lt.cur) return {err: 'Chưa cộng minh được.'};
+  if (ltBusy()) return {err: 'Lúc này tâm không tĩnh được.'};
+  if (b.hurt > 0) return {err: `${b.name} đang dưỡng thương.`};
+  if (S.lt.ch < 1) return {err: `${b.name} còn mệt. Chờ thêm một lát.`};
+  if (S.lt.ch >= 3) S.lt.cT = 0;
+  S.lt.ch--; S.lt.cur = 'res'; return Object.assign({ok: true, k: b.k}, ltBeat(b.k, 8, 1));
+}
+function ltResFinish(hits) {
+  const b = S.lt.b; if (!b || S.lt.cur !== 'res') return null; S.lt.cur = null; hits = hits || [];
+  const good = hits.filter(x => x > 0).length, pf = hits.filter(x => x === 2).length, l0 = b.lv, b0 = b.bond, xp = 8 + 4 * (good + pf);
+  const got = ltAddXp(xp); ltBond(2 + 0.5 * (good + pf)); S.lt.res++;
+  return {good, pf, n: hits.length, xp: Math.round(got * 10) / 10, bond: Math.round((b.bond - b0) * 10) / 10, up: b.lv - l0, lv: b.lv, name: b.name};
+}
+function ltEvoInfo() {
+  const b = S.lt.b; if (!b || b.st >= 3) return null;
+  const E = LT_EVO[b.st], st = Math.round(E.e * econ(S.stage));
+  const why = b.lv < E.lv ? `Cần cấp ${E.lv}` : stageInfo(S.stage).r < E.r ? `Ngươi phải tới ${REALMS[E.r].name} mới hộ pháp nổi` : S.mats.core < E.core ? `Thiếu yêu đan (${Math.floor(S.mats.core)}/${E.core})` : S.stones < st ? 'Thiếu linh thạch' : b.hurt > 0 ? 'Nó đang dưỡng thương' : '';
+  return {to: LT_KINDS[b.k].forms[b.st + 1], lv: E.lv, lvOk: b.lv >= E.lv, realm: REALMS[E.r].name, realmOk: stageInfo(S.stage).r >= E.r, core: E.core, coreOk: S.mats.core >= E.core, stones: st, stonesOk: S.stones >= st, ok: !why, why,
+    fx: ltFx(b, ltPowAt(Object.assign({}, b, {hurt: 0}), b.st + 1, ltQ(b)))};   // phần cộng sau khi hóa hình, tính lúc lành lặn và tư chất giữ nguyên
+}
+function ltEvoStart() {
+  const i = ltEvoInfo(); if (!i || S.lt.cur) return {err: 'Chưa hóa hình được.'};
+  if (!i.ok) return {err: i.why + '.'};
+  if (ltBusy()) return {err: 'Lúc này không hộ pháp cho nó được.'};
+  S.lt.cur = 'evo'; return Object.assign({ok: true, k: S.lt.b.k}, ltBeat(S.lt.b.k, 8, 0.88));
+}
+function ltEvoFinish(hits) {   // hóa hình không bao giờ hỏng; nhịp tốt thì tư chất lên một bậc
+  const b = S.lt.b, i = ltEvoInfo(); if (!b || S.lt.cur !== 'evo' || !i) return null; S.lt.cur = null; hits = hits || [];
+  if (!i.ok) return {err: i.why + '.'};
+  const sc = hits.reduce((a, x) => a + (x | 0), 0), up = sc >= 10 && b.q < 4;
+  S.mats.core -= i.core; S.stones -= i.stones; b.st++; if (up) b.q++;
+  ck('ltev', i.to); ltBond(5); log(`${b.name} hóa hình thành ${i.to}${up ? `, tư chất lên ${LT_Q[b.q]} phẩm` : ''}.`, 'ch');
+  return {form: i.to, st: b.st, qUp: up, qName: LT_Q[b.q], sc, good: hits.filter(x => x > 0).length, n: hits.length, name: b.name, k: b.k};
+}
+function ltHeal() {
+  const b = S.lt.b; if (!b || !(b.hurt > 0)) return {err: 'Nó không bị thương.'};
+  if (S.pills.hx < 1) return {err: 'Ngươi không còn Hồi Xuân Đan.'};
+  S.pills.hx--; b.hurt = 0; ltBond(1); return {ok: true, name: b.name};
+}
+function ltReunion(yes) {
+  const o = ltOld(); if (!o) return {err: 'Không có ai chờ ngươi.'};
+  S.lt.re = 1;
+  if (!yes) { log(`${o.name} nhìn theo ngươi rất lâu rồi lặng lẽ bỏ đi.`, 'ev'); return {ok: true, left: true, name: o.name}; }
+  S.lt.b = {k: o.k, name: o.name, q: o.q, lv: Math.max(1, Math.min(ltCap(), Math.floor(o.lv * 0.3))), xp: 0, bond: Math.floor(o.bond * 0.6), st: 0, hurt: 0, full: 0, re: (o.n | 0) + 1};
+  S.lt.n++; ck('ltre', o.name, LT_KINDS[o.k].forms[0]); log(`${o.name} theo ngươi vào động phủ, nằm xuống đúng chỗ cạnh bồ đoàn, như thể chưa từng rời đi.`, 'ch');
+  return {ok: true, name: o.name, lv: S.lt.b.lv, bond: S.lt.b.bond};
+}
+function ltGift(off, sum) {
+  const b = S.lt.b, id = LT_KINDS[b.k].gift[0], n = LT_KINDS[b.k].gift[1] * (1 + b.st);
+  if (!off && R() < 0.06) { const st = Math.round(econ(S.stage) * 6); S.stones += st; log(`${b.name} tha về một cái túi vải cũ, bên trong có ${fmt(st)} linh thạch. Không rõ nó nhặt ở đâu.`, 'loot'); if (hook.lt) hook.lt('gift', 0); return; }
+  S.mats[id] += n; if (sum) sum.lt = (sum.lt || 0) + n;
+  if (!off) { log(`${b.name} tha về ${n} ${MAT_NAME[id]}, đặt trước mặt ngươi rồi ngồi chờ.`, 'loot'); if (hook.lt) hook.lt('gift', n); }
+}
+function ltStep(dt, off, sum) {
+  const L = S.lt, e = L.egg, b = L.b; ltOff = !!off;
+  if (L.ch < 3) { L.cT += dt; while (L.cT >= LT_CH && L.ch < 3) { L.cT -= LT_CH; L.ch++; } if (L.ch >= 3) L.cT = 0; }
+  if (e) { if (e.w < 100) e.w = Math.min(100, e.w + dt * (off ? 0.2 : 0.4)); if (e.w >= 100 && !e.rdy) { e.rdy = 1; log(`${LT_KINDS[e.k].egg} rung lên từng hồi: sắp nở. Vào Động phủ truyền linh khí cho nó.`, 'tip'); if (!off && hook.lt) hook.lt('ready'); } }
+  if (!b) { ltOff = false; return; }
+  if (b.hurt > 0) { b.hurt -= dt; if (b.hurt <= 0) { b.hurt = 0; if (!off) log(`${b.name} đã lành.`, 'ev'); } }
+  b.full = Math.max(0, b.full - dt / 6);
+  ltAddXp(dt * (off ? 0.04 : 0.1)); ltBond(dt / (off ? 900 : 240));   // ở cạnh nhau là lớn, là thân; vắng mặt thì chậm hơn
+  if (b.bond >= 10 && !(b.hurt > 0)) { L.gT -= dt * (off ? 0.34 : 1); if (L.gT <= 0) { L.gT = rf(480, 720); ltGift(off, sum); } }
+  ltOff = false;
+}
+function ltFx(b, pw) {   // phần cộng đang có, viết ra bằng con số
+  const p = x => pn(Math.round(x * 10) / 10);
+  return b.k === 'ho' ? [`Công kích +${p(30 * pw)}%`, `Bạo kích +${p(8 * pw)}%`] : b.k === 'quy' ? [`Sinh mệnh +${p(30 * pw)}%`, `Lôi kiếp nhẹ đi ${p(12 * pw)}%`] : [`Tốc độ tu luyện +${p(18 * pw)}%`, `Kỳ ngộ tới nhanh hơn ${p(25 * pw)}%`];
+}
+const ltAid = (b, pw) => b.k === 'ho' ? `mở trận cắn một đòn bằng ${Math.round(100 * (0.2 + 0.6 * pw))}% công kích của ngươi` : b.k === 'quy' ? `gánh ${Math.round(100 * (0.06 + 0.14 * pw))}% sát thương ngươi phải chịu` : `mỗi trận thắng hồi cho ngươi ${pn(Math.round(1000 * (0.01 + 0.03 * pw)) / 10)}% sinh mệnh`;
+function ltInfo() {
+  const L = S.lt, o = {open: ltOpen(), at: stageName(LT_AT).full, state: 'none', ch: L.ch, max: 3, next: L.ch < 3 ? Math.max(1, Math.ceil(LT_CH - L.cT)) : 0, busy: !!ltBusy()};
+  const old = ltOld();
+  o.kinds = Object.keys(LT_KINDS).map(k => { const d = LT_KINDS[k]; return {id: k, name: d.name, egg: d.egg, eggD: d.eggD, d: d.d, role: d.role, forms: d.forms, beat: d.beat, food: MAT_NAME[d.food]}; });
+  if (L.b) {
+    const b = L.b, d = LT_KINDS[b.k], pw = ltPow(), cap = ltCap(), tier = LT_BOND.filter(x => b.bond >= x[0]).pop(), nx = LT_BOND.find(x => x[0] > b.bond);
+    o.state = 'beast';
+    o.b = {k: b.k, name: b.name, kind: d.name, form: d.forms[b.st], st: b.st, stName: LT_STN[b.st], role: d.role, q: ltQ(b), qName: LT_Q[ltQ(b)], qBase: LT_Q[b.q], lv: b.lv, cap, top: b.lv >= LT_MAX, capped: b.lv >= cap && b.lv < LT_MAX, xp: Math.floor(b.xp), need: ltNeed(b.lv),
+      bond: Math.floor(b.bond), bondName: tier[1], bondNext: nx ? nx[0] : 0, hurt: Math.max(0, Math.ceil(b.hurt)), full: Math.round(b.full), re: b.re | 0, grow: Math.round((ltGrow() - 1) * 100), beat: d.beat, pow: pw,
+      fx: ltFx(b, pw), aid: b.bond >= 30 ? ltAid(b, pw) : '', aidAt: 30, guard: b.bond >= 60, guardAt: 60, gift: b.bond >= 10, favId: d.food, fav: MAT_NAME[d.food], evo: ltEvoInfo()};
+    o.foods = Object.keys(LT_FOOD).map(id => { const f = LT_FOOD[id], have = Math.floor(f.pill ? S.pills[id] : S.mats[id]), fav = d.food === id; return {id, name: f.pill ? PILLS[id].name : MAT_NAME[id], have, xp: Math.round(f.xp * (fav ? 1.5 : 1) * ltGrow() * 10) / 10, fav, max: Math.max(0, Math.min(have, Math.floor((100 - b.full) / f.full)))}; });
+  } else if (L.egg) { const d = LT_KINDS[L.egg.k]; o.state = 'egg'; o.egg = {k: L.egg.k, name: d.egg, kind: d.name, w: Math.floor(L.egg.w), ready: L.egg.w >= 100, beat: d.beat}; }
+  else if (old) { o.state = 'old'; o.old = {k: old.k, name: old.name, form: LT_KINDS[old.k].forms[0], was: LT_KINDS[old.k].forms[old.st | 0], qName: LT_Q[old.q | 0], lv: Math.max(1, Math.min(ltCap(), Math.floor(old.lv * 0.3))), bond: Math.floor(old.bond * 0.6), n: (old.n | 0) + 1, grow: Math.round(50 * Math.min(4, (old.n | 0) + 1)), asked: !!L.asked}; }
+  else if (S.stage >= LT_AT) o.state = 'offer';
+  return o;
+}
+const ltAsked = () => { S.lt.asked = 1; };
+const ltTag = () => { const b = S.lt.b; return b ? b.k[0] + b.st + ldStr(b.name, 12) : ''; };   // linh thú đi theo mã bóng: chữ đầu của loài, hình thái, tên
+const ltUntag = x => { const t = ldStr(x, 14), k = ({h: 'ho', q: 'quy', l: 'loc'})[t[0]], st = t.charCodeAt(1) - 48; return k && st >= 0 && st <= 3 && t.length > 2 ? {k, st, n: t.slice(2)} : null; };
+
 /* ----- Thành tựu: những cái mốc được ghi lại qua mọi đời. Thưởng chỉ là chút minh ngộ và danh hiệu, không cho thứ gì đẩy thẳng cảnh giới ----- */
-const ACH_C = {tu: 'Tu hành', kiep: 'Kiếp nạn', chien: 'Chiến đấu', nhan: 'Nhân gian', truyen: 'Chuyện đời', ld: 'Lôi Đài', la: 'Chuyện lạ'};
+const ACH_C = {tu: 'Tu hành', kiep: 'Kiếp nạn', chien: 'Chiến đấu', nhan: 'Nhân gian', thu: 'Linh thú', truyen: 'Chuyện đời', ld: 'Lôi Đài', la: 'Chuyện lạ'};
 const ACH = [
   {id: 'tc', c: 'tu', k: 1, t: 'Trúc Cơ thành', d: 'Đạt Trúc Cơ.', n: 9, cur: () => S.stage},
   {id: 'kd', c: 'tu', k: 1, t: 'Kim Đan đại đạo', d: 'Kết thành Kim Đan.', n: 13, cur: () => S.stage},
@@ -1660,6 +1857,11 @@ const ACH = [
   {id: 'tk', c: 'nhan', k: 3, t: 'Đầu bảng', d: 'Đứng đầu Thiên Kiêu Bảng.', n: 1, cur: () => (thOpen() && S.th.order.length && thRank() === 1 ? 1 : 0), h: 'Thiên kiêu'},
   {id: 'tri', c: 'nhan', k: 1, t: 'Tri kỷ', d: 'Có một người trên Thiên Kiêu Bảng coi ngươi là tri kỷ.', n: 1, cur: () => (S.th.npcs || []).filter(x => x.rel >= 60).length},
   {id: 'ptv', c: 'nhan', k: 3, t: 'Pháp tắc viên mãn', d: 'Luyện một pháp tắc tới tầng chín.', n: 9, cur: () => Math.max(0, ...Object.keys(S.pt.lv).map(x => S.pt.lv[x] | 0))},
+  {id: 'lt1', c: 'thu', k: 1, t: 'Có bạn đồng hành', d: 'Ấp nở một linh thú.', n: 1, cur: () => (S.lt.b ? 1 : 0)},
+  {id: 'lt2', c: 'thu', k: 2, t: 'Hóa hình', d: 'Linh thú hóa hình lần đầu.', n: 1, cur: () => (S.lt.b ? S.lt.b.st : 0)},
+  {id: 'lt3', c: 'thu', k: 3, t: 'Thần thú', d: 'Nuôi linh thú tới hình thái cuối.', n: 3, cur: () => (S.lt.b ? S.lt.b.st : 0), h: 'Ngự thú sư'},
+  {id: 'lt4', c: 'thu', k: 3, t: 'Bản mệnh', d: 'Thân với linh thú tới mức bản mệnh.', n: 100, cur: () => (S.lt.b ? S.lt.b.bond : 0)},
+  {id: 'lt5', c: 'thu', k: 2, x: 1, t: 'Cố nhân bốn chân', d: 'Gặp lại linh thú của đời trước.', n: 1, cur: () => (S.lt.b && S.lt.b.re ? 1 : 0), h: 'Người được chờ'},
   {id: 'ck', c: 'truyen', k: 1, t: 'Có chuyện để kể', d: 'Truyện ký dài ba mươi dòng.', n: 30, cur: () => S.ck.length},
   {id: 'kc1', c: 'truyen', k: 2, t: 'Một kết cục', d: 'Đi tới một kết cục của cốt truyện.', n: 1, cur: () => END_ORDER.filter(x => S.meta.ends[x]).length},
   {id: 'kc3', c: 'truyen', k: 3, t: 'Ba ngả đường', d: 'Thấy ba kết cục khác nhau.', n: 3, cur: () => END_ORDER.filter(x => S.meta.ends[x]).length},
@@ -1835,12 +2037,23 @@ const EVENTS = [
 {id: 'bi', w: 6, cond: () => S.stage >= 9, title: 'Bí cảnh hé mở', text: 'Không gian trước mặt nứt ra một khe sáng. Lối vào bí cảnh chỉ tồn tại trong một nén nhang.', opts: () => [
   {label: 'Lao vào', hint: 'Mất 40% sinh mệnh, thu hoạch lớn', run: () => { hurt(0.4); const st = Math.round(20 * econ(S.stage)); S.stones += st; S.mats.core += 3; S.mats.herb += 5; let s = `Bên trong là một dược viên hoang phế có yêu thú canh giữ. Ngươi vừa đánh vừa hái: +${fmt(st)} linh thạch, +5 linh thảo, +3 yêu đan.`; if (R() < 0.35 + luck()) s += ' ' + giveGear(genGear(tierNow(), 2, 0.05)); return s; }},
   {label: 'Thăm dò ngoài rìa', hint: 'An toàn, thu hoạch ít', run: () => { S.mats.herb += 2; S.mats.core++; return 'Ngươi chỉ nhặt nhạnh quanh lối vào rồi lui ra trước khi khe nứt khép lại. Linh thảo +2, yêu đan +1.'; }}]}];
+/* Ba kỳ ngộ nhỏ của người có linh thú (bản 0.9) */
+EVENTS.push(
+{id: 'lt_tha', w: 9, cond: () => !!S.lt.b && S.lt.b.bond >= 10 && !(S.lt.b.hurt > 0), title: 'Vật lạ tha về', text: () => { const b = S.lt.b; return `${b.name} đi đâu từ sáng, tới chiều mới về, miệng ngậm ${({ho: 'một cái túi gấm còn thơm mùi đan dược', quy: 'một phiến đá mỏng có khắc chữ', loc: 'một nhánh linh chi còn nguyên rễ'})[b.k]}. Nó đặt xuống trước mặt ngươi rồi ngồi chờ được khen.`; }, opts: () => { const b = S.lt.b; return [
+  {label: 'Nhận lấy, xoa đầu nó', run: () => { ltBond(2); if (b.k === 'ho') { S.pills.tk += 2; return `Trong túi có hai viên Tụ Khí Đan. ${b.name} lim dim mắt, đuôi quét qua quét lại trên nền đá. Tụ Khí Đan +2.`; } if (b.k === 'quy') { S.mats.ore += 5; return `Phiến đá hóa ra là một mảnh khoáng mạch, chỗ nó đào còn nhiều nữa. ${b.name} rụt cổ vào mai, coi như đã xong việc. Khoáng thạch +5.`; } S.mats.herb += 10; return `Nhánh linh chi đủ luyện mấy lò đan. ${b.name} dụi đầu vào tay ngươi. Linh thảo +10.`; }},
+  {label: 'Bảo nó mang trả chỗ cũ', hint: 'Của ai thì về tay người ấy', run: () => { ins(3); ltBond(1); return `${b.name} nhìn ngươi như nhìn kẻ ngốc, nhưng vẫn ngậm lên mang đi. Đêm ấy ngươi nhập định rất sâu. Minh ngộ +3%.`; }}]; }},
+{id: 'lt_choi', w: 9, cond: () => !!S.lt.b && !(S.lt.b.hurt > 0), title: 'Đòi chơi', text: () => { const b = S.lt.b; return `Ngươi đang nhập định thì ${b.name} ${({ho: 'ngậm tay áo ngươi kéo ra cửa động', quy: 'bò tới húc mai vào đầu gối ngươi, từng cái một, rất kiên nhẫn', loc: 'ghé mũi thổi vào tai ngươi'})[b.k]}. Ngoài kia trời đang đẹp.`; }, opts: () => { const b = S.lt.b; return [
+  {label: 'Gác việc tu, chơi với nó một buổi', hint: 'Không được tu vi', run: () => { ltBond(5); ltAddXp(20); return `Ngươi theo nó đi hết một sườn núi. Lúc về, cả hai nằm lăn ra trước cửa động mà thở. Không được chút tu vi nào, và ngươi không thấy tiếc.`; }},
+  {label: 'Nhắm mắt tu tiếp', run: () => `${b.name} nằm xuống cạnh ngươi, thở dài rất to. Tu vi +${tuMin(2)}.`}]; }},
+{id: 'lt_mua', w: 7, cond: () => !!S.lt.b && S.stage >= 13, title: 'Kẻ lạ hỏi mua', text: () => { const b = S.lt.b; return `Một tu sĩ áo gấm chặn ngươi giữa phường thị, mắt không rời ${b.name}. «Con ${LT_KINDS[b.k].forms[b.st]} này tư chất không tệ. Đạo hữu ra giá đi, bao nhiêu linh thạch ta cũng trả.»`; }, opts: () => { const b = S.lt.b; return [
+  {label: 'Không bán', run: () => { ltBond(4); return `Ngươi gọi ${b.name} một tiếng rồi đi thẳng. Nó không hiểu tiếng người, nhưng từ hôm ấy bám ngươi hơn hẳn.`; }},
+  {label: 'Hỏi lại: đạo lữ của ngươi thì bán bao nhiêu?', run: () => { ins(2); ltBond(2); return `Gã áo gấm đỏ mặt bỏ đi. Mấy tán tu bán hàng gần đó cười ồ. ${b.name} ngẩng đầu rất cao suốt đoạn đường về. Minh ngộ +2%.`; }}]; }});
 function nextEvent() {
   const pool = EVENTS.filter(e => e.id !== S.lastEv && (!e.cond || e.cond()));
   let x = R() * pool.reduce((a, e) => a + e.w, 0), ev = pool[0];
   for (const e of pool) { x -= e.w; if (x < 0) { ev = e; break; } }
   const who = ev.pre ? ev.pre() : null;
-  curEv = {ev, opts: ev.opts(who)}; S.lastEv = ev.id; S.evPending = false; S.evT = rf(80, 160);
+  curEv = {ev, opts: ev.opts(who)}; S.lastEv = ev.id; S.evPending = false; S.evT = rf(80, 160) * (ltIs('loc') ? 1 - 0.25 * ltPow() : 1);
   return {title: ev.title, text: typeof ev.text === 'function' ? ev.text(who) : ev.text, opts: curEv.opts.map(o => ({label: o.label, hint: o.hint || '', off: !!o.off || (o.need != null && S.stones < o.need)}))};
 }
 function chooseEvent(i) {
@@ -1893,6 +2106,8 @@ const QUESTS = [
     how: 'Trúc Cơ xong, ngươi chọn con đường của riêng mình. Kiếm tu lấy chiến dưỡng đạo, Đan tu lấy đan nhập đạo, Thể tu lấy thân chứng đạo, Trận tu lấy trận dưỡng đạo. Mỗi đạo có cách tu, tâm pháp và hình tướng riêng. Về sau đổi đạo được nhưng tốn linh thạch.'},
   {id: 'skill', t: 'Tâm pháp', goal: 'Học 3 bậc tâm pháp', tab: 'me', sel: '[data-act="learn"]', need: 9, n: 3, cur: () => pathSpent(), rw: {pills: {pc: 1}},
     how: 'Mỗi tiểu cảnh giới từ Trúc Cơ cho 1 đạo điểm, lên đại cảnh giới được thêm 1. Mỗi tâm pháp có 3 bậc, mỗi bậc tốn 1 điểm. Tâm pháp tầng hai mở ở Kim Đan, tầng ba ở Nguyên Anh. Điểm không đủ học hết sớm, nên thứ tự học là lựa chọn của ngươi.'},
+  {id: 'lt', t: 'Linh thú', goal: 'Ấp nở một linh thú', tab: 'cave', sel: '#lt-box', need: 10, n: 1, cur: () => (S.lt.b ? 1 : 0), rw: {mats: {herb: 6, core: 2}},
+    how: 'Tới Trúc Cơ trung kỳ, ở mục Động phủ có thêm Linh thú. Chọn một trong ba quả trứng: Hồ thiên về công, Quy thiên về thủ, Lộc giúp tu luyện. Trứng ấm dần theo thời gian, và ấm nhanh hơn mỗi lần ngươi thổ nạp trúng nhịp. Đủ ấm thì truyền linh khí bằng sáu vòng nhịp: trúng càng nhiều, tư chất lúc nở càng cao.'},
   {id: 'tech2', t: 'Công pháp Huyền phẩm', goal: 'Hạ Lôi Giao ở Đầm Lôi Trạch', tab: 'hunt', n: 1, cur: () => S.bossDone[2] || S.tech.tier >= 1 ? 1 : 0, rw: {mats: {ore: 4}},
     how: 'Thủ lĩnh Đầm Lôi Trạch giữ ngọc giản công pháp Huyền phẩm, nhanh gấp đôi Hoàng phẩm. Các vùng sau còn có Địa, Thiên và Tiên phẩm.'},
   {id: 'kiep', t: 'Thiên kiếp', goal: 'Vượt thiên kiếp, kết Kim Đan', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 13 ? 1 : 0, rw: {pills: {dt: 1}},
@@ -1968,6 +2183,7 @@ function step(dt, off, sum) {
   if (thOpen()) thStep(dt, off, sum);
   stStep(dt);
   ldStep(dt);
+  ltStep(dt, off, sum);
   achStep(dt, off);
   if (!S.kiep && !S.bc.run) {
     if (ktOn() && !off) { S.hpf -= 0.01 * dt; if (S.hpf < 0.3) S.ktRest = true; }   // khổ tu: không hồi phục, hao dần; cạn sức thì nghỉ
@@ -2004,7 +2220,8 @@ function tick(dt, off) {
 const offlineCap = () => 3600 * ((isP('tran') ? 12 + 4 * sk('r7') : 8) + 0.5 * tmH('tran'));
 function offline(sec) {
   const left = S.bc.run && sec > 600 ? bcLeave() : null;   // bỏ đi lâu giữa chừng thì coi như đã rời bí cảnh
-  const cap = offlineCap(), dt = Math.min(sec, cap), a0 = S.age, s0 = S.stage, sum = tick(dt, true);
+  const cap = offlineCap(), dt = Math.min(sec, cap), a0 = S.age, s0 = S.stage, bd0 = S.lt.b ? S.lt.b.bond : 0, sum = tick(dt, true);
+  if (S.lt.b) { S.lt.b.bond = Math.min(S.lt.b.bond, Math.max(bd0, Math.min(100, bd0 + 6))); if (sum.lt) sum.ltName = S.lt.b.name, sum.ltMat = MAT_NAME[LT_KINDS[S.lt.b.k].gift[0]]; }   // vắng mặt lâu mấy cũng chỉ thân thêm chừng ấy
   if (left) sum.bc = left;
   sum.sec = dt; sum.capped = sec > dt; sum.capH = cap / 3600; sum.years = S.age - a0; sum.ups = S.stage - s0;
   return sum;
@@ -2022,5 +2239,6 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power,
   storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER,
   ldInfo, ldCode, ldParse, ldAdd, ldRemove, ldSetMsg, ldSample, ldDuelCheck, ldDuel, ldProbe,
-  achInfo, achSetTitle, achSeen};
+  achInfo, achSetTitle, achSeen,
+  LT_KINDS, ltInfo, ltPick, ltHatchStart, ltHatchFinish, ltName, ltFeed, ltResStart, ltResFinish, ltEvoStart, ltEvoFinish, ltHeal, ltReunion, ltAsked};
 })();

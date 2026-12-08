@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1720">
 <title>Đăng Tiên Lộ</title>
-<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, theo một cốt truyện mười hồi có sáu kết cục. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
+<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, nuôi một linh thú đồng hành (hồ, quy hoặc lộc) từ quả trứng cho tới lúc hóa hình thành thần thú, theo một cốt truyện mười hồi có sáu kết cục. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
 <meta name="description" content="Game tu tiên chạy trên trình duyệt, cảnh 3D vẽ theo lối tranh thủy mặc: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đăng Tiên Lộ">
@@ -117,7 +117,7 @@ h1,h2,h3{text-wrap:balance}
 .realm{position:absolute;left:14px;bottom:9px;pointer-events:none;transform-origin:left bottom}
 .realm{display:none}
 #app.big .realm{display:block}
-.realm h1{font:700 clamp(26px,8.2vw,36px)/1 var(--disp);text-shadow:0 2px 14px rgba(0,0,0,.75)}
+.realm h1{font:700 clamp(26px,8.2vw,36px)/1 var(--disp);text-shadow:0 1px 2px rgba(0,0,0,.8),0 2px 14px rgba(0,0,0,.75)}
 .realm.long h1{font-size:clamp(23px,7.2vw,31px)}
 .realm p{font-size:13px;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 @keyframes pop{0%{transform:scale(1.3);opacity:.1}100%{transform:scale(1);opacity:1}}
@@ -203,6 +203,10 @@ h1,h2,h3{text-wrap:balance}
   .opt.cur{border-color:var(--gold)}
   .card > .two{justify-content:stretch;margin-top:4px}
   .card > .two .sm{flex:1}
+  /* Linh thú: hình con thú bên trái, chữ bên phải */
+  .lt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+  .lt > div{display:flex;flex-direction:column;gap:3px}
+  .lt .t{font-weight:600;font-size:16px}
   </style>
   <main id="view"></main>
 
@@ -232,6 +236,16 @@ h1,h2,h3{text-wrap:balance}
 .opt{background:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:10px 12px;min-height:46px;text-align:left;font-weight:500}
 .opt small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 .sum{padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.sum.plain{list-style:none;padding-left:0}
+canvas.pet{display:block;flex:none;background:radial-gradient(ellipse at 50% 88%,rgba(143,224,192,.16),transparent 68%)}
+.lt.c{display:flex;justify-content:center}
+.opt.lt-o{display:flex;gap:12px;align-items:center}
+.opt.lt-o > span{flex:1;min-width:0}
+.lt-row{display:flex;justify-content:space-between;align-items:flex-end;gap:4px}
+.lt-row.two{justify-content:center;gap:10px}
+.lt-row figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.lt-row figcaption{font-size:11.5px;color:var(--dim);text-align:center;line-height:1.25}
+.lt-row .arr{align-self:center;color:var(--gold);font-size:22px}
 #toast{position:fixed;left:50%;bottom:66px;z-index:30;transform:translateX(-50%);width:max-content;max-width:min(88%,460px);background:#f0e6cc;color:#14222b;padding:8px 14px;border-radius:3px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 </style>
@@ -271,6 +285,7 @@ h1,h2,h3{text-wrap:balance}
 <div id="toast" role="status"></div>
 
 <script src="core.js"></script>
+<script src="beast.js"></script>
 <script src="scene.js"></script>
 <script src="scene3d.js"></script>
 <script src="audio.js"></script>

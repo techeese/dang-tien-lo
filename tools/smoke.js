@@ -519,13 +519,13 @@ const out = path.resolve(process.argv[3] || '.');
   await step('thành tựu: thẻ, mốc mới có báo và thưởng minh ngộ, sổ, chọn danh hiệu, danh hiệu đi theo mã bóng', async () => {
     await page.evaluate(() => { const S = TD.S; S.tut = 1; S.stage = 6; S.insight = 0; S.stat.perfect = 99; S.evT = 999; S.evPending = false; S.st.cd = 1e12; });
     await page.tap('#tab-me'); await page.waitForTimeout(500);
-    const card = await page.locator('#ach-box').innerText(); if (!/thành tựu/i.test(card) || !/\d+\/36/.test(card)) throw new Error('thẻ thành tựu sai: ' + card.slice(0, 120));
+    const card = await page.locator('#ach-box').innerText(); if (!/thành tựu/i.test(card) || !/\d+\/41/.test(card)) throw new Error('thẻ thành tựu sai: ' + card.slice(0, 120));
     const n0 = await page.evaluate(() => TD.achInfo().n);
     await page.evaluate(() => { TD.S.stat.perfect = 1000; }); await page.waitForTimeout(1700);
     const r = await page.evaluate(() => [TD.achInfo().n, TD.S.insight, document.querySelector('#toast').textContent, TD.achInfo().titles.map(x => x.id).join()]);
     if (r[0] < n0 + 1 || !(r[1] >= 6) || !/Thành tựu: /.test(r[2]) || !/nh2/.test(r[3])) throw new Error('mốc mới không báo hoặc không thưởng: ' + n0 + ' → ' + r);
     await page.locator('#ach-box').scrollIntoViewIfNeeded(); await shot('71-ach-card'); await over('thẻ thành tựu');
-    await page.locator('#ach-box [data-act="achOpen"]').tap(); await page.waitForTimeout(450); if (!/^Thành tựu \d+\/36$/.test(await h2())) throw new Error('không mở được sổ thành tựu: ' + await h2());
+    await page.locator('#ach-box [data-act="achOpen"]').tap(); await page.waitForTimeout(450); if (!/^Thành tựu \d+\/41$/.test(await h2())) throw new Error('không mở được sổ thành tựu: ' + await h2());
     await shot('72-ach-sheet'); await over('sổ thành tựu');
     await page.locator('#sheet [data-act="achTitle"][data-id="nh2"]').tap(); await page.waitForTimeout(450);
     const t = await page.evaluate(() => [TD.achInfo().title, TD.ldParse(TD.ldCode().code).g.tt]); if (t.join('|') !== 'Người giữ nhịp|Người giữ nhịp') throw new Error('danh hiệu không đi theo mã bóng: ' + t);

@@ -11,6 +11,7 @@ import { LOOK } from './look.js';
 import { makeWorld } from './world.js';
 import { makeHero } from './figure.js';
 import { makeFx } from './fx.js';
+import { makePet } from './pet.js';
 import { TAU, clamp, rf, C } from './util.js';
 
 const CYC = 3.2, WIN_G = 0.14, WIN_P = 0.06, FOV = 30, DIST = 5.3, TANH = Math.tan(FOV * Math.PI / 360);
@@ -26,7 +27,7 @@ export function makeScene3D(hud, gl, opt) {
   const quality = {low: opt.quality === 'low'};
   const c = hud.getContext('2d');
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 2, 0.1, 900);
-  const world = makeWorld(scene, quality), hero = makeHero(scene, quality), fx = makeFx(scene, quality);
+  const world = makeWorld(scene, quality), hero = makeHero(scene, quality), fx = makeFx(scene, quality), pet = makePet(scene, quality);
   let composer = null, bloom = null;
   const mkComposer = () => { composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4}));   // khử răng cưa cho nét viền mực
     composer.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.5, 0.9); composer.addPass(bloom); composer.addPass(new OutputPass()); };
@@ -35,10 +36,10 @@ export function makeScene3D(hud, gl, opt) {
   let W = 320, H = 240, D = 1, realm = 0, L = LOOK[0], u = 11, mx = 200, my = 120, Rm = 68, r0 = 33, r1 = 76, shiftX = 0, halfW = 3;
   let floats = [], rings = [], claws = 0, flash = 0, flashCol = '255,240,200', shake = 0, storm = 0, stormOn = false, boost = 0, gust = 0, breath = 0, cue = false, big = 0;
   let aura = null, pulses = [], pulseMode = null, pulseCb = null, lost = false, env = {}, envKey = '', bcK = 0, duelK = 0;
-  let T = 0, lastF = 0, used = -1, streak = 0, lastPerf = -99, lastTap = 0, ready = false, active = false, frameNo = 0, dead = false, plain = false;
+  let T = 0, lastF = 0, used = -1, streak = 0, lastPerf = -99, lastTap = 0, ready = false, active = false, frameNo = 0, dead = false, plain = false, petV = null, petEgg = false;
   const AU = () => aura || L.glow, auC = C('#8fe0c0'), st = {aura: auC, breath: 0, boost: 0, gust: 0, storm: 0, rm: RM, camPos: cam.position, camQ: cam.quaternion, foeX: -2.4}, V = new THREE.Vector3(), CEN = new THREE.Vector3(0, 0.9, 0), base = new THREE.Vector3(), tgt = new THREE.Vector3();
 
-  function applyLook() { world.setRealm(L); hero.setLook(L, realm); fx.setLook(L, realm); if (bloom) bloom.strength = L.disc.t !== 'sun' ? 0.32 : C(L.cloud).getHSL({}).l > 0.88 ? 0.08 : 0.15; }
+  function applyLook() { world.setRealm(L); hero.setLook(L, realm); fx.setLook(L, realm); pet.setLook(L, realm); if (bloom) bloom.strength = L.disc.t !== 'sun' ? 0.32 : C(L.cloud).getHSL({}).l > 0.88 ? 0.08 : 0.15; }
   function resize() {
     const q = hud.getBoundingClientRect(); if (q.width < 10 || q.height < 10) return;
     if (ready && Math.abs(q.width - W) < 0.5 && Math.abs(q.height - H) < 0.5) return;
@@ -65,7 +66,7 @@ export function makeScene3D(hud, gl, opt) {
       c.strokeStyle = guard ? `rgba(160,190,255,${0.35 * a})` : `rgba(246,222,140,${0.3 * a})`; c.lineWidth = 8; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
       c.strokeStyle = p.res === 0 ? `rgba(220,90,70,${a})` : guard ? `rgba(225,235,255,${a})` : `rgba(255,244,200,${a})`; c.lineWidth = 2.6; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
     }
-    const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'duel' ? 'Tụ khí thế: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
+    const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'duel' ? 'Tụ khí thế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'ap' ? 'Ấp trứng: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'thu' ? 'Cộng minh: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'hoa' ? 'Hóa hình: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
     c.textAlign = 'center'; c.font = `600 13px ${FONT}`; const lw = c.measureText(label).width;
     if (lw > W - 20) c.font = `600 ${Math.max(10, Math.floor(13 * (W - 20) / lw))}px ${FONT}`;
     c.lineWidth = 3; c.strokeStyle = 'rgba(6,12,16,.6)'; c.fillStyle = guard ? 'rgba(215,228,255,.98)' : 'rgba(246,222,140,.98)';
@@ -78,7 +79,7 @@ export function makeScene3D(hud, gl, opt) {
     const d = Math.abs(T - p.at); p.res = d <= WIN_P ? 2 : d <= WIN_G ? 1 : 0;
     say(p.res === 2 ? 'Hoàn mỹ!' : p.res === 1 ? 'Trúng nhịp!' : (T < p.at ? 'Vội quá' : 'Trễ rồi'), p.res > 0);
     if (opt.onPulse) opt.onPulse(p.res);
-    if (p.res) { rings.push({a: r1, b: r1 * 1.25, t: 0, d: 0.45}); fx.burst(fx.center, p.res === 2 ? 18 : 9); boost = 1; }
+    if (p.res) { rings.push({a: r1, b: r1 * 1.25, t: 0, d: 0.45}); fx.burst(fx.center, p.res === 2 ? 18 : 9); boost = 1; if (pulseMode === 'ap' || pulseMode === 'thu' || pulseMode === 'hoa') pet.fx(pulseMode === 'ap' ? 'warm' : 'hop'); }
   }
   function drawHud(dt) {
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
@@ -115,7 +116,7 @@ export function makeScene3D(hud, gl, opt) {
     const dr = RM ? 0 : 1;
     cam.position.set(base.x + Math.sin(T * 0.11) * 0.16 * dr + sx, base.y + Math.sin(T * 0.17) * 0.05 * dr + sy, base.z - 0.22 * boost * dr - 0.7 * Math.min(1, big) * dr);
     cam.lookAt(V.set(tgt.x + Math.sin(T * 0.11) * 0.04 * dr + sx, tgt.y + 0.22 * storm + sy, 0));
-    world.update(dt, T, st); hero.update(dt, T, st); fx.update(dt, T, st);
+    world.update(dt, T, st); hero.update(dt, T, st); fx.update(dt, T, st); pet.update(dt, T, st);
     V.copy(CEN).project(cam); mx = (V.x * 0.5 + 0.5) * W; my = (-V.y * 0.5 + 0.5) * H;
     if (streak > 0 && T - lastPerf > CYC * 2.2) streak = 0;
   }
@@ -137,7 +138,7 @@ export function makeScene3D(hud, gl, opt) {
     if (!ready || !active || document.hidden) return;
     if (opt.adapt) pace(raw);
     T += dt; frameNo++;
-    const busy = pulseMode || boost > 0.05 || flash > 0.01 || storm > 0.01 || shake > 0 || floats.length || rings.length;
+    const busy = pulseMode || boost > 0.05 || flash > 0.01 || storm > 0.01 || shake > 0 || floats.length || rings.length || pet.busy;
     if (!busy && !opt.fullRate && (frameNo & 1)) { st.skip = dt; return; }   // lúc yên thì vẽ 30 hình mỗi giây cho đỡ tốn pin; nhịp vẫn tính theo từng khung
     const d2 = dt + (st.skip || 0); st.skip = 0;
     update(d2);
@@ -156,7 +157,7 @@ export function makeScene3D(hud, gl, opt) {
     else if (used !== cyc) { if (e > 0.62) kind = ph < 0.5 ? 'early' : 'late'; else { kind = 'off'; streak = 0; } }
     const s = opt.onTap(kind, streak); if (s == null) return;
     floats.push({x: clamp(mx + rf(-34, 34), 50, W - 50), y: my - Rm * 0.62, t: 0, s, big: kind === 'perfect'});
-    if (kind === 'perfect') { rings.push({a: r1, b: r1 * 1.3, t: 0, d: 0.6}); fx.burst(fx.center, 16); boost = 1; gust = 1; } else fx.burst(fx.center, 3);
+    if (kind === 'perfect') { rings.push({a: r1, b: r1 * 1.3, t: 0, d: 0.6}); fx.burst(fx.center, 16); boost = 1; gust = 1; pet.fx(petEgg ? 'warm' : 'nod'); } else fx.burst(fx.center, 3);
   });
   requestAnimationFrame(frame);
 
@@ -177,14 +178,17 @@ export function makeScene3D(hud, gl, opt) {
       const el = opt.titleEl; if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
     },
     failFx() { flashCol = '184,55,31'; flash = RM ? 0.1 : 0.3; shake = RM ? 0 : 5; },
-    fight(o) { if (!ready || RM) return; fx.fight(o, {claw() { claws = 0.4; flashCol = '184,55,31'; flash = 0.32; shake = 5; }}); },
+    fight(o) { if (!ready || RM) return; fx.fight(o, {claw() { claws = 0.4; flashCol = '184,55,31'; flash = 0.32; shake = 5; }}); if (o.lt) pet.fx(o.lt === 'ho' ? 'lunge' : o.lt === 'quy' ? 'brace' : 'bless'); },
+    /* linh thú: {k: 'ho' | 'quy' | 'loc', st: 0..3, egg, warm: 0..1, hurt, sleep} hoặc null; petFx(tên) cho nó một cử động (hop, love, eat, guard, evolve, hatch, gift) */
+    set pet(v) { petEgg = !!(v && v.egg); pet.set(plain ? null : v); petV = v || null; },
+    petFx(name) { pet.fx(name); },
     get streak() { return streak; },
     set active(v) { active = v; },
     set cue(v) { cue = !!v; },
     /* plain: chỉ vẽ cảnh, nhân vật ở giữa, không vòng nhịp, không nhận chạm (dùng cho màn tạo nhân vật) */
-    set plain(v) { v = !!v; if (v === plain) return; plain = v; floats = []; rings = []; if (ready) { ready = false; resize(); } },
+    set plain(v) { v = !!v; if (v === plain) return; plain = v; floats = []; rings = []; pet.set(plain ? null : petV); if (ready) { ready = false; resize(); } },
     set aura(v) { aura = v || null; },
-    set path(v) { hero.setPath(v || null); },
+    set path(v) { hero.setPath(v || null); pet.setPath(v || null); },
     /* Việc đang diễn ra trong game để cảnh vẽ theo: {bc: đang trong bí cảnh, sect: số tầng lầu tông môn, dis: số đệ tử, law: số pháp tắc, lamp: đèn, duel: đang tỷ thí} */
     set env(v) { const k = JSON.stringify(v || {}); if (k === envKey) return; envKey = k; env = v || {}; world.setSect(env.sect | 0); hero.setEnv(env); },
     /* n vòng thu về, cách nhau gap giây, mỗi vòng bay dur giây; xong thì gọi cb([0 hụt | 1 trúng | 2 hoàn mỹ, ...]) */

@@ -26,7 +26,7 @@ Cách đo: dò từ khóa tiếng Trung, Anh, Việt trong tài liệu, dữ li�
 | Thể chất, thiên phú | 53% (384) | 46% | một phần (ngộ tính, khí vận, căn cốt) |
 | Cốt truyện | 51% (370) | 36% | có (0.6) |
 | Nhân quả, công đức, khí vận | 50% (361) | 39% | một phần (khí vận) |
-| Linh thú, linh sủng | 49% (357) | 55% | CHƯA có (0.6 mới có một con hạc trong chuỗi kỳ ngộ) |
+| Linh thú, linh sủng | 49% (357) | 55% | có từ bản 0.9: nuôi một con, ba loài, bốn hình thái (xem `doi-chieu/ban-0.9.md`) |
 | Động phủ | 49% (356) | 42% | có |
 | Đạo lộ (kiếm tu, thể tu...) | 48% (348) | 45% | có (0.3) |
 | Tâm ma | 47% (344) | 42% | một phần (đạo tâm, kỳ ngộ tâm ma) |
