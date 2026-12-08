@@ -249,6 +249,33 @@ const out = path.resolve(process.argv[3] || '.');
     if (!/tin báo về/i.test(await page.locator('#tm-box').innerText())) throw new Error('thiếu tin báo về'); await page.locator('#tm-box').scrollIntoViewIfNeeded(); await shot('42-tm-report'); await over('thẻ tông môn sau nhiệm vụ');
     await page.evaluate(() => { TD.S.stage = 14; TD.S.mh.list = []; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
   });
+  await step('thiên kiêu bảng: thẻ, bảng, tặng lễ, tỷ thí bằng ba nhịp, luận đạo', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 14; S.tu = 0; S.hpf = 1; S.evT = 999; S.autoHunt = false; S.stones = 1e9; S.th = {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0}; TD.tick(1, false); });
+    await page.tap('#tab-me'); await page.waitForTimeout(500);
+    const card = await page.locator('#th-box').innerText(); if (!/thiên kiêu bảng/i.test(card) || !/hạng 13\/13/i.test(card)) throw new Error('thẻ Thiên Kiêu Bảng sai: ' + card.slice(0, 90));
+    await page.locator('#th-box').scrollIntoViewIfNeeded(); await shot('44-th-card'); await over('thẻ thiên kiêu');
+    await page.locator('#th-box [data-act="thOpen"]').tap(); await page.waitForTimeout(450); if ((await h2()) !== 'Thiên Kiêu Bảng') throw new Error('không mở được bảng: ' + await h2());
+    if ((await page.locator('#sheet [data-act="thNpc"]').count()) !== 12) throw new Error('bảng phải có 12 đồng đạo'); await shot('45-th-board'); await over('bảng thiên kiêu');
+    const id = await page.evaluate(() => { const t = TD.S.th, id = t.order[t.order.indexOf('me') - 1], n = t.npcs.find(x => x.id === id); n.x = 2; n.tr = 'ngao'; n.rel = 0; return id; });
+    await page.locator(`#sheet [data-act="thNpc"][data-id="${id}"]`).tap(); await page.waitForTimeout(450); await shot('46-th-npc'); await over('trang đồng đạo');
+    if (!(await page.locator('#sheet [data-act="thTalk"][disabled]').count())) throw new Error('chưa thân mà luận đạo được');
+    await page.locator('#sheet [data-act="thGift"]').tap(); await page.waitForTimeout(400); const rel1 = await page.evaluate(i => TD.S.th.npcs.find(x => x.id === i).rel, id); if (!(rel1 > 0)) throw new Error('tặng lễ không tăng hảo cảm');
+    if (!(await page.locator('#sheet [data-act="thGift"][disabled]').count())) throw new Error('tặng lễ xong không có thời gian chờ');
+    await page.locator('#sheet [data-act="thDuel"]').tap(); await page.waitForTimeout(600); if (!/tụ khí thế/i.test(await page.locator('#sheet-box').innerText())) throw new Error('không vào tỷ thí'); await shot('47-th-duel');
+    const n = await ride(9000, 3); await page.waitForTimeout(1100);
+    const st = await page.evaluate(i => { const t = TD.S.th, n = t.npcs.find(x => x.id === i); return [t.wins, t.order.indexOf('me') + 1, n.rel, t.news[0].x]; }, id);
+    console.log('      tỷ thí: chạm', n, '| thắng', st[0], '| hạng', st[1], '| hảo cảm kẻ cao ngạo', rel1, '→', st[2], '|', await h2(), '|', st[3]);
+    if (st[0] !== 1 || st[1] !== 12 || !(st[2] < rel1)) throw new Error('kết quả tỷ thí sai: ' + st); if (!/Thắng, lên hạng 12/.test(await h2())) throw new Error('bảng kết quả sai: ' + await h2()); await shot('48-th-result'); await over('bảng kết quả tỷ thí');
+    await page.locator('#sheet [data-act="thOpen"]').tap(); await page.waitForTimeout(450); if ((await h2()) !== 'Thiên Kiêu Bảng') throw new Error('không về được bảng');
+    const id2 = await page.evaluate(() => { const n = TD.S.th.npcs.find(x => x.rel === 0); n.rel = 30; return n.id; });
+    await page.locator(`#sheet [data-act="thNpc"][data-id="${id2}"]`).tap(); await page.waitForTimeout(450); const tu0 = await page.evaluate(() => TD.S.tu); await page.locator('#sheet [data-act="thTalk"]').tap(); await page.waitForTimeout(400);
+    const tk = await page.evaluate(() => [TD.S.tu, TD.S.th.tk]); if (!(tk[0] > tu0) || tk[1] !== 1) throw new Error('luận đạo sai: ' + tk);
+    if (!(await page.locator('#sheet [data-act="thTalk"][disabled]').count())) throw new Error('luận đạo xong vẫn luận tiếp được với cùng người');
+    await closeSheet(); await page.waitForTimeout(300); if (!/hạng 12\/13/i.test(await page.locator('#th-box').innerText())) throw new Error('thẻ chưa cập nhật hạng');
+    const ev = await page.evaluate(() => { const S = TD.S, seen = {}; S.th.npcs.find(x => x.rel === 0).rel = -40; for (let i = 0; i < 400; i++) { S.evPending = true; const e = TD.nextEvent(); if (/Đạo hữu ghé thăm|Hỏi vay|Bị phục kích|Chiến thư/.test(e.title)) seen[e.title] = 1; TD.chooseEvent(i % e.opts.length); S.stones = 1e9; S.hpf = 1; } S.resting = false; S.buffs = []; return Object.keys(seen).length; });
+    if (ev < 3) throw new Error('kỳ ngộ với đồng đạo không xuất hiện đủ: ' + ev);
+    await page.evaluate(() => { TD.S.stage = 14; TD.S.hpf = 1; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+  });
   await step('lưu + tải lại + bế quan vắng mặt', async () => {
     await page.evaluate(() => { const S = TD.dump(); S.last -= 3600 * 1000; TD.dump = () => TD.S; localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); });
     await page.goto(file); await page.waitForTimeout(800);
@@ -256,12 +283,12 @@ const out = path.resolve(process.argv[3] || '.');
     if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại với bản lưu cũ'); await closeSheet();
   });
   await step('bản lưu v0.1 cũ: tải được, báo có gì mới, nhận thưởng dồn', async () => {
-    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
+    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.flags.v8; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.th; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
       localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); Storage.prototype.setItem = () => {}; });
     await page.reload(); await page.waitForTimeout(900);
     if (await page.locator('#creator.on').count()) throw new Error('không tải được bản lưu cũ');
     if (!(await page.locator('#sheet h2').innerText()).includes('Có gì mới')) throw new Error('không báo bản mới');
-    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw)) throw new Error('bảng có gì mới thiếu mục'); await shot('29-news');
+    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw) || !/thiên kiêu/i.test(nw)) throw new Error('bảng có gì mới thiếu mục'); await shot('29-news');
     const seen = []; for (let i = 0; i < 4 && await sheetOpen(); i++) { seen.push((await page.locator('#sheet h2').innerText()).trim()); await page.waitForTimeout(380); await page.locator('#sheet [data-act="close"]').first().tap(); await page.waitForTimeout(300); }
     console.log('      các bảng khi mở bản lưu cũ:', seen.join(' → ')); if (seen.length !== 2 || !seen[1].includes('Đường nào')) throw new Error('thiếu bảng có gì mới hoặc bảng chọn đạo');
     if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn chen vào bản lưu cũ');

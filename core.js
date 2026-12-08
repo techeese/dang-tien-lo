@@ -150,7 +150,7 @@ function fresh() {
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
     market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
-    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ascended: false, savedAt: 0, last: 0};
+    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
 function fill(dst, def) {
@@ -214,6 +214,9 @@ const lifeMax = () => REALMS[stageInfo(S.stage).r].life * (ptPk('moc', 3) ? 1.15
 const expired = () => stageInfo(S.stage).r < 9 && S.age >= lifeMax() - 1e-6;
 const bcP = id => S.bc.perks[id] | 0;   // cấp của một bí thuật
 const tmH = k => S.tm.on ? (S.tm.halls[k] | 0) : 0;   // cấp một điện đường của tông môn
+let duelBuff = 0;
+const thOpen = () => S.stage >= 6;
+const thSoul = () => thOpen() ? Math.min(2, S.th.npcs.filter(n => n.rel >= 60).length) : 0;   // số tri kỷ hộ đạo lúc độ kiếp, tính tối đa hai
 const ptOpen = () => S.stage >= 21;
 const ptL = k => ptOpen() ? (S.pt.lv[k] | 0) * (S.pt.main === k ? 1 : 0.5) : 0;   // tầng hữu hiệu của một pháp tắc: chủ tu trọn vẹn, còn lại một nửa
 const ptPk = (k, n) => ptOpen() && S.pt.main === k && (S.pt.lv[k] | 0) >= n;        // ngộ cảnh (mốc tầng 3, 6, 9) chỉ pháp tắc chủ tu mới dùng được
@@ -236,7 +239,7 @@ function rate(off) {
   if (S.path) m *= 1 + 0.02 * Math.max(0, pathPoints() - pathSpent());   // đạo điểm chưa dùng không uổng
   m *= 1 + 0.03 * bcP('tu');
   if (mhOpen() && S.mh.pt === 'tu') m *= 1.15;
-  m *= (1 + 0.02 * ptL('hoa') + (ptPk('hoa', 6) ? 0.06 : 0)) * (1 + 0.02 * tmH('kinh'));
+  m *= (1 + 0.02 * ptL('hoa') + (ptPk('hoa', 6) ? 0.06 : 0)) * (1 + 0.02 * tmH('kinh')) * (S.th.first ? 1.1 : 1);
   return expired() ? m * 0.7 : m;
 }
 function stats() {
@@ -249,6 +252,7 @@ function stats() {
   hp *= (1 + 0.05 * bcP('hp')) * (1 + 0.03 * ptL('tho')); atk *= (1 + 0.05 * bcP('atk')) * (1 + 0.03 * ptL('kim') + (ptPk('kim', 9) ? 0.1 : 0));
   if (ptPk('kim', 3)) crit += 0.04; if (ptPk('kim', 6)) critMul += 0.3; if (ptPk('tho', 3)) taken -= 0.06;
   if (S.bc.run) { const g = mhGuard(); hp *= 1 + g; atk *= 1 + g; }   // hộ pháp theo vào bí cảnh
+  atk *= 1 + duelBuff;   // khí thế lúc tỷ thí, chỉ có trong trận ấy
   return {hp, atk, crit, critMul, taken, boss, first, dodge: 0.04 + (v === 'phong' ? 0.12 : 0)};
 }
 function addTu(g) { S.tu = Math.min(stageInfo(S.stage).need * 2, S.tu + g); }
@@ -267,7 +271,7 @@ function kiepDmg() {
   if (S.pcReady) m *= 0.8 - (isP('dan') ? 0.05 * sk('d7') : 0);
   if (isP('the')) m *= 1 - 0.08 * sk('t5');
   if (isP('tran') && sk('r4') >= 2) m *= 0.9;
-  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran'));
+  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran')) * (1 - 0.04 * thSoul());
   return 100 * power(S.stage) * (3.6 + 0.84 * (cur.r - 1)) * q * m;
 }
 /* Hệ số sát thương của một đạo lôi theo cách đỡ: 0 hụt nhịp, 1 trúng nhịp, 2 hoàn mỹ */
@@ -304,6 +308,7 @@ function advance() {
   if (S.stage === 1) log('Đã có sức tự vệ. Mục Lịch luyện mở: xuống núi săn yêu thú lấy linh thạch và nguyên liệu.', 'tip');
   if (S.stage === 3) { S.caveOpen = true; log('Sau thác nước có một hang đá kín gió, ngươi dọn vào làm động phủ. Mục Động phủ mở.', 'tip'); }
   if (S.stage === 5) { restock(); log('Dưới chân núi có phường thị của tán tu, họp quanh năm. Mục Phường thị mở.', 'tip'); }
+  if (S.stage === 6) log('Tên ngươi đã được khắc vào cuối Thiên Kiêu Bảng, bên dưới mười hai người cùng lứa. Mục Nhân vật có thêm Thiên Kiêu Bảng.', 'tip');
   if (S.stage === 29) log('Hợp Thể rồi, danh ngươi đủ vang để khai tông lập phái. Mục Động phủ có thêm Tông môn.', 'tip');
   if (S.stage === 21) log('Hóa Thần rồi, thần thức ngươi chạm được vào pháp tắc của thiên địa. Mục Nhân vật có thêm Pháp tắc.', 'tip');
   if (S.stage === 17) log('Nguyên Anh đã thành, có thể xuất khiếu làm phân thân. Danh tiếng ngươi cũng đủ để người ta tìm tới bái sư. Mục Động phủ có thêm Môn hạ.', 'tip');
@@ -954,12 +959,209 @@ function tmInfo() {
         who: S.mh.list.map(d => ({id: d.id, name: d.name, lv: d.lv, p: tmChance(d, m), busy: d.hurt > 0 ? 'đang dưỡng thương' : d.mis ? 'đang làm nhiệm vụ khác' : ''}))}; })});
 }
 
+/* ----- Thiên hạ (mở ở Luyện Khí tầng 7): mười hai đồng đạo cùng lứa tự tu theo thời gian. Thiên Kiêu Bảng là một thang đấu: muốn lên phải thắng người đứng trên ----- */
+const TH_TREF = [67, 195, 390, 495, 600, 795, 900, 1140, 3540, 4800];   // giây cho một tiểu cảnh giới của đồng đạo tư chất 1,0, theo từng đại cảnh giới
+// Hệ số sức chiến đấu c theo tiểu cảnh giới: đối thủ có 100·P·c máu và 12·P·c công thì ngang ngửa với một người chơi vừa tới tiểu cảnh giới ấy.
+// Đo bằng `TH_CAL=1 node tools/sim.js core.js 38 5 ...` (trung vị 5 lần chạy). TH_CL: người đi đường đan, trận hoặc không chọn đạo lộ. TH_CH: kiếm tu, thể tu.
+// Đổi cân bằng sức đánh của người chơi thì phải đo lại hai bảng này.
+const TH_CL = [[1, 1.13], [5, 1.46], [9, 1.94], [13, 2.5], [17, 3.5], [21, 4.5], [25, 5.2], [29, 6.25], [33, 6.7], [37, 7.9], [38, 9]];
+const TH_CH = [[1, 1.18], [5, 1.5], [9, 2], [13, 3.1], [17, 4.6], [21, 6.9], [25, 11], [29, 14.9], [33, 16.9], [37, 21], [38, 23.9]];
+const thCurve = (tb, st) => {   // nội suy theo thang log; quá bảng thì mỗi tiểu cảnh giới thêm 12%
+  if (st <= tb[0][0]) return tb[0][1];
+  for (let i = 1; i < tb.length; i++) if (st <= tb[i][0]) { const [a, ya] = tb[i - 1], [b, yb] = tb[i]; return ya * Math.pow(yb / ya, (st - a) / (b - a)); }
+  const [e, ye] = tb[tb.length - 1]; return ye * Math.pow(1.12, st - e);
+};
+const TH_TAL = [1.15, 1.05, 0.98, 0.92, 0.86, 0.8, 0.75, 0.7, 0.64, 0.58, 0.52, 0.45];
+const TH_PERS = {
+  hao: {name: 'Hào sảng', d: 'Rộng rãi với bạn. Tặng lễ dễ được lòng, vay thì trả có thêm.'},
+  ngao: {name: 'Cao ngạo', d: 'Coi trời bằng vung. Thua thì ghi hận, lễ vật khó lay.'},
+  tram: {name: 'Âm trầm', d: 'Ít nói, tính kỹ. Có oán thì không báo ngay mà chờ dịp.'},
+  chinh: {name: 'Chính trực', d: 'Trọng chữ tín. Vay thì trả, thua thì phục.'},
+  si: {name: 'Si võ', d: 'Chỉ mê đánh. Tỷ thí với kẻ này, thắng thua gì cũng thêm thân.'},
+  tham: {name: 'Tham tài', d: 'Thấy lợi thì cười. Lễ vật rất hiệu nghiệm, cho vay thì liệu mà đòi.'}};
+const TH_PATH = {   // w: thiên về chiến đấu tới đâu (1 = mạnh như kiếm tu, thể tu; 0 = như đan tu, trận tu); hp·atk giữ quanh 1 để chỉ đổi dáng đánh
+  kiem: {name: 'Kiếm tu', hp: 0.85, atk: 1.18, w: 0.9}, the: {name: 'Thể tu', hp: 1.3, atk: 0.77, w: 0.85}, dan: {name: 'Đan tu', hp: 1, atk: 1, w: 0.1}, tran: {name: 'Trận tu', hp: 1.1, atk: 0.91, w: 0.2}};
+const TH_MILE = {10: 'một túi linh thạch', 7: '2 viên Phá Cảnh Đan', 5: '1 viên Tẩy Tủy Đan', 3: 'ngộ tính, khí vận, căn cốt mỗi thứ +1', 1: 'danh hiệu Thiên kiêu đệ nhất: tốc độ tu luyện vĩnh viễn +10%'};
+const thGet = id => S.th.npcs.find(n => n.id === id);
+const thRank = () => S.th.order.indexOf('me') + 1;
+const thTier = r => r < -60 ? 'tử thù' : r < -25 ? 'có oán' : r < 25 ? 'sơ giao' : r < 60 ? 'đạo hữu' : 'tri kỷ';
+const thRel = (n, d) => { n.rel = clamp(n.rel + d, -100, 100); };
+const thNear = n => !!n && Math.abs(n.rel) >= 25;   // bạn hoặc kẻ thù: tin về họ mới đáng nổi lên
+const thPX = () => S.stage + clamp(S.tu / stageInfo(S.stage).need, 0, 1);   // vị trí của ngươi trên thang cảnh giới, tính cả phần lẻ
+const thBias = px => clamp(2.6 * (1 - (px - 6) / 27), 0, 2.6);   // lúc mới lên bảng cả lứa đi trước ngươi chừng 2 đến 3 tiểu cảnh giới; tới Đại Thừa thì ngươi đã ở giữa đám đông
+function thNews(x, hot) { const t = S.th; t.news.unshift({x, h: hot ? 1 : 0}); if (t.news.length > 16) t.news.length = 16; }
+function thInit() {
+  const t = S.th, used = [], pers = Object.keys(TH_PERS), paths = Object.keys(TH_PATH), k = S.stage < 9 ? 5 : 8;
+  t.npcs = TH_TAL.map((tal, i) => {
+    let name; do { name = pick(MH_HO) + ' ' + pick(MH_TEN); } while (used.includes(name.split(' ').pop()) || name === S.name);
+    used.push(name.split(' ').pop());
+    const off = (tal - 0.8) * 8;   // khoảng cách tự nhiên với ngươi, tính bằng tiểu cảnh giới: thiên tư cao thì đi trước
+    return {id: 'n' + (i + 1), name, g: clamp(Math.round(4.6 - i * 0.4 + rf(-0.6, 0.6)), 0, 5), tr: pick(pers), path: i < 3 ? pick(['kiem', 'the', 'kiem', 'the', 'tran']) : pick(paths), tal, off, d: rf(-0.4, 0.4), x: Math.max(0, thPX() + off * k / 8 + thBias(thPX()) + rf(-0.4, 0.4)), rel: 0, cdG: 0, cdT: 0, cdD: 0, w: 0, l: 0, pw: 0, pl: 0};
+  });
+  t.order = t.npcs.slice().sort((a, b) => b.x - a.x).map(n => n.id).concat(['me']); t.best = t.order.length; t.news = [];
+  thNews('Thiên Kiêu Bảng đã khắc tên mười hai người cùng lứa. Tên ngươi được thêm vào cuối bảng.', 1);
+}
+function thFoe(n) {   // một đồng đạo lúc ra tay: sức theo tiểu cảnh giới, đạo lộ và thiên tư
+  const st = Math.floor(n.x), pm = st >= 9 ? TH_PATH[n.path] : {hp: 1, atk: 1, w: 0.5};
+  const c = thCurve(TH_CL, st) * Math.pow(thCurve(TH_CH, st) / thCurve(TH_CL, st), pm.w) * (0.6 + 0.55 * n.tal), P = power(st) * c;
+  return {name: n.name, hp: 100 * P * pm.hp, atk: 12 * P * pm.atk};
+}
+const thEff = n => n.x + (Math.floor(n.x) >= 9 ? (TH_PATH[n.path].w - 0.5) * 2 : 0) + (n.tal - 0.8);   // sức đánh quy ra tiểu cảnh giới, dùng khi các đồng đạo đấu nhau
+function thOdds(n) { const f = thFoe(n), x = threatOf(f.hp, f.atk, false); return x < 0.45 ? 'chắc thắng' : x < 0.8 ? 'nhỉnh hơn' : x < 1.2 ? 'ngang ngửa' : x < 1.8 ? 'lép vế' : 'quá sức'; }
+function thNpcDuel() {   // các đồng đạo tự thách đấu nhau: kẻ đứng dưới mà cảnh giới cao hơn thì dễ thắng
+  const o = S.th.order, i = ri(1, o.length - 1); if (o[i] === 'me' || o[i - 1] === 'me') return;
+  const lo = thGet(o[i]), hi = thGet(o[i - 1]);
+  if (R() < 1 / (1 + Math.exp(-(thEff(lo) - thEff(hi)) * 1.5)) - 0.12) { o[i - 1] = lo.id; o[i] = hi.id; lo.w++; hi.l++; thNews(`${lo.name} thắng ${hi.name}, lên hạng ${i}.`, thNear(lo) || thNear(hi)); }
+}
+function thReward(k) {
+  if (k === 10) { const st = Math.round(15 * econ(S.stage)); S.stones += st; return `${fmt(st)} linh thạch`; }
+  if (k === 7) { S.pills.pc += 2; return TH_MILE[7]; }
+  if (k === 5) { S.pills.tt += 1; return TH_MILE[5]; }
+  if (k === 3) { for (const a of ['ngo', 'van', 'cot']) S.attr[a] = Math.min(10, S.attr[a] + 1); return TH_MILE[3]; }
+  S.th.first = true; return TH_MILE[1];
+}
+const TH_SAY = {   // lời sau trận, theo tính người: [ngươi thắng, ngươi thua]
+  hao: ['«Thua tâm phục khẩu phục! Hôm nào uống với ta một chén.»', '«Đạo hữu còn non tay, nhưng có gan. Ta thích.»'],
+  ngao: ['«Lần sau sẽ không như vậy.» Đối phương phất tay áo bỏ đi, không nhìn ngươi lấy một lần.', '«Biết lượng sức thì tốt.» Đối phương không buồn nhìn lại.'],
+  tram: ['Đối phương chỉ gật đầu, không nói một lời. Ánh mắt ấy ngươi không đọc được.', 'Đối phương thu chiêu, lặng lẽ rời đi.'],
+  chinh: ['«Đạo hữu thắng đường đường chính chính. Bội phục.»', '«Đa tạ đã nhường. Mong ngày tái đấu.»'],
+  si: ['«Sảng khoái! Đánh nữa, đánh nữa!»', '«Chưa đã! Luyện thêm rồi tìm ta.»'],
+  tham: ['«Thua thì thua, miễn không mất linh thạch.»', '«Hạng này có bổng lộc đấy, ta không nhường đâu.»']};
+function thFeel(n, win) {   // hảo cảm đổi bao nhiêu sau một trận: đa số thua vẫn phục, chỉ kẻ cao ngạo và âm trầm mới ghi hận
+  const d = {hao: [3, 4], ngao: [-10, 0], tram: [-6, 0], chinh: [4, 3], si: [6, 6], tham: [0, 2]}[n.tr][win ? 0 : 1];
+  return d < 0 && n.rel >= 25 ? Math.ceil(d / 3) : d;   // đã là bạn thì chỉ hơi mất mặt
+}
+function thDuelCheck(id) {
+  const n = thGet(id), now = S.stat.play; if (!thOpen() || !n) return {err: 'Không tìm thấy người này.'};
+  if (S.kiep || S.bc.run) return {err: 'Lúc này không tỷ thí được.'};
+  if (now < n.cdD) return {err: `${n.name} vừa đấu xong, chừng ${Math.ceil((n.cdD - now) / 60)} phút nữa mới nhận lời.`};
+  if (S.hpf < 0.5) return {err: 'Sinh mệnh dưới 50%. Dưỡng thương rồi hãy tỷ thí.'};
+  return {ok: true};
+}
+function thDuel(id, hits) {   // hits: kết quả ba nhịp chạm lấy khí thế trước trận
+  const c = thDuelCheck(id); if (c.err) return c;
+  const n = thGet(id), t = S.th, friendly = n.rel >= 25, q = (hits || []).filter(x => x > 0).length, pf = (hits || []).filter(x => x === 2).length, bonus = 0.08 * (q - pf) + 0.12 * pf;
+  duelBuff = bonus; const r = duel(thFoe(n)); duelBuff = 0;
+  n.cdD = S.stat.play + 180;
+  const r0 = thRank(), ni = t.order.indexOf(n.id) + 1; let up = 0;
+  if (r.win) { n.l++; n.pw++; t.wins++; if (ni < r0 && r0 - ni <= 3) { t.order.splice(r0 - 1, 1); t.order.splice(ni - 1, 0, 'me'); up = r0 - ni; } S.insight = clamp(S.insight + 2, -20, 30); tmRep(up ? 20 : 8); }
+  else { n.w++; n.pl++; t.losses++; S.hpf = Math.max(S.hpf, friendly ? 0.3 : 0.12); }
+  const dr = thFeel(n, r.win), say = TH_SAY[n.tr][r.win ? 0 : 1];
+  thRel(n, dr);
+  const rank = thRank(), miles = [];
+  if (rank < t.best) { for (let k = t.best - 1; k >= rank; k--) if (TH_MILE[k] && !t.got[k]) { t.got[k] = 1; miles.push(`Lần đầu lên hạng ${k}: ${thReward(k)}.`); } t.best = rank; }
+  const line = r.win ? (up ? `Ngươi thắng ${n.name}, lên hạng ${rank} Thiên Kiêu Bảng.` : `Ngươi thắng ${n.name} trong một trận tỷ thí.`) : `Ngươi thua ${n.name} trong một trận tỷ thí.`;
+  thNews(line, 1); log(line + (miles.length ? ' ' + miles.join(' ') : ''), r.win ? 'up' : 'bad');
+  return {win: r.win, name: n.name, up, rank, dr, say, tier: thTier(n.rel), bonus, miles, friendly, lost: r.lost};
+}
+const thGiftCost = () => Math.round(6 * econ(S.stage));
+function thGift(id) {
+  const n = thGet(id), now = S.stat.play, c = thGiftCost(); if (!thOpen() || !n) return {err: 'Không tìm thấy người này.'};
+  if (n.rel >= 40) return {err: 'Lễ vật chỉ mua được chữ quen. Muốn thân hơn nữa thì phải cùng luận đạo, tỷ thí, giúp nhau lúc khó.'};
+  if (now < n.cdG) return {err: `Vừa tặng lễ xong. Chừng ${Math.ceil((n.cdG - now) / 60)} phút nữa hãy tặng tiếp.`};
+  if (S.stones < c) return {err: 'Không đủ linh thạch sắm lễ.'};
+  S.stones -= c; n.cdG = now + 120;
+  const d = Math.max(1, Math.round(8 * ({hao: 1.25, tham: 1.75, ngao: 0.5}[n.tr] || 1) * (n.rel < -25 ? 0.5 : 1))), t0 = thTier(n.rel); n.rel = Math.min(Math.max(n.rel, 40), n.rel + d);
+  return {ok: true, d, tier: thTier(n.rel) !== t0 ? thTier(n.rel) : ''};
+}
+function thTalk(id) {
+  const n = thGet(id), now = S.stat.play; if (!thOpen() || !n) return {err: 'Không tìm thấy người này.'};
+  if (n.rel < 25) return {err: 'Chưa đủ thân để luận đạo. Phải là đạo hữu trở lên.'};
+  if (S.th.tk < 1) return {err: `Vừa luận đạo xong, tâm trí chưa lắng. Chừng ${Math.ceil((600 - S.th.tkT) / 60)} phút nữa mới luận tiếp được.`};
+  if (now < n.cdT) return {err: `Vừa luận đạo với người này. Chừng ${Math.ceil((n.cdT - now) / 60)} phút nữa hãy tìm lại.`};
+  n.cdT = now + 600; S.th.tk--; const g = rate() * 60 * (1 + 0.15 * clamp(n.x - thPX(), -2, 4)); addTu(g); S.insight = clamp(S.insight + 2, -20, 30); thRel(n, 3);
+  return {ok: true, tu: g};
+}
+function thStep(dt, off, sum) {
+  const t = S.th; if (!t.npcs.length) thInit();
+  const k = off ? 0.4 : 1, now = S.stat.play, px = thPX();
+  if (S.stage > LAST && !t.asc) {   // ngươi phi thăng: những ai đã đứng ở đỉnh Độ Kiếp cũng vượt kiếp theo
+    t.asc = true; const up = t.npcs.filter(n => n.x >= LAST + 0.9); for (const n of up) n.x = LAST + 1 + rf(0, 0.3);
+    if (up.length) { const names = up.slice(0, 3).map(n => n.name).join(', ') + (up.length > 3 ? ` cùng ${up.length - 3} người nữa` : ''); thNews(`${names} cũng vượt kiếp phi thăng.`, 1); log(`Ngươi không đơn độc trên tiên giới: ${names} cũng vượt kiếp phi thăng.`, 'ev'); }
+  }
+  if (t.tk < 2) { t.tkT += dt; if (t.tkT >= 600) { t.tkT -= 600; t.tk++; } } else t.tkT = 0;   // sức luận đạo: 10 phút hồi một buổi, trữ được 2
+  for (const n of t.npcs) {
+    if (n.off == null) { n.off = (n.tal - 0.8) * 8; n.d = 0; }
+    const st = Math.floor(n.x), cur = stageInfo(st), m = clamp(1 + 0.5 * (n.off + n.d + thBias(px) - (n.x - px)), 0, 4);
+    const x1 = n.x + dt * k * m * rf(0.7, 1.3) / TH_TREF[Math.min(9, cur.r)];
+    if (Math.floor(x1) > st) {
+      const nx = stageInfo(st + 1);
+      if (nx.r !== cur.r) {
+        const hot = thNear(n);
+        if (nx.r >= 2 && R() > clamp(0.7 + 0.3 * (n.tal - 0.8), 0.45, 0.92)) {
+          n.x = st + 0.5; n.d = Math.max(-1.2, n.d - 0.2); thNews(`${n.name} độ kiếp thất bại, phải bế quan dưỡng thương.`, hot);
+          if (n.rel >= 25) log(`Nghe tin ${n.name} độ kiếp thất bại, đang bế quan dưỡng thương.`, 'ev');
+          continue;
+        }
+        const rn = nx.r >= 9 ? 'phi thăng thành Chân Tiên' : REALMS[nx.r].name;
+        thNews(`${n.name} đột phá ${rn}.`, hot);
+        if (hot) log(n.rel > 0 ? `Tin vui: ${n.name} đột phá ${rn}.` : `Kẻ có oán với ngươi, ${n.name}, vừa đột phá ${rn}.`, 'ev');
+      }
+    }
+    n.x = Math.min(x1, S.stage > LAST ? LAST + 8 : LAST + 0.99);   // chưa ai trong lứa này phi thăng trước ngươi: tới Độ Kiếp thì cả bảng dồn lại, ngôi đầu định ở đó
+  }
+  t.t += dt * k;
+  if (t.t >= 240) {
+    t.t = 0; thNpcDuel();
+    for (const z of t.npcs) z.d *= 0.85;   // chuyện cũ nguôi dần
+    const n = pick(t.npcs); n.d = clamp(n.d + rf(-0.4, 0.4), -1.2, 1.2);   // phong độ lên xuống
+    if (R() < 0.1) {   // thỉnh thoảng có người gặp kỳ ngộ hoặc gặp nạn
+      const z = pick(t.npcs), up = R() < 0.6; z.d = clamp(z.d + (up ? 0.9 : -0.9), -1.2, 1.2);
+      thNews(up ? `Nghe đồn ${z.name} gặp kỳ ngộ trong một bí cảnh, tu vi tăng vọt.` : `${z.name} luyện công nóng vội, khí huyết nghịch hành, phải tĩnh dưỡng một thời gian.`, thNear(z));
+    }
+  }
+  t.pay += dt; if (t.pay >= 600) { t.pay -= 600; const st = Math.round(econ(S.stage) * 3 * (t.order.length + 1 - thRank())); S.stones += st; sum.stones += st; }   // bổng lộc theo hạng
+  for (const d of t.debts.slice()) if (now >= d.due) {   // nợ tới hạn: trả hay quỵt là ở tính người
+    t.debts.splice(t.debts.indexOf(d), 1); const n = thGet(d.id); if (!n) continue;
+    const m = n.tr === 'chinh' || n.tr === 'hao' || n.tr === 'si' ? 1.5 : n.tr === 'ngao' ? 1.2 : R() < 0.5 ? 1 : 0;
+    if (m) { const st = Math.round(d.amt * m); S.stones += st; thRel(n, 4); log(`${n.name} mang ${fmt(st)} linh thạch tới trả nợ${m > 1 ? ', có thêm phần tạ ơn' : ''}.`, 'loot'); }
+    else { thRel(n, -6); log(`${n.name} biệt tăm cùng ${fmt(d.amt)} linh thạch ngươi cho vay. Hỏi thăm thì chỉ nhận được một nụ cười.`, 'bad'); }
+  }
+}
+function thInfo() {
+  if (!thOpen()) return {open: false};
+  const t = S.th; if (!t.npcs.length) thInit();
+  const now = S.stat.play, rank = thRank(), wait = x => Math.max(0, Math.ceil((x - now) / 60));
+  let next = 0; for (const k of [10, 7, 5, 3, 1]) if (!t.got[k] && k < t.best) { next = k; break; }
+  return {open: true, rank, total: t.order.length, best: t.best, wins: t.wins, losses: t.losses, gift: thGiftCost(), first: !!t.first, news: t.news.slice(0, 12).map(x => typeof x === 'string' ? {x, h: 0} : x), soul: thSoul(), next, nextRw: next ? TH_MILE[next] : '', tk: t.tk, tkMax: 2, tkWait: t.tk < 2 ? Math.ceil((600 - t.tkT) / 60) : 0, debts: t.debts.length,
+    stipend: Math.round(econ(S.stage) * 3 * (t.order.length + 1 - rank)),
+    list: t.order.map((id, i) => {
+      if (id === 'me') return {me: true, name: S.name, rank: i + 1, realm: stageName(S.stage).full, path: S.path ? PATHS[S.path].name : ''};
+      const n = thGet(id), st = Math.floor(n.x);
+      return {id, name: n.name, rank: i + 1, stage: st, realm: stageName(st).full, path: st >= 9 ? TH_PATH[n.path].name : '', pers: TH_PERS[n.tr].name, persd: TH_PERS[n.tr].d, root: ROOTS[n.g].name, g: n.g,
+        rel: n.rel, tier: thTier(n.rel), pw: n.pw, pl: n.pl, odds: thOdds(n), cdD: wait(n.cdD), cdG: wait(n.cdG), cdT: wait(n.cdT), takes: i + 1 < rank && rank - (i + 1) <= 3, above: i + 1 < rank,
+        giftMax: n.rel >= 40, canTalk: n.rel >= 25, owes: t.debts.some(d => d.id === id), lead: Math.floor(n.x) - S.stage};
+    })};
+}
+
 /* ----- Kỳ ngộ ----- */
 const tuMin = m => { const g = rate() * 60 * m; addTu(g); return fmt(g); };
 const hurt = f => { S.hpf = Math.max(0.05, S.hpf - f); };
 const luck = () => 0.03 * (S.attr.van - 5);
 const fairZone = () => { let z = 0; for (let i = 0; i <= S.zoneMax; i++) if (ZONES[i].st <= S.stage + 1) z = i; return z; };
 const EVENTS = [
+{id: 'th1', w: 6, cond: () => thOpen() && S.th.npcs.some(n => n.rel >= 25), pre: () => pick(S.th.npcs.filter(n => n.rel >= 25)), title: 'Đạo hữu ghé thăm', text: n => `${n.name} ghé qua động phủ, đặt lên bàn một bọc vải: «Tiện đường, mang cho đạo hữu ít đồ.»`, opts: n => [
+  {label: 'Nhận và mời trà', run: () => { const st = Math.round(8 * econ(S.stage)); S.stones += st; S.pills.tk += 1; thRel(n, 2); return `Trong bọc có ${fmt(st)} linh thạch và một viên Tụ Khí Đan. Hai người ngồi tới khuya.`; }},
+  {label: 'Đáp lễ gấp đôi', hint: 'Tình thân thêm sâu', need: Math.round(12 * econ(S.stage)), run: () => { thRel(n, 10); return `${n.name} cười lớn: «Đạo hữu khách khí quá.» Nhưng rõ là rất vui.`; }}]},
+{id: 'th2', w: 6, cond: () => thOpen() && S.th.debts.length < 2 && S.th.npcs.some(n => n.rel > -25), pre: () => pick(S.th.npcs.filter(n => n.rel > -25)), title: 'Hỏi vay linh thạch',
+  text: n => `${n.name} tìm tới, vẻ khó mở lời: «Ta đang kẹt một mẻ đan, thiếu chút linh thạch. Xong việc sẽ hoàn lại đủ, có thêm.»`, opts: n => { const c = Math.round(20 * econ(S.stage)); return [
+  {label: `Cho vay ${fmt(c)} linh thạch`, hint: 'Trả hay không là ở tính người', need: c, run: () => { S.th.debts.push({id: n.id, amt: c, due: S.stat.play + rf(480, 900)}); thRel(n, 8); return `${n.name} ôm quyền: «Ơn này ta ghi.»`; }},
+  {label: 'Từ chối khéo', run: () => { thRel(n, n.tr === 'ngao' ? -8 : -4); return `${n.name} gật đầu, không nói gì thêm.`; }}]; }},
+{id: 'th3', w: 7, cond: () => thOpen() && S.th.npcs.some(n => n.rel <= -25 || (n.tr === 'tram' && n.rel < 0)), pre: () => pick(S.th.npcs.filter(n => n.rel <= -25 || (n.tr === 'tram' && n.rel < 0))), title: 'Bị phục kích',
+  text: n => `Trên đường về, một bóng người chặn giữa lối: ${n.name}. «Món nợ cũ, hôm nay tính cho xong.»`, opts: n => { const c = Math.round(12 * econ(S.stage)); return [
+  {label: 'Nghênh chiến', hint: 'Thắng thì lấy được đồ của đối phương', run: () => {
+    const r = duel(thFoe(n));
+    if (r.win) { const st = Math.round(15 * econ(S.stage)); S.stones += st; thRel(n, -5); n.l++; n.pw++; return `Ngươi đánh lui ${n.name}, nhặt được túi trữ vật rơi lại: ${fmt(st)} linh thạch.`; }
+    const lost = Math.min(S.stones, c); S.stones -= lost; n.w++; n.pl++; S.hpf = Math.max(S.hpf, 0.1); S.resting = true; return `Ngươi thua. ${n.name} lấy đi ${fmt(lost)} linh thạch rồi bỏ đi, không buồn ngoảnh lại.`; }},
+  {label: `Ném ${fmt(c)} linh thạch rồi đi`, hint: 'Mất tiền, giữ thân', need: c, run: () => `${n.name} nhặt túi linh thạch, cười khẩy. Hôm nay thế là xong.`},
+  {label: 'Bỏ chạy', hint: 'Thoát hay không tùy vận', run: () => { if (R() < 0.55 + luck() * 3) return 'Ngươi độn thổ thoát thân, chỉ mất chút thể diện.'; S.hpf = Math.max(0.1, S.hpf - 0.4); return 'Chạy không kịp. Ngươi trúng một đòn sau lưng, lảo đảo thoát đi.'; }}]; }},
+{id: 'th4', w: 7, cond: () => { if (!thOpen() || !S.th.npcs.length) return false; const o = S.th.order, i = o.indexOf('me'); return i < o.length - 1 && thGet(o[i + 1]).x >= S.stage + 0.5; }, pre: () => thGet(S.th.order[S.th.order.indexOf('me') + 1]), title: 'Chiến thư',
+  text: n => `${n.name}, kẻ đứng ngay sau ngươi trên Thiên Kiêu Bảng, gửi chiến thư: «Hạng của đạo hữu, ta muốn thử.»`, opts: n => [
+  {label: 'Nhận lời', hint: 'Thua thì đổi hạng cho nhau', run: () => {
+    const r = duel(thFoe(n));
+    if (r.win) { n.l++; n.pw++; S.th.wins++; thRel(n, thFeel(n, true)); return `Ngươi giữ được hạng. ${TH_SAY[n.tr][0]}`; }
+    const o = S.th.order, i = o.indexOf('me'); o[i] = n.id; o[i + 1] = 'me'; n.w++; n.pl++; S.th.losses++; S.hpf = Math.max(S.hpf, 0.15); thRel(n, thFeel(n, false)); thNews(`${n.name} thắng ngươi, chiếm hạng ${i + 1}.`, 1); return `Ngươi thua. ${n.name} lên hạng ${i + 1}, ngươi lùi một bậc.`; }},
+  {label: 'Thoái thác', hint: 'Giữ hạng, mất mặt', run: () => { thRel(n, -6); S.insight = clamp(S.insight - 3, -20, 30); return 'Ngươi cáo bận. Lời ra tiếng vào không ít, đạo tâm cũng gợn.'; }}]},
 {id: 'dt1', w: 7, cond: () => S.mh.list.some(d => !d.mis), pre: () => pick(S.mh.list.filter(d => !d.mis)), title: 'Đệ tử cầu chỉ điểm', text: d => `${d.name} quỳ ngoài động phủ đã ba canh giờ: «Sư tôn, đệ tử kẹt ở bình cảnh, xin người chỉ điểm.»`, opts: d => [
   {label: 'Giảng giải cặn kẽ', hint: 'Ngươi hao chút tu vi, đệ tử tiến bộ lớn', run: () => { S.tu = Math.max(0, S.tu - rate() * 45); const l = d.lv; dtXp(d, 1500); return `Ngươi giảng suốt một đêm. ${d.name} nghe như uống cam lồ${d.lv > l ? ', ngay hôm sau đã lên cấp ' + d.lv : ''}.`; }},
   {label: 'Ném cho nó một viên Tụ Khí Đan', hint: 'Mất 1 viên đan', off: S.pills.tk < 1, run: () => { S.pills.tk--; dtXp(d, 700); return `${d.name} hai tay nâng viên đan, mắt đỏ hoe: «Tạ ơn sư tôn.»`; }},
@@ -1074,6 +1276,8 @@ const QUESTS = [
     how: 'Dựng Đan Lô trong Động phủ rồi luyện đan từ linh thảo và yêu đan. Tỷ lệ thành đan 65% ở cấp 1, mỗi cấp thêm 5%. Luyện hỏng thì mất nguyên liệu. Đan Lô cấp 2 luyện được Phá Cảnh Đan, cấp 4 luyện được Diên Thọ Đan.'},
   {id: 'market', t: 'Phường thị', goal: 'Mua 1 món ở phường thị', tab: 'mk', need: 5, n: 1, cur: () => S.stat.bought, rw: {pills: {tk: 1}},
     how: 'Phường thị bán đan dược và pháp bảo, 5 phút đổi hàng một lần. Giá tăng theo cảnh giới của ngươi. Phá Cảnh Đan nên để dành cho đại cảnh giới.'},
+  {id: 'th', t: 'Thiên Kiêu Bảng', goal: 'Tỷ thí một trận, thắng thua đều được', tab: 'me', sel: '[data-act="thOpen"]', need: 6, n: 1, cur: () => S.th.wins + S.th.losses, rw: {e: 3},
+    how: 'Từ Luyện Khí tầng 7, tên ngươi nằm cuối Thiên Kiêu Bảng, dưới mười hai người cùng lứa. Họ cũng tu luyện, cũng đột phá, cũng thách đấu nhau, và lúc này đều đi trước ngươi. Mở bảng ở mục Nhân vật, chạm vào một người để xem cảnh giới, tính nết và ngươi so với họ ra sao. Thắng người đứng trên trong vòng ba hạng thì ngươi lấy hạng của họ. Trước trận có ba vòng nhịp: mỗi nhịp trúng cho thêm công kích trong trận ấy. Thua cũng không mất gì ngoài chút sinh mệnh.'},
   {id: 'lk9', t: 'Luyện Khí tầng 9', goal: 'Đạt Luyện Khí tầng 9', tab: 'tu', n: 1, cur: () => S.stage >= 8 ? 1 : 0, rw: {pills: {pc: 1}},
     how: 'Mỗi tầng cần nhiều tu vi gấp rưỡi tầng trước. Muốn nhanh: nâng Tụ Linh Trận, tham ngộ công pháp, đeo linh bội, uống Tụ Khí Đan và thổ nạp đúng nhịp.'},
   {id: 'tc', t: 'Trúc Cơ', goal: 'Đột phá Trúc Cơ', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 9 ? 1 : 0, rw: {e: 3},
@@ -1090,6 +1294,8 @@ const QUESTS = [
     how: 'Kết Kim Đan rồi, ngươi vào được bí cảnh ở mục Lịch luyện. Mỗi chuyến tốn một lệnh bài (15 phút hồi một lệnh). Mỗi tầng chọn một cửa: đánh kẻ canh giữ, mở rương, phá cấm chế bằng nhịp chạm, uống linh tuyền hay ngồi trước cổ bia. Xong mỗi tầng ngươi chọn xuống tiếp hoặc mang đồ về. Trong bí cảnh sinh mệnh không tự hồi, gục thì rơi mất nửa đồ đang mang.'},
   {id: 'bc5', t: 'Xuống sâu', goal: 'Tới tầng 5 của bí cảnh', tab: 'hunt', sel: '[data-act="bcOpen"]', need: 13, n: 5, cur: () => S.bc.best, rw: {pills: {pc: 1}},
     how: 'Càng xuống sâu, kẻ canh giữ càng mạnh và chiến lợi phẩm càng nhiều. Từ tầng 3 rương bắt đầu có cổ ngọc, từ tầng 6 thì rương nào cũng có. Cổ ngọc đổi lấy bí thuật: những lợi ích vĩnh viễn mà chỗ khác không có. Chuẩn bị: sinh mệnh đầy, vài viên Hồi Xuân Đan (mỗi chuyến uống được 2 viên), và luyện nhịp chạm để phá cấm chế cho gọn.'},
+  {id: 'thf', t: 'Kết giao', goal: 'Kết giao với một đồng đạo tới bậc đạo hữu', tab: 'me', sel: '[data-act="thOpen"]', need: 9, n: 1, cur: () => S.th.npcs.some(n => n.rel >= 25) ? 1 : 0, rw: {pills: {pc: 1}},
+    how: 'Mở Thiên Kiêu Bảng, chọn một người rồi tặng lễ vài lần là thành đạo hữu. Đạo hữu thì luận đạo được: mỗi buổi cho một lượng tu vi, người cảnh giới càng cao cho càng nhiều. Lễ vật chỉ đưa quan hệ tới mức quen thân; muốn thành tri kỷ phải cùng luận đạo, tỷ thí, giúp nhau lúc khó. Hai tri kỷ đầu tiên sẽ hộ đạo cho ngươi lúc độ kiếp, mỗi người bớt 4% sát thương lôi kiếp. Coi chừng tính người: kẻ cao ngạo thua thì ghi hận, kẻ âm trầm thua thì không nói gì rồi chờ dịp.'},
   {id: 'mh', t: 'Môn hạ', goal: 'Thu một đệ tử', tab: 'cave', sel: '[data-act="mhRecruit"]', need: 17, n: 1, cur: () => S.mh.list.length, rw: {e: 5},
     how: 'Thành Nguyên Anh rồi, ở mục Động phủ có thêm Môn hạ. Mở hội thu đồ tốn linh thạch, mỗi lần có ba người tới cầu đạo: xem linh căn, tính nết và sở trường rồi chọn một. Giao cho mỗi đệ tử một việc: canh linh điền, trấn linh mạch, lịch luyện, canh đan lô, hộ pháp hay bế quan. Vắng mặt chúng vẫn làm. Phân thân của chính ngươi cũng chọn được một việc.'},
   {id: 'pt', t: 'Pháp tắc', goal: 'Ngộ một pháp tắc tới tầng 1', tab: 'me', sel: '[data-act="ptOpen"]', need: 21, n: 1, cur: () => Math.max(0, ...Object.keys(S.pt.lv).map(k => S.pt.lv[k] | 0)), rw: {e: 5},
@@ -1150,6 +1356,7 @@ function step(dt, off, sum) {
   if (mhOpen()) mhStep(dt, off, sum);
   if (ptOpen()) ptStep(dt);
   if (S.tm.on) tmStep(dt, off, sum);
+  if (thOpen()) thStep(dt, off, sum);
   if (!S.kiep && !S.bc.run) {
     if (ktOn() && !off) { S.hpf -= 0.01 * dt; if (S.hpf < 0.3) S.ktRest = true; }   // khổ tu: không hồi phục, hao dần; cạn sức thì nghỉ
     else {
@@ -1199,5 +1406,6 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   BC_THEMES, BC_PERKS, bcInfo, bcEnter, bcPick, bcTrap, bcDown, bcLeave, bcBuyPerk, bcThreat,
   mhInfo, mhRecruit, mhTake, mhPass, mhAssign, mhDismiss, mhTeach, mhHeal, mhSetPt, mhSetAlch,
   PT_LAWS, ptInfo, ptStart, ptFinish, ptSetMain, surgeBonus,
-  tmInfo, tmFound, tmHallUp, tmSend};
+  tmInfo, tmFound, tmHallUp, tmSend,
+  thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power};
 })();

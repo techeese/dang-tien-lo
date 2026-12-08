@@ -513,7 +513,7 @@ function pulseStep() {
     c.strokeStyle = guard ? `rgba(160,190,255,${0.35 * a})` : `rgba(246,222,140,${0.3 * a})`; c.lineWidth = 8; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
     c.strokeStyle = p.res === 0 ? `rgba(220,90,70,${a})` : guard ? `rgba(225,235,255,${a})` : `rgba(255,244,200,${a})`; c.lineWidth = 2.6; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
   }
-  const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
+  const label = guard ? 'Đỡ lôi: chạm lúc vòng lôi chạm vòng vàng' : pulseMode === 'ward' ? 'Phá cấm chế: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'dao' ? 'Ngộ đạo: chạm lúc vòng sáng chạm vòng vàng' : pulseMode === 'duel' ? 'Tụ khí thế: chạm lúc vòng sáng chạm vòng vàng' : 'Xung quan: chạm lúc vòng sáng chạm vòng vàng', ly = Math.min(H - 8, my + r1 + 26);
   c.textAlign = 'center'; c.font = '600 13px "Be Vietnam Pro",system-ui,sans-serif'; const lw = c.measureText(label).width;
   if (lw > W - 20) c.font = `600 ${Math.max(10, Math.floor(13 * (W - 20) / lw))}px "Be Vietnam Pro",system-ui,sans-serif`;
   c.lineWidth = 3; c.strokeStyle = 'rgba(6,12,16,.6)'; c.fillStyle = guard ? 'rgba(215,228,255,.98)' : 'rgba(246,222,140,.98)';

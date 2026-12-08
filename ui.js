@@ -93,6 +93,7 @@ function vMe() {
   const pills = Object.keys(TD.PILLS).filter(k => S.pills[k] > 0 || k === 'hx' || k === 'tk').map(k => rw(`${TD.PILLS[k].name} <span class="d num">×${S.pills[k]}</span>`, TD.PILLS[k].desc, `<button class="sm" data-act="pill" data-id="${k}" ${S.pills[k] > 0 ? '' : 'disabled'}>Dùng</button>`)).join('');
   return `<article class="card"><header><h3>Linh căn</h3><span class="rg${r.g}">${g.name}</span></header>${elsHtml()}
 <p class="d">Tốc độ tu luyện ${mult(g.mult)}. ${keys.map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p></article>
+${S.stage >= 6 ? '<article class="card" id="th-box"></article>' : ''}
 ${pathCard()}
 ${S.stage >= 21 ? '<article class="card" id="pt-box"></article>' : ''}
 <article class="card"><h3>Tư chất</h3>${attrHtml()}</article>
@@ -203,6 +204,7 @@ function refresh() {
     }
   } else if (tab === 'me') {
     const pb = $('#pt-box'); if (pb) { const h = ptHtml(); if (pb._h !== h) { pb._h = h; pb.innerHTML = h; } }
+    const tb = $('#th-box'); if (tb) { const h = thHtml(); if (tb._h !== h) { tb._h = h; tb.innerHTML = h; } }
   } else if (tab === 'cave') {
     setT('#m-herb', '×' + Math.floor(S.mats.herb)); setT('#m-core', '×' + Math.floor(S.mats.core));
     const mb = $('#mh-box'); if (mb) { const h = mhHtml(); if (mb._h !== h) { mb._h = h; mb.innerHTML = h; } }
@@ -226,6 +228,7 @@ const UNLOCK = {
   21: ['me', 'Mở Pháp tắc', ['Ở mục Nhân vật có thêm Pháp tắc: Canh Kim, Sinh Mộc, Nhu Thủy, Liệt Hỏa, Hậu Thổ.', 'Mỗi buổi ngộ đạo tốn một phần đạo tâm và là tám vòng nhịp trên tranh. Mỗi pháp tắc có nhịp riêng: trúng càng nhiều, cảm ngộ càng sâu.', 'Chọn một pháp tắc làm chủ tu: nó phát huy trọn vẹn, các pháp tắc khác chỉ còn một nửa. Đổi chủ tu được, mỗi lần cách nhau 3 phút.']],
   17: ['cave', 'Mở Môn hạ', ['Nguyên Anh xuất khiếu thành phân thân: chọn cho nó song tu, thế thân lịch luyện hoặc canh lò.', 'Mở hội thu đồ ở mục Động phủ: mỗi lần ba người tới cầu đạo, chọn một. Xem linh căn, tính nết và sở trường.', 'Giao cho mỗi đệ tử một việc. Vắng mặt chúng vẫn làm, và lớn dần theo thời gian.']],
   13: ['hunt', 'Mở Bí cảnh', ['Ở mục Lịch luyện có thêm Bí cảnh. Mỗi chuyến tốn một lệnh bài, 15 phút hồi một lệnh, trữ được 3.', 'Chín tầng, mỗi tầng chọn một cửa: kẻ canh giữ, rương báu, cấm chế, linh tuyền hay cổ bia. Xong mỗi tầng chọn xuống tiếp hoặc mang đồ về.', 'Trong bí cảnh sinh mệnh không tự hồi. Gục thì rơi mất nửa đồ đang mang.', 'Cổ ngọc mang về đổi lấy bí thuật: lợi ích vĩnh viễn chỉ bí cảnh mới có.']],
+  6: ['me', 'Mở Thiên Kiêu Bảng', ['Ở mục Nhân vật có thêm Thiên Kiêu Bảng: mười hai người cùng lứa với ngươi, ai cũng đang tu luyện, đột phá và thách đấu nhau.', 'Tên ngươi nằm cuối bảng. Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ; trước trận có ba vòng nhịp để tụ khí thế.', 'Tặng lễ để kết giao. Thành đạo hữu thì luận đạo được, thành tri kỷ thì có người hộ đạo lúc độ kiếp. Mỗi người một tính: có kẻ thua là ghi hận.']],
   5: ['mk', 'Mở mục Phường thị', ['Bán đan dược và pháp bảo, 5 phút đổi hàng một lần.', 'Pháp bảo chỉ mua được khi mạnh hơn món đang dùng.', 'Phá Cảnh Đan thêm 20% tỷ lệ đột phá, nên để dành cho đại cảnh giới.']]};
 function unlockSheet(stage) {
   const u = UNLOCK[stage]; if (!u) return;
@@ -343,6 +346,15 @@ function helpHtml() {
     'Pháp tắc hợp linh căn của ngươi thì điểm cảm ngộ nhân rưỡi.',
     'Chủ tu: pháp tắc được chọn làm chủ tu phát huy trọn vẹn, tự thấm thêm chút cảm ngộ theo thời gian và dùng được ngộ cảnh ở tầng 3, 6, 9. Các pháp tắc khác chỉ còn một nửa và không dùng được ngộ cảnh.',
     'Đổi chủ tu không tốn gì nhưng mỗi lần phải cách nhau 3 phút. Ví dụ: Hậu Thổ trước khi độ kiếp, Canh Kim khi vào bí cảnh, Liệt Hỏa lúc bế quan.']) +
+  sec('Thiên Kiêu Bảng', [
+    'Mở ở Luyện Khí tầng 7, nằm ở mục Nhân vật. Bảng có mười hai đồng đạo cùng lứa và ngươi. Lúc đầu ai cũng đi trước ngươi; càng về sau ngươi càng đuổi kịp.',
+    'Leo hạng: thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ. Trước trận có ba vòng nhịp, mỗi nhịp trúng thêm 8% công kích trong trận ấy, hoàn mỹ thêm 12%. Mỗi người đấu xong phải 3 phút sau mới nhận lời tiếp; sinh mệnh dưới 50% thì không tỷ thí được.',
+    'Sức của đồng đạo: kiếm tu và thể tu đánh mạnh, đan tu và trận tu đánh yếu hơn, thiên tư càng cao càng khó thắng. Dòng so sánh cho biết cửa thắng lúc này: chắc thắng, nhỉnh hơn, ngang ngửa, lép vế, quá sức.',
+    'Quan hệ có năm bậc: tử thù, có oán, sơ giao, đạo hữu, tri kỷ. Tặng lễ chỉ đưa quan hệ tới mức quen thân; xa hơn phải nhờ luận đạo, tỷ thí và những lần giúp nhau trong kỳ ngộ.',
+    'Luận đạo với đạo hữu: mỗi buổi cho lượng tu vi bằng chừng một phút tu luyện, người cảnh giới cao hơn ngươi cho nhiều hơn. Sức luận đạo 10 phút hồi một buổi, trữ được 2.',
+    'Tính người: hào sảng và si võ thì đánh xong thêm thân; chính trực trọng chữ tín; tham tài thích lễ vật nhưng cho vay thì liệu mà đòi; cao ngạo thua là ghi hận; âm trầm thua thì im lặng rồi chờ dịp phục kích.',
+    'Phần thưởng: cứ 10 phút bảng phát bổng lộc theo hạng. Lần đầu lên hạng 10, 7, 5, 3 và 1 đều có thưởng riêng. Hai tri kỷ đầu tiên hộ đạo lúc độ kiếp, mỗi người bớt 4% sát thương lôi kiếp.',
+    'Kẻ đứng ngay sau ngươi mà mạnh hơn ngươi thì sẽ gửi chiến thư. Nhận lời mà thua thì đổi hạng cho nhau.']) +
   sec('Tông môn', [
     'Mở khi lên Hợp Thể, nằm ở đầu mục Động phủ. Khai tông tốn linh thạch, tên do ngươi đặt.',
     'Môn nhân tự tìm tới, mỗi người cống nạp chút linh thạch và linh thảo mỗi phút. Số môn nhân tối đa tăng theo hạng tông môn và Hộ Sơn Đại Trận.',
@@ -414,6 +426,58 @@ function ptRun(id) {   // buổi ngộ đạo: tám vòng theo nhịp riêng c�
     openSheet(`<p class="kick">Ngộ đạo · ${o.name}</p><h2>${o.up ? 'Lên tầng ' + o.lv : o.good >= 6 ? 'Có sở ngộ' : o.good >= 3 ? 'Lờ mờ thấy được' : 'Tâm chưa tĩnh'}</h2>
 <p>Trúng ${o.good}/${o.n} nhịp${o.pf ? ', trong đó ' + o.pf + ' nhịp hoàn mỹ' : ''}. Cảm ngộ +${String(Math.round(o.pts * 10) / 10).replace('.', ',')}${o.aff ? ' (đã nhân rưỡi vì hợp linh căn)' : ''}.</p>
 ${o.perk ? `<p class="q4">Mở ngộ cảnh: ${o.perk}.</p>` : ''}<div class="opts"><button class="seal" data-act="ptOpen" data-id="${o.law}"><b>Xem ${o.name}</b></button><button class="line c" data-act="close">Xong</button></div>`);
+    save(); refresh();
+  });
+}
+const thOddsText = n => n.odds + (n.takes ? ' · thắng thì lấy hạng ' + n.rank : '');
+function thHtml() {
+  const h = TD.thInfo(); if (!h.open) return '';
+  const rows = h.list.filter(n => n.rank >= h.rank - 2 && n.rank <= h.rank + 1).map(n => n.me
+    ? rw(`<span class="q4">#${n.rank} ${esc(n.name)}</span> <span class="d">${n.realm}</span>`, 'Là ngươi.')
+    : rw(`#${n.rank} ${esc(n.name)} <span class="d">${n.realm}</span>`, `${n.path ? n.path + ' · ' : ''}${n.pers} · ${n.tier}<span class="nx">${thOddsText(n)}</span>`, `<button class="sm" data-act="thNpc" data-id="${n.id}">Xem</button>`)).join('');
+  return `<header><h3>Thiên Kiêu Bảng</h3><span class="d num">hạng ${h.rank}/${h.total}</span></header>
+<p class="d">Bổng lộc hạng này: ${fmt(h.stipend)} linh thạch mỗi 10 phút.${h.next ? ` Lần đầu lên hạng ${h.next}: ${h.nextRw}.` : ''}</p>${rows}
+<button class="line" data-act="thOpen"><span>Xem cả bảng</span><span class="cost">${h.wins} thắng · ${h.losses} thua · luận đạo ${h.tk}/${h.tkMax}</span></button>`;
+}
+function thSheet() {
+  const h = TD.thInfo(); if (!h.open) return;
+  const rows = h.list.map(n => n.me
+    ? `<div class="opt cur">#${n.rank} ${esc(n.name)} · ${n.realm}<small>${n.path ? n.path + ' · ' : ''}là ngươi</small></div>`
+    : `<button class="opt" data-act="thNpc" data-id="${n.id}">#${n.rank} ${esc(n.name)} · ${n.realm}<small>${n.path ? n.path + ' · ' : ''}${n.pers} · ${n.tier} · ${thOddsText(n)}</small></button>`).join('');
+  openSheet(`<p class="kick">Thiên hạ · mười hai người cùng lứa</p><h2>Thiên Kiêu Bảng</h2>
+<p class="d">Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ. Hạng càng cao bổng lộc càng nhiều${h.next ? `; lần đầu lên hạng ${h.next} được ${h.nextRw}` : ''}.${h.soul ? ` ${h.soul} tri kỷ đang hộ đạo: lôi kiếp nhẹ đi ${h.soul * 4}%.` : ''}</p>
+<div class="opts">${rows}</div>
+<h4>Tin thiên hạ</h4><ul class="sum">${h.news.map(x => `<li${x.h ? ' class="q4"' : ''}>${esc(x.x)}</li>`).join('')}</ul>
+<button class="line c" data-act="close">Đóng</button>`);
+}
+function thNpcSheet(id) {
+  const h = TD.thInfo(), n = h.open && h.list.find(x => x.id === id); if (!n) return closeSheet();
+  const lead = n.lead > 0 ? `hơn ngươi ${n.lead} tiểu cảnh giới` : n.lead < 0 ? `kém ngươi ${-n.lead} tiểu cảnh giới` : 'ngang tiểu cảnh giới với ngươi';
+  const low = S.hpf < 0.5, dn = n.cdD ? `vừa đấu xong, chờ ${n.cdD} phút` : low ? 'sinh mệnh dưới 50%, dưỡng thương đã' : n.takes ? `thắng thì lên hạng ${n.rank}` : n.above ? 'xa quá ba hạng: thắng không đổi hạng' : 'đứng dưới ngươi: thắng không đổi hạng';
+  openSheet(`<p class="kick">Hạng ${n.rank} · ${n.root}${n.path ? ' · ' + n.path : ''}</p><h2>${esc(n.name)}</h2>
+<p>${n.realm}, ${lead}. Tính nết ${n.pers.toLowerCase()}: ${n.persd}</p>
+<div class="vit"><span>Quan hệ</span><div class="bar${n.rel < 0 ? ' neg' : ''}"><i style="width:${Math.abs(Math.round(n.rel))}%"></i></div><span class="num">${n.tier}</span></div>
+<p class="d">So với ngươi lúc này: ${n.odds}, chưa tính khí thế từ nhịp chạm.${n.pw + n.pl ? ` Đã đấu ${n.pw + n.pl} trận, ngươi thắng ${n.pw}.` : ''}${n.owes ? ' Đang nợ ngươi linh thạch.' : ''}</p>
+<div class="opts"><button class="seal" data-act="thDuel" data-id="${n.id}" ${n.cdD || low ? 'disabled' : ''}><b>Tỷ thí</b><small>${dn}</small></button>
+<button class="line" data-act="thGift" data-id="${n.id}" ${n.giftMax || n.cdG ? 'disabled' : ''}><span>Tặng lễ</span><span class="cost">${n.giftMax ? 'lễ vật hết tác dụng: hãy luận đạo, tỷ thí' : n.cdG ? 'chờ ' + n.cdG + ' phút' : fmt(h.gift) + ' linh thạch'}</span></button>
+<button class="line" data-act="thTalk" data-id="${n.id}" ${!n.canTalk || n.cdT || h.tk < 1 ? 'disabled' : ''}><span>Luận đạo</span><span class="cost">${!n.canTalk ? 'phải là đạo hữu trở lên' : n.cdT ? 'chờ ' + n.cdT + ' phút' : h.tk < 1 ? 'tâm trí chưa lắng, chờ ' + h.tkWait + ' phút' : 'còn ' + h.tk + '/' + h.tkMax + ' buổi'}</span></button></div>
+<div class="two"><button class="sm" data-act="thOpen">Về bảng</button><button class="sm" data-act="close">Xong</button></div>`);
+}
+function thDuelRun(id) {   // tỷ thí: ba vòng nhịp tụ khí thế rồi mới giao thủ, bảng thu gọn để lộ tranh
+  if (lock || busy) return;
+  const c = TD.thDuelCheck(id); if (c.err) return toast(c.err);
+  const n = TD.thInfo().list.find(x => x.id === id); if (!n) return;
+  lock = true;
+  openSheet(`<p class="kick">Tỷ thí · hạng ${n.rank}</p><h2>${esc(n.name)}</h2><p>Ba vòng sáng đang thu về trên tranh. Chạm đúng nhịp để tụ khí thế: mỗi nhịp trúng thêm 8% công kích trong trận này, hoàn mỹ thêm 12%.</p>`, true);
+  pulse('duel', 3, 0.95, 1, res => {
+    lock = false; const r = TD.thDuel(id, res);
+    if (!r || r.err) { closeSheet(); if (r) toast(r.err); return; }
+    if (r.up) Scene.breakFx(false); else if (!r.win) Scene.failFx();
+    const dr = r.dr > 0 ? ` Quan hệ ấm lên, hiện là ${r.tier}.` : r.dr < 0 ? ` Quan hệ xấu đi, hiện là ${r.tier}.` : '';
+    openSheet(`<p class="kick">Tỷ thí · ${esc(r.name)}</p><h2>${r.win ? (r.up ? 'Thắng, lên hạng ' + r.rank : 'Thắng') : 'Thua'}</h2>
+<p>${r.bonus ? `Khí thế thêm ${pct(r.bonus)} công kích.` : 'Không bắt được nhịp nào.'} ${r.win ? (r.lost < 0.005 ? 'Ngươi không mất chút sinh mệnh nào.' : `Ngươi mất ${pct(r.lost)} sinh mệnh.`) : 'Ngươi gục trước, được dìu về dưỡng thương.'}</p>
+<p>${r.say}${dr}</p>${r.miles.map(m => `<p class="q4">${m}</p>`).join('')}
+<div class="opts"><button class="seal" data-act="thOpen"><b>Về bảng</b></button><button class="line c" data-act="close">Xong</button></div>`);
     save(); refresh();
   });
 }
@@ -617,6 +681,11 @@ const ACT = {
   tmPick(b, i) { tmPickSheet(+i); },
   tmSend(b, id) { const r = TD.tmSend(tmMis, id); if (r.err) return toast(r.err); closeSheet(); toast('Đệ tử đã lên đường.'); refresh(); },
   ptOpen(b, id) { ptSheet(id); },
+  thOpen() { thSheet(); },
+  thNpc(b, id) { thNpcSheet(id); },
+  thDuel(b, id) { thDuelRun(id); },
+  thGift(b, id) { const r = TD.thGift(id); if (r.err) return toast(r.err); toast(r.tier ? `Quan hệ lên bậc ${r.tier}.` : `Hảo cảm +${r.d}.`); save(); thNpcSheet(id); refresh(); },
+  thTalk(b, id) { const r = TD.thTalk(id); if (r.err) return toast(r.err); toast(`Luận đạo một buổi: tu vi +${fmt(r.tu)}, minh ngộ +2%.`); save(); thNpcSheet(id); refresh(); },
   ptGo(b, id) { ptRun(id); },
   ptMain(b, id) { const r = TD.ptSetMain(id); if (r.err) return toast(r.err); ptSheet(id); refresh(); },
   mhPt(b, id) { if (TD.mhSetPt(id)) refresh(); },
@@ -735,6 +804,7 @@ const NEWS = [
   ['v4', 'Bản 0.4: bí cảnh ở Kim Đan', ['Mục Lịch luyện có Bí cảnh: mỗi chuyến chín tầng, mỗi tầng chọn một cửa, càng sâu càng lời, gục thì rơi nửa đồ đang mang.', 'Cấm chế phá bằng nhịp chạm. Cổ ngọc mang về đổi lấy bí thuật vĩnh viễn.', 'Từ Kim Đan trở lên, mỗi cảnh giới cần nhiều tu vi hơn trước để các việc mới có đất diễn.']],
   ['v7', 'Bản 0.4: tông môn ở Hợp Thể', ['Mục Động phủ có Tông môn: tự đặt tên, môn nhân cống nạp, bốn điện đường.', 'Phái đệ tử đi làm nhiệm vụ lấy danh vọng. Danh vọng đủ thì tông môn lên hạng.']],
   ['v6', 'Bản 0.4: pháp tắc ở Hóa Thần', ['Mục Nhân vật có Pháp tắc: năm pháp tắc, mỗi cái ngộ bằng một nhịp chạm riêng.', 'Chọn một pháp tắc làm chủ tu để nó phát huy trọn vẹn; đổi được tùy lúc cần đánh, cần thủ hay cần tu.']],
+  ['v8', 'Bản 0.5: thế giới có người', ['Mục Nhân vật có Thiên Kiêu Bảng, mở từ Luyện Khí tầng 7: mười hai đồng đạo có tên, có tính nết, tự tu luyện và tự thách đấu nhau.', 'Tỷ thí để leo hạng, tặng lễ và luận đạo để kết giao. Kỳ ngộ giờ có cả chuyện đồng đạo ghé thăm, hỏi vay, gửi chiến thư, phục kích.']],
   ['v5', 'Bản 0.4: môn hạ ở Nguyên Anh', ['Mục Động phủ có Môn hạ: phân thân của ngươi chọn một việc, và ngươi thu được đệ tử.', 'Mỗi đệ tử có linh căn, tính nết, sở trường. Giao việc cho chúng, vắng mặt chúng vẫn làm.']]];
 function enter(resume) {
   S = TD.S; $('#creator').classList.remove('on'); Intro.active = false; $('#h-name').textContent = S.name; Scene.aura = auraOf(); Scene.path = S.path;

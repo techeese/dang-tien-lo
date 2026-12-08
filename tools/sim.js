@@ -1,6 +1,7 @@
-// Mô phỏng cân bằng: người chơi giả lập theo từng đạo lộ, có xung quan, đỡ lôi, bí cảnh, môn hạ, pháp tắc, tông môn.
+// Mô phỏng cân bằng: người chơi giả lập theo từng đạo lộ, có xung quan, đỡ lôi, bí cảnh, môn hạ, pháp tắc, tông môn, Thiên Kiêu Bảng.
 // Dùng: node tools/sim.js <core.js> [stage đích] [số lần chạy] [danh sách cấu hình, vd none,kiem,dan,the,tran]
-// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:bare|nobc|nomh|nopt|notm]]]]
+// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:bare|nobc|nomh|nopt|notm|noth]]]]
+// Đặt TH_CAL=1 để in hệ số sức chiến đấu của người chơi theo từng tiểu cảnh giới (dùng cho hai bảng TH_CL, TH_CH trong core.js)
 const fs = require('fs'), vm = require('vm');
 const core = fs.readFileSync(process.argv[2], 'utf8');
 const TARGET = +(process.argv[3] || 38), RUNS = +(process.argv[4] || 3), WHICH = (process.argv[5] || 'none,kiem,dan,the,tran').split(',');
@@ -20,7 +21,7 @@ function run(cfg) {
   do { TD.rollChar(); } while (S.root.g !== cfg.grade);
   S.attr = {ngo: 5, van: 5, cot: 5}; S.rerolls = 0; TD.begin('Sim'); S = TD.S;
   const sk = SKILL[cfg.skill], active = cfg.mode === 'active';
-  const reached = {0: 0}, snap = {}, info = {fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0};
+  const reached = {0: 0}, snap = {}, info = {fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0, thD: 0, thW: 0, thGift: 0, thTalk: 0};
   let t = 0; const maxT = 70 * 3600; let oi = 0;
   while (t < maxT && S.stage < TARGET) {
     TD.tick(1, false); t++;
@@ -71,6 +72,17 @@ function run(cfg) {
         for (let i = ti.board.length - 1; i >= 0; i--) { const mm = ti.board[i]; if (mm.taken) continue; const w = mm.who.filter(x => !x.busy && x.p >= 0.6).sort((a, b) => a.p - b.p)[0]; if (w) { TD.tmSend(i, w.id); break; } }
       }
     }
+    // thiên hạ: tặng lễ, luận đạo khi được, tỷ thí khi có cửa thắng
+    if (cfg.th !== false && S.stage >= 6 && t % 13 === 0 && !S.kiep && !S.bc.run) {
+      const hi = TD.thInfo();
+      if (t % 39 === 0) { const g = hi.list.find(n => !n.me && !n.giftMax && n.cdG === 0 && n.rel > -25); if (g && S.stones > hi.gift * 6 && TD.thGift(g.id).ok) info.thGift++; }
+      if (hi.tk > 0) { const f = hi.list.filter(n => !n.me && n.canTalk && n.cdT === 0).sort((a, b) => b.lead - a.lead)[0]; if (f && TD.thTalk(f.id).ok) info.thTalk++; }
+      if (S.hpf > 0.9 && !kiepSoon) {
+        const ok = active ? ['chắc thắng', 'nhỉnh hơn', 'ngang ngửa'] : ['chắc thắng', 'nhỉnh hơn'];
+        const tg = hi.list.filter(n => !n.me && n.takes && n.cdD === 0 && ok.includes(n.odds)).sort((a, b) => a.rank - b.rank)[0];
+        if (tg) { const r = TD.thDuel(tg.id, [pick(sk), pick(sk), pick(sk)]); info.thD++; if (r.win) info.thW++; }
+      }
+    }
     // lịch luyện
     const gap = S.path === 'kiem' && S.sk.k2 ? (S.sk.k2 === 3 ? 2 : 3) : 3;
     if (S.stage >= 1 && t % gap === 0 && (active || t % 9 === 0) && !(kiepSoon && S.hpf < 0.97)) hunt(TD, S);
@@ -93,6 +105,12 @@ function run(cfg) {
       }
     }
     if (reached[S.stage] == null) { reached[S.stage] = t; snap[S.stage] = {mult: TD.rate() / Math.pow(4, TD.stageInfo(S.stage).r), age: S.age, life: TD.lifeMax(), cave: {...S.cave}, tech: {...S.tech}, zoneMax: S.zoneMax, zone: S.zone, kiz: TD.kiZone(), stones: S.stones, hx: S.pills.hx}; }
+    if (process.env.TH_CAL && snap[S.stage] && snap[S.stage].ce == null) {   // hệ số c để một đối thủ 100·P·c máu, 12·P·c công là ngang ngửa với người chơi lúc vừa tới tiểu cảnh giới này
+      const P = TD.power(S.stage); let lo = 0.05, hi = 400; const hp0 = S.hpf; S.hpf = 1;
+      for (let i = 0; i < 40; i++) { const c = Math.sqrt(lo * hi); if (TD.thProbe(100 * P * c, 12 * P * c) < 1) lo = c; else hi = c; }
+      S.hpf = hp0; snap[S.stage].ce = Math.sqrt(lo * hi);
+    }
+    if (cfg.th !== false && S.stage >= 6 && snap[S.stage] && snap[S.stage].th == null) { const hi = TD.thInfo(), L = hi.list.filter(n => !n.me); snap[S.stage].th = {rank: hi.rank, easy: L.filter(n => n.odds === 'chắc thắng' || n.odds === 'nhỉnh hơn').length, even: L.filter(n => n.odds === 'ngang ngửa').length, hard: L.filter(n => n.odds === 'lép vế' || n.odds === 'quá sức').length, list: L.map(n => n.lead + ':' + n.odds).join(', ')}; }
   }
   return {reached, snap, info, TD};
 }
@@ -157,7 +175,7 @@ const MARK = [5, 9, 13, 17, 21, 25, 29, 33, 37, 38].filter(s => s <= TARGET);
 const rows = [];
 for (const w of WHICH) {
   const [p, skill = 'casual', mode = 'active', grade = '2', bc = 'bc'] = w.split(':');
-  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare'};
+  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare'};
   const runs = []; for (let i = 0; i < RUNS; i++) runs.push(run(cfg));
   const TD = runs[0].TD, r0 = runs[0];
   const times = MARK.map(s => { const ts = runs.map(r => r.reached[s]).filter(x => x != null); return ts.length === RUNS ? (med(ts) / 60).toFixed(0) : ts.length ? '(' + (med(ts) / 60).toFixed(0) + ')' : '—'; });
@@ -167,6 +185,12 @@ for (const w of WHICH) {
   if (cfg.path === 'the') ex.push('Khổ tu bật ' + (100 * r0.info.ktOn / Math.max(1, r0.info.ktN)).toFixed(0) + '% thời gian');
   if (cfg.path === 'dan') ex.push('Bồi nguyên ' + r0.info.bn + ' viên');
   if (r0.TD.S.tm.on) { const ti = r0.TD.tmInfo(); ex.push(`tông môn ${ti.rank}, danh vọng ${ti.rep}, ${ti.done} nhiệm vụ, môn nhân ${ti.mem}, điện ${ti.halls.map(h => h.lv).join('/')}`); }
+  if (cfg.th && r0.TD.S.th.npcs.length) {
+    const col = s => { const xs = runs.map(r => r.snap[s] && r.snap[s].th).filter(Boolean); return xs.length ? `${med(xs.map(x => x.rank))}(${med(xs.map(x => x.easy))}/${med(xs.map(x => x.even))}/${med(xs.map(x => x.hard))})` : '-'; };
+    ex.push(`\n    thiên kiêu, hạng tại mốc (dễ/ngang/khó): ${MARK.map(col).join(' ')} | tỷ thí thắng ${runs.map(r => r.info.thW + '/' + r.info.thD).join(', ')} | tặng lễ ${r0.info.thGift}, luận đạo ${r0.info.thTalk}, tri kỷ ${r0.TD.S.th.npcs.filter(n => n.rel >= 60).length}, đạo hữu ${r0.TD.S.th.npcs.filter(n => n.rel >= 25).length}, có oán ${r0.TD.S.th.npcs.filter(n => n.rel <= -25).length}, hạng cuối ${r0.TD.thInfo().rank}`);
+  }
+  if (process.env.TH_CAL && cfg.th) for (const st of [6, 7, 9, 13, 21, 29, 33, 36, 37, 38]) if (r0.snap[st] && r0.snap[st].th) console.log(`BẢNG lúc tới ${TD.stageName(st).full} (hạng ${r0.snap[st].th.rank}; chênh tiểu cảnh giới:cửa thắng): ${r0.snap[st].th.list}`);
+  if (process.env.TH_CAL) console.log('CAL ' + w + ' ' + Array.from({length: TARGET + 1}, (_, st) => { const xs = runs.map(r => r.snap[st] && r.snap[st].ce).filter(Boolean); return xs.length ? med(xs).toFixed(2) : '-'; }).join(' '));
   if (r0.TD.S.pt.n) ex.push('pháp tắc ' + JSON.stringify(r0.TD.S.pt.lv) + ' sau ' + r0.TD.S.pt.n + ' buổi');
   if (r0.TD.S.mh.list.length) ex.push('đệ tử ' + r0.TD.S.mh.list.map(d => d.lv + ':' + d.job).join(','));
   if (r0.info.bcRuns) ex.push(`bí cảnh ${r0.info.bcRuns} chuyến, tầng TB ${(r0.info.bcFloors / r0.info.bcRuns).toFixed(1)}, gục ${r0.info.bcDead}, thông ${r0.info.bcClear}, sâu nhất ${r0.TD.S.bc.best}, cổ ngọc còn ${r0.TD.S.bc.jade}, bí thuật ${JSON.stringify(r0.TD.S.bc.perks)}`);

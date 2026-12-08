@@ -1,6 +1,6 @@
 # Đối chiếu bản 0.5 "Thế giới có người" với kho tham khảo
 
-Ngày 2026-12-08. Luật chơi bản 0.5 đã viết trong `core.js` (chưa có giao diện, chưa xuất bản). Bảng dưới lấy từng ý ra so với kho.
+Ngày 2026-12-08. Phần đầu là bản đối chiếu làm lúc bản 0.5 mới có luật chơi, chưa có giao diện: lấy từng ý ra so với kho. Mục "Kết quả sau khi làm" ở cuối ghi những gì đã đổi thật và số đo từ mô phỏng.
 
 Cách đọc cột bằng chứng: "x game" là số game trong 725 game đã xác nhận có nhắc tới ý đó từ 3 lần trở lên, dò bằng từ khóa nên chỉ nên hiểu là "nhiều, vừa, hiếm". Chi tiết các kho đã đọc: `rut-ra/npc-va-bang.md`. Game thương mại: `game/game-thuong-mai.md`.
 
@@ -20,9 +20,9 @@ Cách đọc cột bằng chứng: "x game" là số game trong 725 game đã x�
 | Bổng lộc theo hạng, thưởng lần đầu lên hạng 10, 7, 5, 3, 1 | Lôi đài trong kho cũng thưởng theo mốc hạng và thưởng định kỳ | **Giữ** |
 | Tin thiên hạ báo mọi lần đồng đạo đột phá | Game nhàn rỗi trong kho chỉ bật thông báo khi NPC là bạn, còn lại chỉ ghi nhật ký | **Chỉnh**: tin của người lạ gom lại, tin của bạn và kẻ thù mới nổi lên |
 
-## Hai thay đổi sẽ làm trước khi dựng giao diện
+## Hai thay đổi rút ra từ đối chiếu
 
-**1. Dây co giãn cho tốc độ tu của đồng đạo.** Đồng đạo vẫn tu theo đồng hồ riêng và tư chất vẫn quyết định ai dẫn đầu. Nhưng ai dẫn người chơi quá xa thì chậm lại, ai tụt quá xa thì nhanh lên, để cả bảng luôn nằm quanh người chơi từ Luyện Khí tới Độ Kiếp. Mục tiêu khi mô phỏng: người chơi chậm gấp đôi hay nhanh gấp đôi bình thường thì vẫn có ít nhất ba người trong tầm thắng được và ít nhất ba người chưa thắng nổi.
+**1. Dây co giãn cho tốc độ tu của đồng đạo.** Đồng đạo vẫn tu theo đồng hồ riêng và tư chất vẫn quyết định ai dẫn đầu. Nhưng ai dẫn người chơi quá xa thì chậm lại, ai tụt quá xa thì nhanh lên, để cả bảng luôn nằm quanh người chơi từ Luyện Khí tới Độ Kiếp.
 
 **2. Tỷ thí không còn mặc định gây thù.** Muốn lên hạng thì buộc phải thắng người đứng trên, nên phạt mọi trận thắng là phạt đúng việc game muốn người chơi làm. Ân oán chuyển thành chuyện của tính cách: cao ngạo thua thì ghi hận, âm trầm thua thì không nói gì rồi chờ dịp, còn lại thì thua vẫn phục.
 
@@ -51,3 +51,39 @@ Bốn game lớn bị chê ở cùng mấy chỗ: giữa và cuối game lặp l
 - Kho cho biết ý tưởng đã có ai làm chưa và làm thế nào. Nó không cho biết ý tưởng có vui trong game của mình không.
 - Mã nguồn mở phần lớn là dự án nhỏ, nhiều cái do AI viết trong năm 2026, không đại diện cho game thành công. Tỉ lệ ở đây là "người làm game tu tiên thường nghĩ tới gì", không phải "người chơi thích gì".
 - Phần game thương mại mới đọc lượt đầu qua bài đánh giá, chưa đọc dữ liệu đánh giá gốc của người chơi.
+
+## Kết quả sau khi làm (bản 0.5 đã xuất bản)
+
+Số đo lấy từ `tools/sim.js`, mỗi kiểu người chơi 7 lượt, lấy trung vị.
+
+**Dây co giãn.** Đã làm. Thử ở Luyện Khí tầng 8, người chơi đứng yên một giờ: đồng đạo đi trước từ 1 tới 7 tiểu cảnh giới rồi dừng. Trước khi sửa, người đứng đầu đã vượt 13 tiểu cảnh giới và còn đi tiếp.
+
+**Tỷ thí không mặc định gây thù.** Đã làm. Trong mô phỏng gần như không còn ai "có oán" (0 tới 1 người mỗi lượt), vì người chơi giả lập tặng lễ cho tất cả. Ân oán giờ đến từ người cao ngạo, người âm trầm và các kỳ ngộ: từ chối cho vay, thoái thác chiến thư, bị quỵt nợ.
+
+**Sức đánh của đồng đạo.** Bảng ước chừng ban đầu sai xa: từ Kim Đan trở đi người chơi thắng dễ cả 12 người. Đã đổi sang đo sức người chơi thật ở từng tiểu cảnh giới (hai bảng `TH_CL`, `TH_CH` trong `core.js`). Kiếm tu và thể tu trong bảng đánh ngang người chơi đi đường chiến đấu, đan tu và trận tu yếu hơn.
+
+**Hạng của người chơi theo từng mốc.** Thay cho mục tiêu "luôn có ba người thắng được, ba người chưa thắng nổi", mình chọn một đường đi lên: lúc mở bảng cả lứa đi trước người chơi 2 tới 3 tiểu cảnh giới, khoảng cách ấy co dần về 0 ở Đại Thừa.
+
+| Kiểu người chơi | Trúc Cơ | Kim Đan | Nguyên Anh | Hóa Thần | Luyện Hư | Hợp Thể | Đại Thừa | Độ Kiếp | Lúc phi thăng |
+|---|---|---|---|---|---|---|---|---|---|
+| Kiếm tu, tay nghề thường | 11 | 8 | 5 | 5 | 5 | 5 | 3 | 4 | 1 |
+| Kiếm tu, tay nghề giỏi | 13 | 8 | 5 | 3 | 3 | 3 | 3 | 2 | 1 |
+| Thể tu, tay nghề giỏi | 12 | 9 | 6 | 6 | 4 | 4 | 4 | 3 | 1 |
+| Đan tu, tay nghề thường | 11 | 8 | 8 | 8 | 7 | 7 | 7 | 7 | 6 |
+| Trận tu, treo máy | 12 | 11 | 11 | 11 | 9 | 8 | 8 | 8 | 8 |
+| Không đạo lộ, treo máy, linh căn kém | 13 | 11 | 11 | 11 | 11 | 10 | 10 | 10 | 9 |
+
+Điều rút ra: bảng này là bảng đánh nhau, nên người đi đường đan và trận chỉ lên được giữa bảng. Lúc mới mở bảng thường chỉ có một người ngang ngửa và hai ba người "lép vế", còn lại "quá sức": trận đầu dễ thua. Nhiệm vụ dẫn đường vì thế chỉ đòi "tỷ thí một trận, thắng thua đều được".
+
+**Thêm ngoài kế hoạch, cũng từ kho:**
+
+- Cả lứa dừng ở Độ Kiếp cho tới khi người chơi phi thăng, nên ngôi đầu bảng được định ở đó. Ai đang đứng ở đỉnh Độ Kiếp thì phi thăng cùng người chơi (ý trùng phùng của game nhàn rỗi trong kho).
+- Lễ vật chỉ đưa quan hệ tới mức quen thân. Muốn thành tri kỷ phải luận đạo, tỷ thí, giúp nhau trong kỳ ngộ.
+- Luận đạo trữ được 2 buổi, 10 phút hồi một buổi, để không phải canh từng phút.
+- Tin thiên hạ: tin của bạn và kẻ thù mới hiện nổi và mới ghi vào nhật ký.
+
+**Chưa kiểm được:**
+
+- Cảm giác thật khi chơi: trận đầu thua có nản không, ba nhịp trước trận có đáng không, leo hạng có vui không. Phải có người chơi thử.
+- Nhịp độ cả game: mô phỏng ra 345 tới 400 phút tới phi thăng cho người chơi tích cực, cùng khoảng với bản 0.4, nhưng sai số giữa các lượt chạy cỡ 10% nên không kết luận được bản 0.5 làm nhanh hay chậm đi.
+- Đường đi của người chơi đan tu, trận tu dừng ở giữa bảng. Nếu thấy thiếu thì cần một lối leo hạng không qua đánh nhau, ví dụ đấu đan, đấu trận.
