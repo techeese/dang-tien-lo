@@ -1,8 +1,10 @@
 // Chạy thử game trong Chromium khung điện thoại: bấm qua các luồng chính, gom lỗi console, chụp vài màn.
-// Dùng: node smoke.js <index.html> <thư mục ảnh>
+// Dùng: node smoke.js <index.html> <thư mục ảnh> [2d|3d|low]
+// Mặc định chạy cảnh Cổ điển (2d): nhanh và ổn định trên máy thử không có GPU. Thêm 3d hoặc low để chạy cùng các bước ấy trên cảnh three.js.
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 const path = require('path');
-const file = 'file://' + path.resolve(process.argv[2]);
+const mode = /^(2d|3d|low)$/.test(process.argv[4] || '') ? process.argv[4] : '2d';
+const base = 'file://' + path.resolve(process.argv[2]), file = base + '?gfx=' + mode;
 const out = path.resolve(process.argv[3] || '.');
 
 (async () => {
@@ -18,8 +20,17 @@ const out = path.resolve(process.argv[3] || '.');
   const sheetOpen = () => page.locator('#sheet.on').count();
   const closeSheet = async () => { for (let i = 0; i < 4 && await sheetOpen(); i++) { await page.waitForTimeout(380); const b = page.locator('#sheet [data-act="close"]'); if (await b.count()) await b.first().tap(); await page.waitForTimeout(250); } };
   const qn = () => page.evaluate(() => Object.keys(TD.S.qd).length);
-  // chạm đúng lúc vòng nhịp chạm vòng vàng; trả về số lần đã chạm
-  const ride = async (maxMs, want) => { let n = 0; const t0 = Date.now(); while (Date.now() - t0 < maxMs) { const p = await page.evaluate(() => DTL_DEBUG.Scene.debug.pulse); if (p && p.eta != null && p.eta < 0.045 && p.eta > -0.1 && (want == null || n < want)) { await tapScene(); n++; await page.waitForTimeout(160); } else if (!p && n) break; else await page.waitForTimeout(12); } return n; };
+  // chạm đúng lúc vòng nhịp chạm vòng vàng; trả về số lần đã chạm. Chạm từ bên trong trang (theo từng khung hình) để không lệ thuộc độ trễ của đường điều khiển từ ngoài.
+  const ride = (maxMs, want) => page.evaluate(([maxMs, want]) => new Promise(res => {
+    const cv = document.querySelector('#cv'), t0 = performance.now(); let n = 0, last = -1e9;
+    const f = () => {
+      const now = performance.now(); if (now - t0 > maxMs) return res(n);
+      const p = DTL_DEBUG.Scene.debug.pulse;
+      if (p && p.eta != null && p.eta < 0.035 && p.eta > -0.1 && (want == null || n < want)) { if (now - last > 160) { const b = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, clientX: b.left + b.width * 0.3, clientY: b.top + b.height * 0.6, pointerType: 'touch', isPrimary: true})); n++; last = now; } }
+      else if (!p && n) return res(n);
+      requestAnimationFrame(f);
+    }; requestAnimationFrame(f);
+  }), [maxMs, want]);
   const tapScene = async () => { const b = await page.locator('#cv').boundingBox(); await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.6); };
 
   await page.goto(file); await page.waitForTimeout(400);
@@ -398,12 +409,13 @@ const out = path.resolve(process.argv[3] || '.');
     if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại với bản lưu cũ'); await closeSheet();
   });
   await step('bản lưu v0.1 cũ: tải được, báo có gì mới, nhận thưởng dồn', async () => {
-    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.flags.v8; delete S.flags.v9; delete S.flags.v10; delete S.ck; delete S.ld; delete S.meta.ld; delete S.st; delete S.meta; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.th; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
+    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.flags.v8; delete S.flags.v9; delete S.flags.v10; delete S.flags.v11; delete S.ck; delete S.ld; delete S.meta.ld; delete S.meta.ach; delete S.st; delete S.meta; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.th; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
       localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); Storage.prototype.setItem = () => {}; });
     await page.reload(); await page.waitForTimeout(900); await page.evaluate(() => { TD.S.st.cd = 1e12; });
     if (await page.locator('#creator.on').count()) throw new Error('không tải được bản lưu cũ');
     if (!(await page.locator('#sheet h2').innerText()).includes('Có gì mới')) throw new Error('không báo bản mới');
-    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw) || !/thiên kiêu/i.test(nw) || !/truyện ký/i.test(nw) || !/lôi đài/i.test(nw)) throw new Error('bảng có gì mới thiếu mục');
+    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw) || !/thiên kiêu/i.test(nw) || !/truyện ký/i.test(nw) || !/lôi đài/i.test(nw) || !/thành tựu/i.test(nw) || !/âm thanh/i.test(nw)) throw new Error('bảng có gì mới thiếu mục');
+    const ach0 = await page.evaluate(() => TD.achInfo().n); if (!(ach0 >= 3)) throw new Error('bản lưu cũ: chưa ghi nhận lại thành tựu: ' + ach0);
     const ld0 = await page.evaluate(() => { const i = TD.ldInfo(); return [i.n, i.ch, TD.S.meta.ld.pid]; }); if (ld0.join() !== '0,3,') throw new Error('bản lưu cũ: Lôi Đài phải trống: ' + ld0); await shot('29-news');
     const seen = []; for (let i = 0; i < 4 && await sheetOpen(); i++) { seen.push((await page.locator('#sheet h2').innerText()).trim()); await page.waitForTimeout(380); await page.locator('#sheet [data-act="close"]').first().tap(); await page.waitForTimeout(300); }
     console.log('      các bảng khi mở bản lưu cũ:', seen.join(' → ')); if (seen.length !== 2 || !seen[1].includes('Đường nào')) throw new Error('thiếu bảng có gì mới hoặc bảng chọn đạo');
@@ -482,13 +494,60 @@ const out = path.resolve(process.argv[3] || '.');
     // đang mở game mà bấm thêm một link (chỉ đổi đuôi địa chỉ), rồi link kiểu ?b=, rồi mở lại đúng link cũ
     await p2.evaluate(c => { location.hash = '#b=' + c; }, codes[2]); await p2.waitForTimeout(400);
     const c4 = await p2.evaluate(() => [TD.S.meta.ld.list.map(x => x.n).join(), location.hash]); if (c4.join('|') !== 'Cố Nhân,Tân Khách,Lữ Khách|') throw new Error('đổi đuôi địa chỉ không nhận bóng: ' + c4);
-    await p2.goto('about:blank'); await p2.goto(file + '?b=' + codes[3]); await p2.waitForTimeout(900);
+    await p2.goto('about:blank'); await p2.goto(file + '&b=' + codes[3]); await p2.waitForTimeout(900);
     const c5 = await p2.evaluate(() => [TD.S.meta.ld.list.map(x => x.n).join(), location.search, document.querySelector('#sheet h2') && document.querySelector('#sheet h2').textContent]); if (c5.join('|') !== 'Cố Nhân,Tân Khách,Lữ Khách,Viễn Khách||Viễn Khách') throw new Error('link kiểu ?b= không nhận bóng: ' + c5);
     await p2.goto('about:blank'); await p2.goto(file + '#b=' + codes[3]); await p2.waitForTimeout(900);
     const c6 = await p2.evaluate(() => [TD.S.meta.ld.list.length, document.querySelector('#sheet').classList.contains('on'), document.querySelector('#toast').textContent]); if (c6[0] !== 4 || c6[1] || !/đã có trên Lôi Đài/.test(c6[2])) throw new Error('mở lại link cũ: ' + c6);
     await p2.tap('#tab-me'); await p2.waitForTimeout(500); const card = await p2.locator('#ld-box').innerText(); if (!/hạng \d\/5/i.test(card) || !/người thật/i.test(card)) throw new Error('thẻ Lôi Đài của người được mời sai: ' + card.slice(0, 160));
     await p2.locator('#ld-box').scrollIntoViewIfNeeded(); await p2.screenshot({ path: path.join(out, '66-ld-invite-card.png') });
     await ctx2.close();
+  });
+  await step('bản 0.8: cảnh đúng với lựa chọn; Thiết lập có Đồ họa và Âm thanh; mọi tiếng phát được; bật tắt có lưu', async () => {
+    const k = await page.evaluate(() => [DTL_DEBUG.Scene.kind, getComputedStyle(document.querySelector('#cv3')).display, typeof makeScene3D]);
+    if (k.join() !== (mode === '2d' ? '2d,none,function' : '3d,block,function')) throw new Error('cảnh không đúng với lựa chọn ' + mode + ': ' + k);
+    await closeSheet(); await page.tap('[data-act="set"]'); await page.waitForTimeout(450);
+    const t = await page.locator('#sheet-box').innerText(); if (!/Đồ họa/.test(t) || !(mode === '2d' ? /cảnh Cổ điển/ : /cảnh 3D/).test(t) || !/Âm thanh/.test(t)) throw new Error('Thiết lập thiếu mục: ' + t.slice(0, 200));
+    if ((await page.locator('#sheet [data-act="gfx"]').count()) !== 3 || (await page.locator('#sheet [data-act="snd"]').count()) !== 2) throw new Error('thiếu nút đồ họa hoặc âm thanh');
+    const a = await page.evaluate(() => { Sfx.resume(); return [Sfx.ready, Sfx.names.length, Sfx.on.fx, Sfx.on.music, Sfx.check().join()]; });
+    if (!a[0] || a[1] < 15 || !a[2] || !a[3] || a[4]) throw new Error('âm thanh chưa sẵn sàng hoặc có tiếng lỗi: ' + a);
+    await page.locator('#sheet [data-act="snd"][data-id="music"]').tap(); await page.waitForTimeout(200);
+    const s1 = await page.evaluate(() => [Sfx.on.music, JSON.parse(localStorage.getItem('dang-tien-lo.snd.v1')).music, document.querySelector('#sheet [data-act="snd"][data-id="music"]').textContent]);
+    if (s1[0] !== false || s1[1] !== false || !/tắt/i.test(s1[2])) throw new Error('tắt nhạc nền không lưu: ' + s1);
+    await page.locator('#sheet [data-act="snd"][data-id="music"]').tap(); await page.waitForTimeout(200); if (!(await page.evaluate(() => Sfx.on.music))) throw new Error('bật lại nhạc nền không được');
+    await shot('70-thiet-lap'); await over('thiết lập 0.8'); await closeSheet();
+  });
+  await step('thành tựu: thẻ, mốc mới có báo và thưởng minh ngộ, sổ, chọn danh hiệu, danh hiệu đi theo mã bóng', async () => {
+    await page.evaluate(() => { const S = TD.S; S.tut = 1; S.stage = 6; S.insight = 0; S.stat.perfect = 99; S.evT = 999; S.evPending = false; S.st.cd = 1e12; });
+    await page.tap('#tab-me'); await page.waitForTimeout(500);
+    const card = await page.locator('#ach-box').innerText(); if (!/thành tựu/i.test(card) || !/\d+\/36/.test(card)) throw new Error('thẻ thành tựu sai: ' + card.slice(0, 120));
+    const n0 = await page.evaluate(() => TD.achInfo().n);
+    await page.evaluate(() => { TD.S.stat.perfect = 1000; }); await page.waitForTimeout(1700);
+    const r = await page.evaluate(() => [TD.achInfo().n, TD.S.insight, document.querySelector('#toast').textContent, TD.achInfo().titles.map(x => x.id).join()]);
+    if (r[0] < n0 + 1 || !(r[1] >= 6) || !/Thành tựu: /.test(r[2]) || !/nh2/.test(r[3])) throw new Error('mốc mới không báo hoặc không thưởng: ' + n0 + ' → ' + r);
+    await page.locator('#ach-box').scrollIntoViewIfNeeded(); await shot('71-ach-card'); await over('thẻ thành tựu');
+    await page.locator('#ach-box [data-act="achOpen"]').tap(); await page.waitForTimeout(450); if (!/^Thành tựu \d+\/36$/.test(await h2())) throw new Error('không mở được sổ thành tựu: ' + await h2());
+    await shot('72-ach-sheet'); await over('sổ thành tựu');
+    await page.locator('#sheet [data-act="achTitle"][data-id="nh2"]').tap(); await page.waitForTimeout(450);
+    const t = await page.evaluate(() => [TD.achInfo().title, TD.ldParse(TD.ldCode().code).g.tt]); if (t.join('|') !== 'Người giữ nhịp|Người giữ nhịp') throw new Error('danh hiệu không đi theo mã bóng: ' + t);
+    await closeSheet(); await page.waitForTimeout(300); const c2 = await page.locator('#ach-box').innerText(); if (!/«Người giữ nhịp»/.test(c2)) throw new Error('thẻ không hiện danh hiệu: ' + c2.slice(0, 120));
+    await page.tap('#tab-tu'); await page.waitForTimeout(200);
+  });
+  await step('đồ họa: cảnh 3D chậm thì tự xuống bản nhẹ rồi đổi sang Cổ điển giữa lúc chơi, ghi nhớ cho lần sau; chọn lại 3D thì thử lại', async () => {
+    await page.evaluate(() => { TD.dump(); localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(TD.S)); localStorage.removeItem('dang-tien-lo.gfx.v1'); localStorage.removeItem('dang-tien-lo.gfxslow.v1'); });
+    await page.goto('about:blank'); await page.goto(base); await page.waitForTimeout(1500); await closeSheet();   // không có ?gfx: để game tự chọn
+    let k = await page.evaluate(() => [DTL_DEBUG.Scene.kind, DTL_DEBUG.Scene.quality]);
+    if (k[0] !== '3d') { console.log('      máy thử không dựng được WebGL: bỏ qua phần tự hạ mức'); return; }
+    await page.evaluate(() => DTL_DEBUG.Scene.debug.pace(0.05)); await page.waitForTimeout(300);
+    k = await page.evaluate(() => [DTL_DEBUG.Scene.kind, DTL_DEBUG.Scene.quality]); if (k.join() !== '3d,low') throw new Error('khung hình chậm mà không xuống bản nhẹ: ' + k);
+    await page.evaluate(() => { DTL_DEBUG.Scene.debug.pace(0.06); DTL_DEBUG.Scene.debug.pace(0.06); }); await page.waitForTimeout(900);
+    const r = await page.evaluate(() => [DTL_DEBUG.Scene.kind, getComputedStyle(document.querySelector('#cv3')).display, localStorage.getItem('dang-tien-lo.gfxslow.v1'), document.querySelector('#toast').textContent]);
+    if (r[0] !== '2d' || r[1] !== 'none' || r[2] !== '1' || !/Cổ điển/.test(r[3])) throw new Error('bản nhẹ vẫn chậm mà không đổi sang Cổ điển: ' + r);
+    const t0 = await page.evaluate(() => TD.S.stat.taps); await tapScene(); await page.waitForTimeout(300); if (!((await page.evaluate(() => TD.S.stat.taps)) > t0)) throw new Error('đổi cảnh xong thì chạm không ăn');
+    await shot('73-doi-canh'); await page.reload(); await page.waitForTimeout(1200); await closeSheet();
+    if ((await page.evaluate(() => DTL_DEBUG.Scene.kind)) !== '2d') throw new Error('lần mở sau không nhớ là máy chậm');
+    await page.tap('[data-act="set"]'); await page.waitForTimeout(450); const t = await page.locator('#sheet-box').innerText(); if (!/chạy chậm trên máy này/.test(t)) throw new Error('Thiết lập không nói vì sao đang dùng Cổ điển: ' + t.slice(0, 160));
+    await page.locator('#sheet [data-act="gfx"][data-id="auto"]').tap(); await page.waitForTimeout(2600); await closeSheet();
+    const z = await page.evaluate(() => [DTL_DEBUG.Scene.kind, localStorage.getItem('dang-tien-lo.gfxslow.v1')]); if (z[0] !== '3d' || z[1] !== null) throw new Error('chọn lại 3D mà không thử lại: ' + z);
   });
   console.log(errs.length ? 'LỖI:\n' + errs.join('\n') : 'Không có lỗi console.');
   await browser.close();

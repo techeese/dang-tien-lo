@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1720">
 <title>Đăng Tiên Lộ</title>
-<meta name="description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
+<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, theo một cốt truyện mười hồi có sáu kết cục. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
+<meta name="description" content="Game tu tiên chạy trên trình duyệt, cảnh 3D vẽ theo lối tranh thủy mặc: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đăng Tiên Lộ">
-<meta property="og:description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
+<meta property="og:description" content="Game tu tiên chạy trên trình duyệt, cảnh 3D vẽ theo lối tranh thủy mặc: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
 <meta property="og:image" content="https://techeese.github.io/dang-tien-lo/og.jpg">
 <meta property="og:url" content="https://techeese.github.io/dang-tien-lo/">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,6 +58,7 @@ h1,h2,h3{text-wrap:balance}
 .cr-art{position:relative;flex:0 0 36%;min-height:210px;overflow:hidden;background:linear-gradient(#0b1a26,#17384a 55%,#3f7f7a)}
 .cr-art i,.cr-art b{position:absolute;display:block}
 .cr-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cr-art.g3 > i,.cr-art.g3 > #cv0{display:none}
 .cr-art .moon{left:20%;top:22%;width:60px;height:60px;border-radius:50%;background:#e8e4cf;box-shadow:0 0 70px 22px rgba(232,228,207,.22)}
 .cr-art .m{left:0;right:0;bottom:0;filter:drop-shadow(0 -1px 0 rgba(217,180,90,.7))}
 .cr-art .m b{inset:0}
@@ -102,7 +104,9 @@ h1,h2,h3{text-wrap:balance}
 #app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--ink);box-shadow:0 0 0 1px var(--line)}
 #scene{position:relative;flex:0 0 clamp(150px,26%,240px);overflow:hidden;user-select:none;-webkit-user-select:none;background:linear-gradient(#0b1a26,#17384a 55%,#3f7f7a)}
 #app.big #scene{flex-basis:clamp(210px,40%,390px)}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#cv,#cv3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#cv3{pointer-events:none}
+#cv3[hidden]{display:none}
 .hud{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 12px 18px;font-size:12.5px;line-height:1.35;background:linear-gradient(rgba(5,12,17,.8),transparent);pointer-events:none}
 .hud b{font-weight:600;font-size:14px}
 .hud .r{display:flex;gap:8px;align-items:center}
@@ -123,6 +127,7 @@ h1,h2,h3{text-wrap:balance}
 </style>
 <div id="app">
   <section id="scene" aria-label="Cảnh tu luyện. Chạm để vận công.">
+    <canvas id="cv3" aria-hidden="true"></canvas>
     <canvas id="cv"></canvas>
     <div class="hud">
       <div><b id="h-name">Vô Danh</b><br><span class="num" id="h-age">16 / 100 tuổi</span></div>
@@ -267,6 +272,8 @@ h1,h2,h3{text-wrap:balance}
 
 <script src="core.js"></script>
 <script src="scene.js"></script>
+<script src="scene3d.js"></script>
+<script src="audio.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

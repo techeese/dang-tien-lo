@@ -18,11 +18,59 @@ const coach = {on: false, step: 0};
 function onTap(kind, streak) {
   if (!S || !S.created || sheetOn) return null;
   const perfect = kind === 'perfect', g = TD.tap(perfect, Math.max(0, streak - 1));
+  Sfx.play(perfect ? 'perfect' : kind === 'early' || kind === 'late' ? 'good' : kind === 'off' ? 'off' : 'tap', streak);
   if (perfect && coach.on && coach.step === 0) setTimeout(() => { if (coach.on && coach.step === 0) { coach.step = 1; coachShow(); } }, 800);
   return perfect ? (streak > 1 ? `Trúng nhịp ×${streak}  +${fmt(g)}` : `Trúng nhịp  +${fmt(g)}`) : kind === 'early' ? `Sớm  +${fmt(g)}` : kind === 'late' ? `Trễ  +${fmt(g)}` : `+${fmt(g)}`;
 }
-const Scene = makeScene($('#cv'), {onTap, titleEl: $('#realm')}), Intro = makeScene($('#cv0'), {});
-window.DTL_DEBUG = {Scene};   // tay nắm cho bộ chạy thử tự động, game không dùng tới
+/* Đồ họa: mặc định dựng cảnh 3D (three.js). Người chơi chọn Cổ điển, máy không dựng được WebGL, hoặc cảnh 3D bản nhẹ vẫn giật, thì dùng cảnh Canvas cũ.
+   Lựa chọn và ghi nhớ «máy này chậm» giữ theo từng máy. ?gfx= là tay nắm cho bộ chạy thử. */
+const GFX_KEY = 'dang-tien-lo.gfx.v1', GFX_SLOW = 'dang-tien-lo.gfxslow.v1', GFX_Q = /[?&]gfx=(3d|low|2d)/.exec(location.search);
+let gfxPref = 'auto', gfxSlow = false, gfxWhy = '', gfxSwap = false;
+try { gfxPref = localStorage.getItem(GFX_KEY) || 'auto'; gfxSlow = !!localStorage.getItem(GFX_SLOW); } catch (e) { /* không đọc được thì để tự chọn */ }
+function mkClassic() { $('#cv3').hidden = true; const s = makeScene($('#cv'), {onTap, onPulse, titleEl: $('#realm')}); s.kind = '2d'; return s; }
+function mkScene() {
+  const want = GFX_Q ? GFX_Q[1] : gfxPref === 'auto' && gfxSlow ? '2d' : gfxPref; let s = null;
+  gfxWhy = want !== '2d' ? '' : GFX_Q || gfxPref === '2d' ? 'pref' : 'slow';
+  if (want !== '2d') {
+    if (typeof makeScene3D === 'function') { try { s = makeScene3D($('#cv'), $('#cv3'), {onTap, onPulse, titleEl: $('#realm'), quality: want === 'low' ? 'low' : 'high', force: !!GFX_Q, adapt: !GFX_Q && gfxPref === 'auto', onSlow}); } catch (e) { s = null; } }
+    if (!s) gfxWhy = 'nogl';
+  }
+  return s || mkClassic();
+}
+function onPulse(res) { Sfx.play(res === 2 ? 'hit2' : res === 1 ? 'hit' : 'miss'); }
+function onSlow() { gfxSwap = true; if (!(S && S.created)) toClassic(); }   // đang ở màn tạo nhân vật thì đổi ngay; đang chơi thì vòng làm mới giao diện sẽ đổi lúc rảnh
+let Scene = mkScene(); const Intro = makeScene($('#cv0'), {});
+/* tiếng đi kèm các hiệu ứng của cảnh: bọc lại một lần ở đây thay vì sửa từng chỗ gọi */
+function sceneWrap() {
+  const wrap = (k, fn) => { const o = Scene[k].bind(Scene); Scene[k] = (...a) => { fn(...a); return o(...a); }; };
+  wrap('breakFx', big => Sfx.play(big ? 'breakBig' : 'break')); wrap('failFx', () => Sfx.play('fail')); wrap('bolt', block => Sfx.play(block ? 'guard' : 'thunder')); wrap('fight', o => Sfx.play('slash', !!(o && o.win))); wrap('setRealm', r => Sfx.realm(r));
+}
+sceneWrap();
+/* Màn tạo nhân vật. Cảnh 3D thì dời luôn hai canvas của cảnh chính lên khung tranh ở đầu màn ấy, khỏi phải dựng thêm một cảnh WebGL thứ hai; vào game thì dời về.
+   Cảnh Cổ điển thì dùng tranh Canvas riêng (Intro) như các bản trước. */
+function introShow() {
+  if (Scene.kind === '3d') { const art = $('.cr-art'); art.classList.add('g3'); art.append($('#cv3'), $('#cv')); Scene.plain = true; Scene.path = null; Scene.env = {}; Scene.storm(false); Scene.setRealm(0); Scene.aura = auraOf(); Scene.active = true; Scene.resize(); }
+  else { Scene.active = false; Intro.resize(); Intro.active = true; }
+}
+function introHide() {
+  const art = $('.cr-art'); if (art.classList.contains('g3')) { art.classList.remove('g3'); $('#scene').prepend($('#cv3')); $('#cv3').after($('#cv')); if (Scene.kind === '3d') Scene.plain = false; }
+  Intro.active = false;
+}
+function introAura() { if (Scene.kind === '3d') Scene.aura = auraOf(); else Intro.aura = auraOf(); }
+/* Cảnh 3D bản nhẹ mà vẫn giật: đổi sang cảnh Cổ điển ngay trong lúc chơi và ghi nhớ cho lần mở sau. Chờ lúc không có vòng nhịp nào đang bay, không giữa thiên kiếp. */
+function toClassic() {
+  if (Scene.kind !== '3d' || Scene.busy || kiepOn) return false;
+  const on = !!(S && S.created) && !$('#creator').classList.contains('on'), intro = $('.cr-art').classList.contains('g3');
+  if (intro) introHide();
+  Scene.dispose(); Scene = mkClassic(); sceneWrap(); gfxWhy = 'slow'; gfxSwap = false; gfxSlow = true;
+  try { localStorage.setItem(GFX_SLOW, '1'); } catch (e) { /* không ghi nhớ được thì lần sau đo lại */ }
+  Scene.aura = auraOf(); Scene.path = S ? S.path : null; Scene.resize();
+  if (on) { Scene.active = true; Scene.setRealm(TD.stageInfo(S.stage).r); toast('Cảnh 3D chạy chậm trên máy này nên game đổi sang cảnh Cổ điển. Muốn đổi lại thì vào Thiết lập.'); }
+  else if (intro) introShow();
+  return true;
+}
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Sfx.resume(), true);   // trình duyệt chỉ cho phát tiếng sau khi người chơi chạm vào trang; với màn cảm ứng, lần nhấc tay mới được tính
+window.DTL_DEBUG = {get Scene() { return Scene; }, toClassic, slow: onSlow};   // tay nắm cho bộ chạy thử tự động, game không dùng tới
 const ELC = {kim: '#f0d98a', moc: '#8fe0a0', thuy: '#8fc8ff', hoa: '#ff9a6b', tho: '#e0b878', loi: '#c9b6ff', bang: '#b6f0ff', phong: '#a8f0d0'};
 const auraOf = () => S && S.root ? ELC[S.root.v || S.root.els[0]] : null;
 
@@ -38,7 +86,7 @@ function rootKeys() { return S.root.v ? [S.root.v] : S.root.els; }
 const elsHtml = () => `<p class="els">${rootKeys().map(k => `<span class="el ${k}">${TD.EL[k][0]}</span>`).join('')}</p>`;
 
 /* ----- Bảng nổi ----- */
-function openSheet(html, clear) { $('#sheet-box').innerHTML = html; const sh = $('#sheet'); sh.classList.toggle('clear', !!clear); sh.classList.add('on'); $('#sheet-box').scrollTop = 0; sheetOn = true; sheetAt = performance.now(); }
+function openSheet(html, clear, snd) { if (!clear) Sfx.play(snd || 'sheet'); $('#sheet-box').innerHTML = html; const sh = $('#sheet'); sh.classList.toggle('clear', !!clear); sh.classList.add('on'); $('#sheet-box').scrollTop = 0; sheetOn = true; sheetAt = performance.now(); }
 function closeSheet() { $('#sheet').classList.remove('on'); sheetOn = false; sheetOff = performance.now(); resetArm = false; if (sheetQ.length) { const n = sheetQ.shift(); openSheet(n[0], n[1]); } }
 function queueSheet(html, clear) { if (sheetOn) sheetQ.push([html, clear]); else openSheet(html, clear); }
 function chapterHtml(r) {
@@ -95,6 +143,7 @@ function vMe() {
 <p class="d">Tốc độ tu luyện ${mult(g.mult)}. ${keys.map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p></article>
 ${S.stage >= 6 ? '<article class="card" id="th-box"></article>' : ''}
 ${S.stage >= 6 ? '<article class="card" id="ld-box"></article>' : ''}
+<article class="card" id="ach-box"></article>
 ${pathCard()}
 ${S.stage >= 21 ? '<article class="card" id="pt-box"></article>' : ''}
 <article class="card"><h3>Tư chất</h3>${attrHtml()}</article>
@@ -151,7 +200,9 @@ function refresh() {
   setT('#tu-num', `Tu vi ${fmt(S.tu)} / ${fmt(st.need)}`); setT('#tu-rate', `+${fmt(rate)}/giây`);
   const sk = Scene.streak;
   setT('#hint', sk >= 2 ? `Thổ nạp liên hoàn ×${sk}` : '');
-  Scene.cue = (coach.on && coach.step === 0) || S.stat.perfect < 5 || (kiepOn && !S.flags.guard);   // mấy lần đầu hiện chữ «Chạm!» đúng nhịp cho dễ bắt
+  Scene.cue = (coach.on && coach.step === 0) || S.stat.perfect < 5 || (kiepOn && !S.flags.guard);
+  if (gfxSwap) toClassic();
+  if (Scene.kind === '3d') { const h = S.tm.halls, lv = S.tm.on ? h.kinh + h.vo + h.dan + h.tran : -1; Scene.env = {bc: !!(S.bc && S.bc.run), sect: lv < 0 ? 0 : Math.min(4, 1 + Math.floor(lv / 4)), dis: Math.min(3, S.mh.list.length), law: Math.min(3, Object.keys(S.pt.lv).filter(k => S.pt.lv[k] > 0).length), lamp: Object.keys(S.st.seen).length > 0 && S.st.end !== 'tat'}; }   // cảnh 3D vẽ theo những gì ngươi đã có: tông môn, đệ tử, pháp tắc, ngọn đèn   // mấy lần đầu hiện chữ «Chạm!» đúng nhịp cho dễ bắt
   refreshQuest();
   const tt = $('#tab-tu'); if (tt) tt.classList.toggle('dot', b.ready && tab !== 'tu');
   const tc = $('#tab-cave'); if (tc) tc.classList.toggle('dot', S.stage >= 17 && tab !== 'cave' && (!!S.mh.cand || S.mh.list.some(d => d.hurt > 0) || (S.stage >= 29 && !S.tm.on)));
@@ -209,6 +260,7 @@ function refresh() {
     const pb = $('#pt-box'); if (pb) { const h = ptHtml(); if (pb._h !== h) { pb._h = h; pb.innerHTML = h; } }
     const tb = $('#th-box'); if (tb) { const h = thHtml(); if (tb._h !== h) { tb._h = h; tb.innerHTML = h; } }
     const lb = $('#ld-box'); if (lb) { const h = ldHtml(); if (lb._h !== h) { lb._h = h; lb.innerHTML = h; } }
+    const ab = $('#ach-box'); if (ab) { const h = achHtml(); if (ab._h !== h) { ab._h = h; ab.innerHTML = h; } }
   } else if (tab === 'cave') {
     setT('#m-herb', '×' + Math.floor(S.mats.herb)); setT('#m-core', '×' + Math.floor(S.mats.core));
     const mb = $('#mh-box'); if (mb) { const h = mhHtml(); if (mb._h !== h) { mb._h = h; mb.innerHTML = h; } }
@@ -366,6 +418,17 @@ function helpHtml() {
     'Nhiệm vụ: bảng có ba việc dễ, vừa, khó, 10 phút đổi một lần. Phái một đệ tử đi: cấp đệ tử bằng mức ghi trên bảng thì thành 60%, mỗi cấp hơn kém là 6%. Thành thì được danh vọng và đồ, hỏng thì đệ tử bị thương. Vắng mặt nhiệm vụ vẫn chạy.',
     'Danh vọng còn tới từ việc ngươi thông bí cảnh, hạ thủ lĩnh vùng lần đầu và vượt thiên kiếp.',
     'Hạng tông môn: Tân lập, Tam lưu (100 danh vọng), Nhị lưu (400), Nhất lưu (1.500), Đỉnh cấp (5.000), Thánh địa (15.000). Lên Nhị lưu và Đỉnh cấp mỗi lần thêm một chỗ cho đệ tử; hạng cao thì người tới cầu đạo linh căn cũng tốt hơn.']) +
+  sec('Thành tựu và danh hiệu', [
+    'Sổ Thành tựu ở mục Nhân vật ghi 36 cái mốc: cảnh giới, nhịp chạm, kiếp nạn, chiến trận, tông môn, cốt truyện, luân hồi, Lôi Đài. Sổ giữ qua mọi đời, luân hồi không xóa.',
+    'Mỗi mốc chỉ thưởng chút minh ngộ (3%, 6% hoặc 10%) cho lần đột phá kế tiếp, không cho linh thạch hay tu vi. Thành tựu là để ghi lại, không phải việc phải cày.',
+    'Vài mốc cho danh hiệu. Chọn một danh hiệu để mang: nó đi theo bóng của ngươi lên Lôi Đài của người khác.',
+    'Bản lưu từ trước bản 0.8 được ghi nhận lại những mốc đã đạt, không thưởng lại.']) +
+  sec('Đồ họa và âm thanh', [
+    'Cảnh tu luyện dựng bằng 3D (three.js), vẽ theo lối tranh: núi thủy mặc, biển mây sóng vảy, nhân vật tô bóng ba bậc có viền mực.',
+    'Thiết lập có ba mức: 3D, 3D nhẹ (bớt hạt, bỏ quầng sáng và khử răng cưa, hình thưa điểm hơn) và Cổ điển (tranh Canvas của các bản trước). Lựa chọn giữ theo từng máy.',
+    'Để ở 3D thì game tự lo, đo trong vài giây đầu: thấy dưới 40 hình mỗi giây thì xuống bản nhẹ; bản nhẹ mà vẫn dưới 22 hình mỗi giây thì đổi sang Cổ điển ngay trong lúc chơi và nhớ cho lần sau. Chọn hẳn 3D nhẹ thì game không tự đổi nữa. Máy không dựng được WebGL thì dùng Cổ điển.',
+    'Vòng nhịp và chữ vẽ ở một lớp riêng nằm trên cảnh 3D, nên nhịp chạm không đổi dù chọn mức nào.',
+    'Âm thanh tự tổng hợp, không tải tệp nào. Thiết lập có hai nút riêng cho hiệu ứng và nhạc nền. Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên.']) +
   sec('Lôi Đài và mã bóng', [
     'Lôi Đài mở cùng Thiên Kiêu Bảng, ở mục Nhân vật. Đây là nơi đấu với bóng của người chơi thật. Game không có máy chủ: bóng đi từ máy này sang máy khác bằng một đoạn mã.',
     'Bấm Chép lời mời để lấy một tin nhắn kèm đường link, rồi gửi cho bạn bè (trên điện thoại có thêm nút gửi thẳng qua ứng dụng khác). Họ mở link, hoặc dán cả tin nhắn vào ô Dán mã bóng, là bóng của ngươi lên đài của họ. Bóng là ngươi vào đúng lúc chép: muốn bạn bè gặp bản mạnh hơn thì chép lại và gửi lại.',
@@ -702,7 +765,7 @@ ${h.list.some(x => x.src === 'sample') ? '' : '<button class="line" data-act="ld
 function ldGhostHtml(id) {
   const h = TD.ldInfo(), x = h.open && h.list.find(y => y.id === id && !y.me); if (!x) return '';
   const me = h.list.find(y => y.me);
-  const bits = [x.realm, x.path, x.src !== 'sample' ? `đời thứ ${x.life}` : '', x.sect ? 'tông chủ ' + esc(x.sect) : '', x.rk ? `hạng ${x.rk} Thiên Kiêu Bảng bên giới ấy` : '', x.end ? 'kết cục «' + x.end + '»' : x.ends ? `đã thấy ${x.ends}/6 kết cục` : ''].filter(Boolean).join(' · ');
+  const bits = [x.realm, x.path, x.src !== 'sample' ? `đời thứ ${x.life}` : '', x.title ? 'danh hiệu «' + esc(x.title) + '»' : '', x.sect ? 'tông chủ ' + esc(x.sect) : '', x.rk ? `hạng ${x.rk} Thiên Kiêu Bảng bên giới ấy` : '', x.end ? 'kết cục «' + x.end + '»' : x.ends ? `đã thấy ${x.ends}/6 kết cục` : ''].filter(Boolean).join(' · ');
   const why = x.cd ? `vừa đấu xong, chờ ${x.cd} phút` : h.hpLow ? 'sinh mệnh dưới 50%, dưỡng thương đã' : '';
   const lead = x.lead > 0 ? `hơn ngươi ${x.lead} tiểu cảnh giới` : x.lead < 0 ? `kém ngươi ${-x.lead} tiểu cảnh giới` : 'ngang tiểu cảnh giới với ngươi';
   return `<p class="kick">Lôi Đài · hạng ${x.rank} · ${ldKind(x)}</p><h2>${esc(x.name)}</h2>
@@ -734,11 +797,27 @@ function ldDuelRun(id, same) {   // ba vòng nhịp tụ khí thế rồi mới 
   });
 }
 
+/* ----- Thành tựu và danh hiệu ----- */
+const ACH_K = ['', 'nhỏ', 'vừa', 'lớn'];
+function achHtml() {
+  const h = TD.achInfo(), near = h.list.filter(x => !x.done && !x.hid).sort((a, b) => b.cur / b.need - a.cur / a.need).slice(0, 2);
+  return `<header><h3>Thành tựu</h3><span class="d num">${h.n}/${h.total}</span></header>
+${h.title ? rw('Danh hiệu đang mang', '«' + esc(h.title) + '»') : ''}${near.map(x => rw(esc(x.t), esc(x.d), `<span class="num d">${fmt(x.cur)}/${fmt(x.need)}</span>`)).join('')}
+<button class="line" data-act="achOpen"><span>Mở sổ thành tựu</span><span class="cost">${h.titles.length} danh hiệu</span></button>`;
+}
+function achSheet() {
+  const h = TD.achInfo(); resetArm = false; let first = true;
+  const sec = Object.keys(h.cats).map(c => { const L = h.list.filter(x => x.c === c); if (!L.length) return ''; const open = first ? ' open' : ''; first = false;
+    return `<details${open}><summary><span>${h.cats[c]} · ${L.filter(x => x.done).length}/${L.length}</span></summary>` + L.map(x => x.hid ? rw('???', 'Chưa lộ. Cứ tu rồi sẽ gặp.') : rw((x.done ? '✓ ' : '') + esc(x.t) + (x.title ? ` <span class="d">· danh hiệu «${esc(x.title)}»</span>` : ''), esc(x.d) + (x.done ? ` Đạt ở đời thứ ${x.life}.` : ` Mốc ${ACH_K[x.k]}: minh ngộ +${x.ins}%.`), x.done ? '' : `<span class="num d">${fmt(x.cur)}/${fmt(x.need)}</span>`)).join('') + '</details>'; }).join('');
+  const tl = h.titles.length ? `<p class="kick">Danh hiệu</p><p class="d">Chọn một danh hiệu để mang. Nó đi theo bóng của ngươi lên Lôi Đài của người khác.</p><div class="two">${h.titles.map(x => `<button class="sm${h.tid === x.id ? ' hot' : ''}" data-act="achTitle" data-id="${x.id}">${esc(x.title)}</button>`).join('')}<button class="sm${h.tid ? '' : ' hot'}" data-act="achTitle" data-id="">Không mang</button></div>` : '';
+  openSheet(`<p class="kick">Ghi lại qua mọi đời</p><h2>Thành tựu ${h.n}/${h.total}</h2><p class="d">Mỗi mốc chỉ thưởng chút minh ngộ cho lần đột phá kế tiếp. Luân hồi không xóa sổ này.</p>${tl}<div class="hb">${sec}</div><button class="line c" data-act="close">Đóng</button>`);
+}
+
 /* ----- Cốt truyện, Truyện ký, kết cục, luân hồi ----- */
 const parasHtml = a => a.map(p => `<p>${esc(p)}</p>`).join('');
 function storySheet() {
   const h = TD.storyOpen(); if (!h) return false;
-  openSheet(`<p class="kick">${esc(h.kick)}</p><h2>${esc(h.title)}</h2>${parasHtml(h.paras)}<div class="opts">${h.opts.map((o, i) => `<button class="opt" data-act="st" data-id="${i}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('')}</div><button class="line c" data-act="stLater">Đọc sau</button>`);
+  openSheet(`<p class="kick">${esc(h.kick)}</p><h2>${esc(h.title)}</h2>${parasHtml(h.paras)}<div class="opts">${h.opts.map((o, i) => `<button class="opt" data-act="st" data-id="${i}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('')}</div><button class="line c" data-act="stLater">Đọc sau</button>`, false, 'story');
   return true;
 }
 function maybeStory() {   // hồi truyện tới lượt thì tự mở, miễn là không đang dở việc khác
@@ -750,7 +829,7 @@ function endSheet(e) {
   openSheet(`<p class="kick">Kết cục ${e.seen}/${e.total}${e.first ? ' · lần đầu thấy' : ''}</p><h2>${esc(e.title)}</h2>${parasHtml(e.paras)}
 ${e.epi.length ? `<h4>Về sau</h4><ul class="sum">${e.epi.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
 ${rw('Đạo quả: ' + esc(e.fruit), esc(e.fd))}
-<div class="opts"><button class="seal" data-act="reAsk"><b>Luân hồi</b><small>Sang đời thứ ${mi.nextW}, mang theo đạo quả</small></button><button class="line" data-act="ckOpen"><span>Xem Truyện ký</span><span class="cost">chép ra được</span></button><button class="line c" data-act="close">Ở lại tu tiếp</button></div>`);
+<div class="opts"><button class="seal" data-act="reAsk"><b>Luân hồi</b><small>Sang đời thứ ${mi.nextW}, mang theo đạo quả</small></button><button class="line" data-act="ckOpen"><span>Xem Truyện ký</span><span class="cost">chép ra được</span></button><button class="line c" data-act="close">Ở lại tu tiếp</button></div>`, false, 'end');
 }
 function ckSheet() {
   const c = TD.chronicle(), si = TD.storyInfo(), mi = TD.metaInfo(); S.flags.ck = 1;
@@ -877,7 +956,7 @@ const ACT = {
   learn(b, id) { if (TD.learn(id)) { const y = $('#view').scrollTop; draw(); $('#view').scrollTop = y; } },
   respec() { if (TD.respec()) { toast('Tâm pháp đã tẩy, đạo điểm trả về đủ.'); draw(); } },
   khotu() { TD.toggleKhoTu(); refresh(); },
-  sell(b, id) { if (TD.sell(id)) draw(); },
+  sell(b, id) { if (TD.sell(id)) { Sfx.play('coin'); draw(); } },
   pill(b, id) { const r = TD.usePill(id); if (r.err) return toast(r.err); if (r.text) toast(r.text); Scene.aura = auraOf(); if (kiepOn) kiepUi(); else if (bcOn) bcSheet(); else draw(); },
   tech() { if (TD.techUp()) { toast(`${S.tech.name} lên tầng ${S.tech.lvl}.`); draw(); } },
   hunt() { lastFight = TD.hunt('mob'); if (lastFight && !lastFight.err) Scene.fight(lastFight); draw(); },
@@ -891,7 +970,7 @@ const ACT = {
   enh(b, id) { if (TD.enhance(id)) draw(); },
   up(b, id) { if (TD.caveUp(id)) draw(); },
   craft(b, id) { toast(TD.craft(id).text); draw(); },
-  buy(b, id) { if (TD.buy(id)) draw(); },
+  buy(b, id) { if (TD.buy(id)) { Sfx.play('coin'); draw(); } },
   buyg(b, id) { const s = TD.buyGear(+id); if (s) { toast(s); draw(); } },
   buyt() { if (TD.buyTech()) { toast(`Lĩnh ngộ ${S.tech.name}.`); draw(); } },
   ev(b, id) { const txt = TD.chooseEvent(+id); Scene.aura = auraOf(); openSheet(`<p class="kick">Kỳ ngộ</p><h2>${evTitle}</h2><p>${esc(txt)}</p><button class="seal" data-act="close"><b>Tiếp tục</b></button>`); draw(); },
@@ -906,7 +985,7 @@ const ACT = {
   },
   qclaim() {
     const got = TD.questClaim(); if (!got.length) return closeSheet();
-    toast('Nhận thưởng: ' + got.join(' · ')); save(); draw();
+    Sfx.play('coin'); toast('Nhận thưởng: ' + got.join(' · ')); save(); draw();
     if (TD.questInfo()) questSheet(); else closeSheet();
   },
   help() { if (coach.on) coachEnd(); openSheet(helpHtml()); },
@@ -916,11 +995,20 @@ const ACT = {
     if (coach.on) coachEnd(); resetArm = false;
     openSheet(`<h2>Thiết lập</h2>
 ${rw('Tự đột phá tiểu cảnh giới', 'Đầy tu vi thì tự thử đột phá. Lúc vắng mặt luôn tự thử; đại cảnh giới luôn do ngươi quyết.', `<button class="sm" data-act="automin">${S.autoMinor ? 'Đang bật' : 'Đang tắt'}</button>`)}
+${rw('Đồ họa', Scene.kind === '3d' ? 'Đang dựng cảnh 3D' + (Scene.quality === 'low' ? ' bản nhẹ.' : '.') + (gfxPref === 'auto' ? ' Máy đuối thì game tự hạ xuống bản nhẹ, vẫn giật thì đổi sang Cổ điển.' : ' Máy vẫn nóng hay giật thì chọn Cổ điển.') : gfxWhy === 'slow' ? 'Cảnh 3D chạy chậm trên máy này nên game đang dùng cảnh Cổ điển. Chọn 3D để thử lại.' : gfxWhy === 'nogl' ? 'Máy này không dựng được cảnh 3D nên đang dùng cảnh Cổ điển.' : 'Đang dùng cảnh Cổ điển (tranh Canvas của các bản trước).', (e => ['auto', 'low', '2d'].map(k => `<button class="sm${e === k ? ' hot' : ''}" data-act="gfx" data-id="${k}">${{auto: '3D', low: '3D nhẹ', '2d': 'Cổ điển'}[k]}</button>`).join(' '))(Scene.kind === '2d' ? '2d' : gfxPref === 'low' ? 'low' : 'auto'))}
+${rw('Âm thanh', 'Tiếng tự tổng hợp, không tải tệp nào. Lựa chọn giữ theo máy này.', `<button class="sm${Sfx.on.fx ? ' hot' : ''}" data-act="snd" data-id="fx">Hiệu ứng: ${Sfx.on.fx ? 'bật' : 'tắt'}</button> <button class="sm${Sfx.on.music ? ' hot' : ''}" data-act="snd" data-id="music">Nhạc nền: ${Sfx.on.music ? 'bật' : 'tắt'}</button>`)}
 ${rw('Mã bản lưu', (cloud.on ? 'Tiến độ đang lưu theo tài khoản Claude và trên máy này.' : 'Tiến độ đang lưu trong trình duyệt này.') + ' Sao chép mã để giữ riêng hoặc chuyển máy.', '<button class="sm" data-act="export">Sao chép</button>')}
 <div class="field"><label for="io">Mã bản lưu</label><textarea id="io" rows="3" spellcheck="false" placeholder="Dán mã vào đây rồi bấm Nhập"></textarea></div>
 ${rw('Nhập bản lưu', 'Thay thế tiến độ hiện tại bằng mã ở ô trên.', '<button class="sm" data-act="import">Nhập</button>')}
 ${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ, kể cả các đời đã qua và những kết cục đã thấy.', '<button class="sm" data-act="reset">Xóa</button>')}
 <button class="line c" data-act="close">Đóng</button>`);
+  },
+  snd(b, id) { Sfx.set(id, !Sfx.on[id]); Sfx.resume(); b.classList.toggle('hot', Sfx.on[id]); b.textContent = (id === 'fx' ? 'Hiệu ứng: ' : 'Nhạc nền: ') + (Sfx.on[id] ? 'bật' : 'tắt'); if (id === 'fx' && Sfx.on.fx) Sfx.play('hit2'); },
+  sndOff() { Sfx.set('fx', false); Sfx.set('music', false); toast('Đã tắt tiếng. Bật lại ở Thiết lập.'); closeSheet(); },
+  gfx(b, id) {
+    if (id === gfxPref && !(id === 'auto' && gfxSlow)) { if (id !== '2d' && Scene.kind === '2d') toast('Máy này không dựng được cảnh 3D.'); return; }
+    try { localStorage.setItem(GFX_KEY, id); localStorage.removeItem(GFX_SLOW); } catch (e) { return toast('Trình duyệt không cho lưu lựa chọn này.'); }
+    save(); toast('Đang tải lại để đổi đồ họa…'); setTimeout(() => location.reload(), 500);
   },
   automin(b) { S.autoMinor = !S.autoMinor; b.textContent = S.autoMinor ? 'Đang bật' : 'Đang tắt'; refresh(); },
   export(b) {
@@ -936,7 +1024,7 @@ ${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ, kể cả các đờ
     if (!resetArm) { resetArm = true; b.textContent = 'Bấm lần nữa'; return; }
     try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
     if (cloud.ref) cloud.ref.delete().catch(() => {});
-    closeSheet(); coach.on = false; $('#coach').hidden = true; TD.load(null); S = TD.S; tab = 'tu'; lastFight = null; Scene.active = false; $('#in-name').value = ''; crRender(); $('#creator').classList.add('on'); Intro.resize(); Intro.active = true;
+    closeSheet(); coach.on = false; $('#coach').hidden = true; TD.load(null); S = TD.S; tab = 'tu'; lastFight = null; Scene.active = false; $('#in-name').value = ''; crRender(); $('#creator').classList.add('on'); introShow();
   },
   st(b, id) {
     const r = TD.storyChoose(+id); if (!r) return closeSheet();
@@ -969,8 +1057,10 @@ ${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ, kể cả các đờ
     if (!resetArm) { resetArm = true; b.querySelector('b').textContent = 'Bấm lần nữa để luân hồi'; return; }
     save(); const r = TD.reincarnate(); if (r.err) return toast(r.err);
     S = TD.S; sheetQ.length = 0; closeSheet(); coach.on = false; $('#coach').hidden = true; tab = 'tu'; lastFight = null; Scene.active = false;
-    $('#in-name').value = r.name; crRender(); const cr = $('#creator'); cr.classList.add('on'); cr.scrollTop = 0; Intro.resize(); Intro.active = true;
+    $('#in-name').value = r.name; crRender(); const cr = $('#creator'); cr.classList.add('on'); cr.scrollTop = 0; introShow();
   },
+  achOpen() { achSheet(); },
+  achTitle(b, id) { const r = TD.achSetTitle(id || ''); if (r.err) return toast(r.err); save(); achSheet(); refresh(); },
   ldOpen() { ldSheet(); },
   ldG(b, id) { ldGhostSheet(id); },
   ldDuel(b, id) { ldDuelRun(id, b.dataset.m === '1'); },
@@ -1010,13 +1100,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   if ((kiepOn || lock) && !b.closest('#sheet')) return;
   if (sheetOn && b.closest('#sheet') && performance.now() - sheetAt < 350) return;
-  const fn = ACT[b.dataset.act]; if (fn) fn(b, b.dataset.id);
+  const fn = ACT[b.dataset.act]; if (fn) { Sfx.play('click'); fn(b, b.dataset.id); }
 });
 
 /* ----- Màn tạo nhân vật ----- */
 function crRender() {
   const el = $('#cr-roll'), br = $('#btn-roll'), bgo = $('#btn-go');
-  Intro.aura = auraOf();
+  introAura();
   const mi = TD.metaInfo(), cm = $('#cr-meta'); $('#cr-lead').textContent = mi.lives ? CR_LEAD2 : CR_LEAD;
   inboxNote();
   cm.hidden = !mi.lives; if (mi.lives) cm.textContent = `Đời thứ ${mi.lifeW}. Di sản: ${mi.legacy}${mi.fruits.length ? '. Đạo quả: ' + mi.fruits.join(', ') : ''}.`;
@@ -1028,6 +1118,7 @@ function crRender() {
 
 /* ----- Vào game, vòng lặp ----- */
 const NEWS = [
+  ['v11', 'Bản 0.8: hoàn thiện', ['Cảnh tu luyện vẽ lại hoàn toàn, dựng bằng 3D: núi thủy mặc, biển mây sóng vảy, nhân vật tô bóng viền mực có tóc và dải lụa bay theo gió. Tông môn, đệ tử, pháp tắc, bí cảnh, đối thủ lúc tỷ thí của ngươi đều hiện lên cảnh. Máy đuối thì game tự hạ mức; muốn tự chọn thì vào Thiết lập.', 'Có âm thanh: nhạc nền gảy thưa, tiếng cho nhịp chạm, đột phá, lôi kiếp, giao chiến. Bật tắt ở Thiết lập.', 'Mục Nhân vật có sổ Thành tựu: 36 mốc giữ qua mọi đời, vài mốc cho danh hiệu để mang lên Lôi Đài.', 'Thanh tu vi cuối cùng (Độ Kiếp) ngắn đi ba phần mười, để chặng chót không dài gấp ba chặng trước nó.']],
   ['v10', 'Bản 0.7: người thật', ['Mục Nhân vật có Lôi Đài: đấu với bóng của người chơi thật. Game không có máy chủ: bấm Chép lời mời, gửi tin nhắn cho bạn, họ mở link là bóng của ngươi lên đài của họ.', 'Đấu đồng cảnh ép bóng về cảnh giới của ngươi, nên người mới chơi vẫn đấu được với người đã tu lâu.', 'Chưa có ai để đấu thì thử với ba bóng mẫu. Sau mỗi lần luân hồi, tiền kiếp của ngươi cũng lên đài.']],
   ['v9', 'Bản 0.6: chuyện để kể', ['Cốt truyện mười hồi, mỗi đại cảnh giới một hồi. Lựa chọn của ngươi để lại hậu quả thật và dẫn tới sáu kết cục khác nhau lúc phi thăng.', 'Truyện ký tự chép mọi việc lớn của đời tu. Mở ở mục Tu luyện, ngay trên Nhật ký tu hành; chép ra được để gửi cho người khác đọc.', 'Kỳ ngộ có thêm ba chuỗi chuyện dài nhiều bước. Sau kết cục, ngươi có thể luân hồi: tu lại từ đầu, mang theo đạo quả của đời trước.', 'Với bản lưu cũ: những hồi đã lỡ sẽ được kể bù lần lượt, cách nhau chừng một phút rưỡi. Muốn đọc ngay thì mở Truyện ký.']],
   ['v2', 'Bản 0.2: dẫn dắt', ['Dòng Mục tiêu dưới thanh tu vi dẫn qua từng tính năng và có thưởng. Việc nào ngươi làm rồi thì nhận thưởng luôn.', 'Nút hình quyển sách ở góc trên là Cẩm nang, giải thích mọi cơ chế.']],
@@ -1038,7 +1129,7 @@ const NEWS = [
   ['v8', 'Bản 0.5: thế giới có người', ['Mục Nhân vật có Thiên Kiêu Bảng, mở từ Luyện Khí tầng 7: mười hai đồng đạo có tên, có tính nết, tự tu luyện và tự thách đấu nhau.', 'Tỷ thí để leo hạng, tặng lễ và luận đạo để kết giao. Kỳ ngộ giờ có cả chuyện đồng đạo ghé thăm, hỏi vay, gửi chiến thư, phục kích.']],
   ['v5', 'Bản 0.4: môn hạ ở Nguyên Anh', ['Mục Động phủ có Môn hạ: phân thân của ngươi chọn một việc, và ngươi thu được đệ tử.', 'Mỗi đệ tử có linh căn, tính nết, sở trường. Giao việc cho chúng, vắng mặt chúng vẫn làm.']]];
 function enter(resume) {
-  S = TD.S; $('#creator').classList.remove('on'); Intro.active = false; $('#h-name').textContent = S.name; Scene.aura = auraOf(); Scene.path = S.path;
+  S = TD.S; $('#creator').classList.remove('on'); introHide(); $('#h-name').textContent = S.name; Scene.aura = auraOf(); Scene.path = S.path;
   if (!TABS.find(x => x[0] === tab && S.stage >= x[2])) tab = 'tu';
   Scene.active = true; Scene.resize(); Scene.setRealm(TD.stageInfo(S.stage).r);
   if (resume) { const dt = (Date.now() - (S.last || Date.now())) / 1000; if (dt > 5) { const sum = TD.offline(dt); if (dt > 90) offlineSheet(sum); } }
@@ -1046,9 +1137,10 @@ function enter(resume) {
   const news = NEWS.filter(n => !S.flags[n[0]]); NEWS.forEach(n => { S.flags[n[0]] = 1; });
   if (!S.tut && S.stage === 0 && S.stat.perfect < 3) { coach.step = 0; setTimeout(coachShow, 450); }
   else { S.tut = 1; if (coach.on) coachEnd(); }
-  if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>`);
+  if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>${news.some(n => n[0] === 'v11') && (Sfx.on.fx || Sfx.on.music) ? '<button class="line c" data-act="sndOff">Tắt tiếng</button>' : ''}`);
   if (S.stage >= 9 && !S.path) queueSheet(pathHtml());
   takeInbox();
+  { const ai = TD.achInfo(); if (ai.old) { toast(`Đã ghi nhận ${ai.old} thành tựu từ những gì ngươi làm trước đây.`); TD.achSeen(); save(); } }
 }
 function loop() {
   if (!S || !S.created) return;
@@ -1065,9 +1157,10 @@ function boot(hot) {
   TD.hook.up = r => { Scene.breakFx(false); Scene.setRealm(r.r); renderTabs(); toast(`Đột phá: ${r.name.full}.`); draw(); unlockSheet(S.stage); };
   TD.hook.mis = txt => { toast(txt); };
   TD.hook.rank = () => { Scene.breakFx(false); };
+  TD.hook.ach = a => { Sfx.play('ach'); toast(`Thành tựu: ${a.t}. Minh ngộ +${a.ins}%.` + (a.title ? ` Có danh hiệu «${a.title}».` : '')); refresh(); };
   TD.hook.fight = r => { if (!r || r.err) return; lastFight = r; Scene.fight(r); const fb = $('#fbox'); if (tab === 'hunt' && fb) fb.innerHTML = fightHtml(r); };
   Scene.resize();
-  if (S.created) enter(true); else { crRender(); Intro.resize(); Intro.active = true; }
+  if (S.created) enter(true); else { crRender(); introShow(); }
   setInterval(loop, 250); setInterval(save, 10000);
   window.addEventListener('resize', () => { Scene.resize(); Intro.resize(); if (coach.on) coachShow(); });
   window.addEventListener('hashchange', () => { grabHash(); if (S && S.created) { takeInbox(); refresh(); } else inboxNote(); });

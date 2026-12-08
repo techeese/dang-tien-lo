@@ -25,7 +25,7 @@ const REALMS = [
   {name: 'Luyện Hư', subs: 4, life: 3500, ypm: 7, base: 280e6, g: 1.6},
   {name: 'Hợp Thể', subs: 4, life: 5000, ypm: 5, base: 2.4e9, g: 1.6},
   {name: 'Đại Thừa', subs: 4, life: 8000, ypm: 9, base: 30e9, g: 1.6},
-  {name: 'Độ Kiếp', subs: 1, life: 10000, ypm: 7, base: 1.35e12, g: 1},
+  {name: 'Độ Kiếp', subs: 1, life: 10000, ypm: 7, base: 0.95e12, g: 1},   // bản 0.8: bớt 30% (trước là 1.35e12), để thanh tu vi cuối không dài gấp ba thanh trước nó
   {name: 'Chân Tiên', subs: Infinity, life: Infinity, ypm: 5, base: 3.4e12, g: 1.7}];
 const SUB4 = ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
 const STAGES = [];
@@ -141,7 +141,7 @@ const PATHS = {
     {id: 'r8', t: 3, name: 'Vạn Trận Quy Nhất', d: r => `Tốc độ tu luyện và mọi sản lượng động phủ +${6 * r}%.`}]}};
 
 let S = null, curEv = null;
-const hook = {up: null, fight: null, mis: null, rank: null};
+const hook = {up: null, fight: null, mis: null, rank: null, ach: null};
 
 function fresh() {
   return {v: 1, created: false, name: '', root: null, attr: null, rerolls: 3, stage: 0, tu: 0, age: 16, lifeBonus: 0, dtUsed: 0,
@@ -150,7 +150,7 @@ function fresh() {
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
     market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
-    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}}, ascended: false, savedAt: 0, last: 0};
+    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}, ach: {}, title: ''}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
 function fill(dst, def) {
@@ -161,10 +161,10 @@ function fill(dst, def) {
   return dst;
 }
 function load(data) {
-  S = fresh();
+  S = fresh(); let noAch = false;
   if (data && typeof data === 'object' && data.v === 1) {
     try {
-      const d = JSON.parse(JSON.stringify(data));
+      const d = JSON.parse(JSON.stringify(data)); noAch = !(d.meta && d.meta.ach);
       if (!d.loiSeen) { d.loiSeen = {}; const r = stageInfo(d.stage | 0).r; for (let i = 1; i < r; i++) d.loiSeen[i] = Math.min(9, i + 2); }
       if (!d.qd) { d.qd = {}; QUEST_V02.slice(0, d.quest | 0).forEach(id => { d.qd[id] = 1; }); }   // bản 0.2 lưu mục tiêu theo số thứ tự
       S = fill(d, fresh());
@@ -173,6 +173,7 @@ function load(data) {
   S.kiep = null; curEv = null; curSt = null;
   if (!Array.isArray(S.ck)) S.ck = [];
   if (!Array.isArray(S.meta.past)) S.meta.past = [];
+  if (!S.meta.ach || typeof S.meta.ach !== 'object') S.meta.ach = {};
   if (!S.meta.ld || !Array.isArray(S.meta.ld.list)) S.meta.ld = {pid: '', list: [], msg: '', w: 0, l: 0};
   ldCache = null;
   if (S.pt.cur) { S.pt.cur = null; S.pt.ch = Math.min(3, S.pt.ch + 1); }   // buổi ngộ đạo bị ngắt giữa chừng: trả lại đạo tâm
@@ -180,6 +181,7 @@ function load(data) {
   if (!Array.isArray(S.buffs)) S.buffs = [];
   if (!S.market || !Array.isArray(S.market.gear)) S.market = {t: 0, stock: {}, gear: [], tech: null};
   stBackfill();
+  achOld = noAch && S.created ? achBackfill() : 0;
   return S;
 }
 function log(x, k) { S.log.push({a: Math.floor(S.age), x, k: k || ''}); if (S.log.length > 80) S.log.splice(0, S.log.length - 80); S.logN++; }
@@ -268,7 +270,7 @@ function addTu(g) { S.tu = Math.min(stageInfo(S.stage).need * 2, S.tu + g); }
 function tap(perfect, streak) {
   let g = perfect ? rate() * 1.5 * (1 + 0.1 * Math.min(streak, 10)) * (1 + 0.03 * ptL('hoa')) : rate() * 0.15;
   if (perfect && isP('kiem') && sk('k8')) { g *= 1 + 0.15 * sk('k8'); S.ki = Math.min(kiCap(), S.ki + 1); S.kiT = 0; }
-  addTu(g); S.stat.taps++; if (perfect) S.stat.perfect++;
+  addTu(g); S.stat.taps++; if (perfect) { S.stat.perfect++; S.stat.streak = Math.max(S.stat.streak || 0, (streak | 0) + 1); }
   return g;
 }
 
@@ -347,7 +349,7 @@ function kiepStart() {
 }
 function kiepStrike(block) {   // block: 0 hụt nhịp, 1 trúng nhịp, 2 hoàn mỹ
   const k = S.kiep; if (!k) return null;
-  block = block | 0; let f = blockMul(block), note = '';
+  block = block | 0; let f = blockMul(block), note = ''; k.perf = (k.perf || 0) + (block === 2 ? 1 : 0);
   if (k.absorb > 0) { k.absorb--; f = 0; note = 'tran'; }
   S.hpf -= k.dmg * f * rf(0.9, 1.1) / stats().hp; k.i++; k.pill = false;
   if (S.hpf <= 0 && k.saved) { k.saved = 0; S.hpf = 0.01; note = 'kimcuong'; }
@@ -358,7 +360,7 @@ function kiepStrike(block) {   // block: 0 hụt nhịp, 1 trúng nhịp, 2 hoà
   }
   if (block === 2 && isP('kiem') && sk('k5')) S.hpf = Math.min(1, S.hpf + 0.03 * sk('k5'));
   if (f > 0 && k.i > (S.loiSeen[k.r] || 0)) S.loiSeen[k.r] = k.i;   // lôi văn: ghi lại cho mọi người, chỉ Thể tu dùng được
-  if (k.i >= k.n) { S.kiep = null; tmRep(150); return {done: true, i: k.i, n: k.n, block, note, adv: advance()}; }
+  if (k.i >= k.n) { S.stat.kiep = (S.stat.kiep || 0) + 1; if ((k.perf || 0) >= k.n) S.stat.kiepP = 1; S.kiep = null; tmRep(150); return {done: true, i: k.i, n: k.n, block, note, adv: advance()}; }
   return {i: k.i, n: k.n, block, note};
 }
 
@@ -1206,6 +1208,7 @@ function ckLine(e) {   // một việc đã ghi thành một vế câu, chưa c�
     case 'thfoe': return `kết oán với ${v[0]}`;
     case 'thamb': return v[1] ? `bị ${v[0]} phục kích giữa đường, đánh lui được` : `bị ${v[0]} phục kích giữa đường, mất sạch linh thạch mang theo`;
     case 'thdebt': return `cho ${v[0]} vay linh thạch, bị quỵt`;
+    case 'ach': return `đạt thành tựu «${v[0]}»`;
     case 'ldwin': return `lần đầu lên Lôi Đài, thắng bóng của ${v[0]}, một tu sĩ ở giới khác`;
     case 'ldpast': return 'gặp bóng tiền kiếp của chính mình trên Lôi Đài, và thắng';
     case 'st': case 'ch': return v[0];
@@ -1523,7 +1526,7 @@ function ldPid() { const L = ldM(); if (!L.pid) L.pid = Math.floor(R() * 6046617
 function ldSelf() {   // bóng của ngươi lúc này, xếp thành mảng cho mã ngắn: [bản, dấu nhận dạng, đạo hiệu, tiểu cảnh giới, linh căn, đạo lộ, hệ số sức, tay nghề nhịp, đời thứ, số kết cục đã thấy, kết cục đời này, tông môn, hạng Thiên Kiêu Bảng, lời nhắn, lúc khắc]
   const L = ldM();
   return [1, ldPid(), ldStr(S.name, 16) || 'Vô Danh', S.stage, S.root.g, S.path || '', Math.round(ldCoef() * 1000) / 1000, ldK(), metaLives() + 1, END_ORDER.filter(x => S.meta.ends[x]).length, S.st.end || '',
-    S.tm.on ? ldStr(S.tm.name, 18) : '', thOpen() && S.th.order.length ? thRank() : 0, ldStr(L.msg, 60), Math.floor(Date.now() / 1000)];
+    S.tm.on ? ldStr(S.tm.name, 18) : '', thOpen() && S.th.order.length ? thRank() : 0, ldStr(L.msg, 60), Math.floor(Date.now() / 1000), ldStr(achTitle(), 24)];
 }
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function b64e(str) {   // chuỗi bất kỳ (qua UTF-8) thành base64 dùng được trong đường link
@@ -1550,7 +1553,7 @@ function ldParse(code) {   // tìm mã trong bất cứ đoạn chữ nào (cả
   const num = (x, lo, hi, d) => { x = typeof x === 'number' ? x : NaN; return isFinite(x) ? clamp(x, lo, hi) : d; };
   const g = {i: ldStr(a[1], 16).replace(/[^a-z0-9]/gi, ''), n: ldStr(a[2], 16) || 'Vô Danh', s: Math.round(num(a[3], 0, LAST + 60, 0)), g: Math.round(num(a[4], 0, 5, 2)), p: typeof a[5] === 'string' && Object.prototype.hasOwnProperty.call(PATHS, a[5]) ? a[5] : '',
     c: num(a[6], 0.02, 4000, 1), k: num(a[7], 0, 1, 0.5), lf: Math.round(num(a[8], 1, 999, 1)), e: Math.round(num(a[9], 0, 6, 0)), d: typeof a[10] === 'string' && Object.prototype.hasOwnProperty.call(ENDS, a[10]) ? a[10] : '',
-    tm: ldStr(a[11], 18), rk: Math.round(num(a[12], 0, 13, 0)), m: ldStr(a[13], 60), t: Math.round(num(a[14], 0, 4e9, 0))};
+    tm: ldStr(a[11], 18), rk: Math.round(num(a[12], 0, 13, 0)), m: ldStr(a[13], 60), t: Math.round(num(a[14], 0, 4e9, 0)), tt: ldStr(a[15], 24)};
   if (g.i.length < 4) return {err: 'Mã bóng thiếu dấu nhận dạng.'};
   return {ok: true, g};
 }
@@ -1597,7 +1600,7 @@ const ldThreat = (g, same, buff) => { const f = ldFoe(g, same), b0 = duelBuff; d
 const ldOdds = (g, same) => { const x = ldThreat(g, same, 0.3 * ldK()); return x < 0.45 ? 'chắc thắng' : x < 0.8 ? 'nhỉnh hơn' : x < 1.2 ? 'ngang ngửa' : x < 1.8 ? 'lép vế' : 'quá sức'; };
 function ldInfo() {
   const L = ldM(), now = S.stat.play, me = {me: true, name: S.name, stage: S.stage, realm: stageName(S.stage).full, path: S.path ? PATHS[S.path].name : '', pow: ldPow(S.stage, ldCoef())};
-  const list = L.list.map(g => ({id: g.i, name: g.n, stage: g.s, realm: stageName(g.s).full, path: g.p ? PATHS[g.p].name : '', life: g.lf, ends: g.e, end: g.d ? ENDS[g.d].title : '', sect: g.tm, rk: g.rk, msg: g.m, t: g.t,
+  const list = L.list.map(g => ({id: g.i, name: g.n, stage: g.s, realm: stageName(g.s).full, path: g.p ? PATHS[g.p].name : '', life: g.lf, ends: g.e, end: g.d ? ENDS[g.d].title : '', sect: g.tm, title: g.tt || '', rk: g.rk, msg: g.m, t: g.t,
     pow: ldPow(g.s, g.c), w: g.w, l: g.l, cd: Math.max(0, Math.ceil((g.cd - now) / 60)), src: g.src, mine: g.src === 'code' && g.i === L.pid, lead: g.s - S.stage, oddsSame: ldOdds(g, true), oddsRaw: ldOdds(g, false)}));
   const all = list.concat([me]).sort((a, b) => b.pow - a.pow); all.forEach((x, i) => { x.rank = i + 1; });
   return {open: ldOpen(), list: all, n: list.length, real: list.filter(x => x.src === 'code' && !x.mine).length, rank: me.rank, total: all.length, w: L.w, l: L.l, msg: L.msg || '', ch: S.ld.ch, chMax: LD_CH, chWait: S.ld.ch < LD_CH ? Math.ceil((LD_CHT - S.ld.cT) / 60) : 0, max: LD_MAX, hpLow: S.hpf < 0.5};
@@ -1629,6 +1632,59 @@ function ldDuel(id, same, hits) {   // hits: ba nhịp chạm tụ khí thế, n
 }
 const ldProbe = () => ({c: ldCoef(), ref: ldRef(S.stage), k: ldK()});   // cho công cụ mô phỏng: sức của ngươi so với mặt bằng cùng cảnh giới
 function ldStep(dt) { const d = S.ld; if (d.ch < LD_CH) { d.cT += dt; if (d.cT >= LD_CHT) { d.cT -= LD_CHT; d.ch++; } } else d.cT = 0; }
+
+/* ----- Thành tựu: những cái mốc được ghi lại qua mọi đời. Thưởng chỉ là chút minh ngộ và danh hiệu, không cho thứ gì đẩy thẳng cảnh giới ----- */
+const ACH_C = {tu: 'Tu hành', kiep: 'Kiếp nạn', chien: 'Chiến đấu', nhan: 'Nhân gian', truyen: 'Chuyện đời', ld: 'Lôi Đài', la: 'Chuyện lạ'};
+const ACH = [
+  {id: 'tc', c: 'tu', k: 1, t: 'Trúc Cơ thành', d: 'Đạt Trúc Cơ.', n: 9, cur: () => S.stage},
+  {id: 'kd', c: 'tu', k: 1, t: 'Kim Đan đại đạo', d: 'Kết thành Kim Đan.', n: 13, cur: () => S.stage},
+  {id: 'na', c: 'tu', k: 1, t: 'Nguyên Anh xuất khiếu', d: 'Đạt Nguyên Anh.', n: 17, cur: () => S.stage},
+  {id: 'ht', c: 'tu', k: 2, t: 'Thần hóa', d: 'Đạt Hóa Thần.', n: 21, cur: () => S.stage},
+  {id: 'lh', c: 'tu', k: 2, t: 'Luyện hư hợp đạo', d: 'Đạt Luyện Hư.', n: 25, cur: () => S.stage},
+  {id: 'hth', c: 'tu', k: 2, t: 'Thiên nhân hợp thể', d: 'Đạt Hợp Thể.', n: 29, cur: () => S.stage},
+  {id: 'dth', c: 'tu', k: 3, t: 'Đại Thừa', d: 'Đạt Đại Thừa.', n: 33, cur: () => S.stage},
+  {id: 'dk', c: 'tu', k: 3, t: 'Đứng trước thiên môn', d: 'Đạt Độ Kiếp.', n: 37, cur: () => S.stage},
+  {id: 'pth', c: 'tu', k: 3, t: 'Phi thăng', d: 'Vượt kiếp cuối, thành Chân Tiên.', n: LAST + 1, cur: () => S.stage, h: 'Chân Tiên'},
+  {id: 'nh1', c: 'tu', k: 1, t: 'Hơi thở đầu', d: 'Chạm trúng nhịp 100 lần trong một đời.', n: 100, cur: () => S.stat.perfect},
+  {id: 'nh2', c: 'tu', k: 2, t: 'Thổ nạp thành thói', d: 'Chạm trúng nhịp 1.000 lần trong một đời.', n: 1000, cur: () => S.stat.perfect, h: 'Người giữ nhịp'},
+  {id: 'ch', c: 'tu', k: 2, t: 'Mười hơi liền', d: 'Trúng nhịp mười lần liên tiếp.', n: 10, cur: () => S.stat.streak || 0},
+  {id: 'kp', c: 'kiep', k: 1, t: 'Qua lôi kiếp', d: 'Độ xong một thiên kiếp.', n: 1, cur: () => S.stat.kiep || 0},
+  {id: 'kpp', c: 'kiep', k: 3, t: 'Đỡ trọn', d: 'Đỡ hoàn mỹ mọi đạo lôi trong một thiên kiếp.', n: 1, cur: () => S.stat.kiepP || 0, h: 'Lôi bất nhập'},
+  {id: 'bai', c: 'kiep', k: 1, t: 'Bại không nản', d: 'Đột phá hỏng năm lần trong một đời mà vẫn tu tiếp.', n: 5, cur: () => S.stat.fails},
+  {id: 'tr1', c: 'chien', k: 1, t: 'Trăm trận', d: 'Thắng 100 trận trong một đời.', n: 100, cur: () => S.stat.wins},
+  {id: 'tr2', c: 'chien', k: 2, t: 'Ngàn trận', d: 'Thắng 1.000 trận trong một đời.', n: 1000, cur: () => S.stat.wins, h: 'Bách chiến'},
+  {id: 'bc1', c: 'chien', k: 1, t: 'Vào bí cảnh', d: 'Phá xong một bí cảnh.', n: 1, cur: () => S.bc.clears},
+  {id: 'bc2', c: 'chien', k: 2, t: 'Quen đường bí cảnh', d: 'Phá xong mười bí cảnh trong một đời.', n: 10, cur: () => S.bc.clears},
+  {id: 'dt', c: 'nhan', k: 1, t: 'Vi sư', d: 'Thu đồ đệ đầu tiên.', n: 1, cur: () => S.mh.list.length},
+  {id: 'tm', c: 'nhan', k: 2, t: 'Khai tông lập phái', d: 'Dựng tông môn của riêng mình.', n: 1, cur: () => (S.tm.on ? 1 : 0), h: 'Tông chủ'},
+  {id: 'tk', c: 'nhan', k: 3, t: 'Đầu bảng', d: 'Đứng đầu Thiên Kiêu Bảng.', n: 1, cur: () => (thOpen() && S.th.order.length && thRank() === 1 ? 1 : 0), h: 'Thiên kiêu'},
+  {id: 'tri', c: 'nhan', k: 1, t: 'Tri kỷ', d: 'Có một người trên Thiên Kiêu Bảng coi ngươi là tri kỷ.', n: 1, cur: () => (S.th.npcs || []).filter(x => x.rel >= 60).length},
+  {id: 'ptv', c: 'nhan', k: 3, t: 'Pháp tắc viên mãn', d: 'Luyện một pháp tắc tới tầng chín.', n: 9, cur: () => Math.max(0, ...Object.keys(S.pt.lv).map(x => S.pt.lv[x] | 0))},
+  {id: 'ck', c: 'truyen', k: 1, t: 'Có chuyện để kể', d: 'Truyện ký dài ba mươi dòng.', n: 30, cur: () => S.ck.length},
+  {id: 'kc1', c: 'truyen', k: 2, t: 'Một kết cục', d: 'Đi tới một kết cục của cốt truyện.', n: 1, cur: () => END_ORDER.filter(x => S.meta.ends[x]).length},
+  {id: 'kc3', c: 'truyen', k: 3, t: 'Ba ngả đường', d: 'Thấy ba kết cục khác nhau.', n: 3, cur: () => END_ORDER.filter(x => S.meta.ends[x]).length},
+  {id: 'kc6', c: 'truyen', k: 3, t: 'Tận cùng mọi ngả', d: 'Thấy đủ sáu kết cục.', n: 6, cur: () => END_ORDER.filter(x => S.meta.ends[x]).length, h: 'Người đi hết mọi ngả'},
+  {id: 'lh2', c: 'truyen', k: 2, t: 'Đời thứ hai', d: 'Luân hồi một lần.', n: 1, cur: () => metaLives(), h: 'Người trở lại'},
+  {id: 'lh4', c: 'truyen', k: 3, t: 'Bốn đời tu', d: 'Luân hồi ba lần.', n: 3, cur: () => metaLives()},
+  {id: 'ld1', c: 'ld', k: 1, t: 'Lên đài', d: 'Đấu một trận trên Lôi Đài.', n: 1, cur: () => S.meta.ld.w + S.meta.ld.l},
+  {id: 'ldn', c: 'ld', k: 2, t: 'Thắng người thật', d: 'Thắng bóng của một người chơi khác.', n: 1, cur: () => S.meta.ld.list.filter(g => g.src === 'code' && g.i !== S.meta.ld.pid && g.w > 0).length, h: 'Đài chủ'},
+  {id: 'ldp', c: 'ld', k: 3, t: 'Thắng chính mình', d: 'Thắng bóng tiền kiếp của ngươi.', n: 1, cur: () => S.meta.ld.list.filter(g => g.src === 'past' && g.w > 0).length},
+  {id: 'ld10', c: 'ld', k: 2, t: 'Mười trận thắng', d: 'Thắng mười trận trên Lôi Đài.', n: 10, cur: () => S.meta.ld.w},
+  {id: 'ky', c: 'la', k: 2, x: 1, t: 'Duyên dày', d: 'Gặp một trăm kỳ ngộ trong một đời.', n: 100, cur: () => S.stat.events},
+  {id: 'tho', c: 'la', k: 2, x: 1, t: 'Nghìn năm tuổi', d: 'Sống qua tuổi một nghìn.', n: 1000, cur: () => S.age}];
+let achT = 0, achOld = 0;
+const achTitle = () => { const a = ACH.find(x => x.id === S.meta.title); return a && a.h && S.meta.ach[a.id] ? a.h : ''; };
+function achStep(dt, off) {
+  achT += dt; if (achT < 1) return; achT = 0; if (!S.created) return;
+  for (const a of ACH) { if (S.meta.ach[a.id] || !(a.cur() >= a.n)) continue; const g = [3, 6, 10][a.k - 1]; S.meta.ach[a.id] = metaLives() + 1; ins(g); log(`Thành tựu: ${a.t}. Minh ngộ +${g}%.`, 'loot'); if (a.k === 3) ck('ach', a.t); if (!off && hook.ach) hook.ach({id: a.id, t: a.t, d: a.d, k: a.k, ins: g, title: a.h || ''}); }
+}
+function achBackfill() { let n = 0; for (const a of ACH) if (!S.meta.ach[a.id] && a.cur() >= a.n) { S.meta.ach[a.id] = metaLives() + 1; n++; } return n; }   // bản lưu cũ: ghi nhận những mốc đã đạt, không thưởng lại
+function achInfo() {
+  const m = S.meta.ach, list = ACH.map(a => ({id: a.id, c: a.c, t: a.t, d: a.d, k: a.k, ins: [3, 6, 10][a.k - 1], done: !!m[a.id], life: m[a.id] || 0, cur: Math.min(a.n, Math.max(0, Math.floor(a.cur()))), need: a.n, title: a.h || '', hid: !!a.x && !m[a.id]}));
+  return {list, cats: ACH_C, n: list.filter(x => x.done).length, total: list.length, titles: list.filter(x => x.done && x.title).map(x => ({id: x.id, title: x.title})), title: achTitle(), tid: achTitle() ? S.meta.title : '', old: achOld};
+}
+function achSetTitle(id) { const a = ACH.find(x => x.id === id); if (id && !(a && a.h && S.meta.ach[a.id])) return {err: 'Chưa có danh hiệu này.'}; S.meta.title = id || ''; return {ok: true, title: achTitle()}; }
+const achSeen = () => { achOld = 0; };
 
 /* ----- Kỳ ngộ ----- */
 const tuMin = m => { const g = rate() * 60 * m; addTu(g); return fmt(g); };
@@ -1912,6 +1968,7 @@ function step(dt, off, sum) {
   if (thOpen()) thStep(dt, off, sum);
   stStep(dt);
   ldStep(dt);
+  achStep(dt, off);
   if (!S.kiep && !S.bc.run) {
     if (ktOn() && !off) { S.hpf -= 0.01 * dt; if (S.hpf < 0.3) S.ktRest = true; }   // khổ tu: không hồi phục, hao dần; cạn sức thì nghỉ
     else {
@@ -1964,5 +2021,6 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   tmInfo, tmFound, tmHallUp, tmSend,
   thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power,
   storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER,
-  ldInfo, ldCode, ldParse, ldAdd, ldRemove, ldSetMsg, ldSample, ldDuelCheck, ldDuel, ldProbe};
+  ldInfo, ldCode, ldParse, ldAdd, ldRemove, ldSetMsg, ldSample, ldDuelCheck, ldDuel, ldProbe,
+  achInfo, achSetTitle, achSeen};
 })();

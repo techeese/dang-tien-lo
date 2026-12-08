@@ -507,7 +507,7 @@ function pulseStep() {
   if (!pulseMode) return;
   const guard = pulseMode === 'guard'; let open = false;
   for (const p of pulses) {
-    if (p.res == null) { if (T > p.at + WIN_G) { p.res = 0; say('Hụt nhịp', false); } else open = true; }
+    if (p.res == null) { if (T > p.at + WIN_G) { p.res = 0; say('Hụt nhịp', false); if (opt.onPulse) opt.onPulse(0); } else open = true; }
     const k = (T - (p.at - p.dur)) / p.dur; if (k < 0 || k > 1.2 || p.res) continue;
     const rad = r1 * (2.05 - 1.05 * k), a = (p.res === 0 ? 0.3 : 1) * Math.min(1, k * 4) * (k > 1 ? Math.max(0, 1 - (k - 1) * 5) : 1);
     c.strokeStyle = guard ? `rgba(160,190,255,${0.35 * a})` : `rgba(246,222,140,${0.3 * a})`; c.lineWidth = 8; c.beginPath(); c.arc(mx, my, rad, 0, TAU); c.stroke();
@@ -525,6 +525,7 @@ function pulseTap() {
   const p = pulses.find(q => q.res == null); if (!p || T < p.at - 0.42) return;
   const d = Math.abs(T - p.at); p.res = d <= WIN_P ? 2 : d <= WIN_G ? 1 : 0;
   say(p.res === 2 ? 'Hoàn mỹ!' : p.res === 1 ? 'Trúng nhịp!' : (T < p.at ? 'Vội quá' : 'Trễ rồi'), p.res > 0);
+  if (opt.onPulse) opt.onPulse(p.res);
   if (p.res) { rings.push({a: r1, b: r1 * 1.25, t: 0, d: 0.45}); burst(mx, my, p.res === 2 ? 16 : 8); boost = 1; }
 }
 

@@ -196,7 +196,7 @@ function hunt(TD, S) {
 }
 const med = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 const MARK = [5, 9, 13, 17, 21, 25, 29, 33, 37, 38].filter(s => s <= TARGET);
-const rows = [];
+const rows = [], steps = [];   // SIM_STEPS=1: in thêm số phút của từng tiểu cảnh giới, để soi quãng nào chậm bất thường
 for (const w of WHICH) {
   const [p, skill = 'casual', mode = 'active', grade = '2', bc = 'bc', st = 'mix'] = w.split(':');
   const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare', ld: bc !== 'nold' && bc !== 'bare', story: st.replace(/\d/g, '') || 'mix', lives: +(st.match(/\d/) || [0])[0]};
@@ -204,6 +204,7 @@ for (const w of WHICH) {
   const TD = runs[0].TD, r0 = runs[0];
   const times = MARK.map(s => { const ts = runs.map(r => r.reached[s]).filter(x => x != null); return ts.length === RUNS ? (med(ts) / 60).toFixed(0) : ts.length ? '(' + (med(ts) / 60).toFixed(0) + ')' : '—'; });
   rows.push([w.padEnd(22), ...times.map(x => String(x).padStart(6))].join(' '));
+  if (process.env.SIM_STEPS) { const per = []; for (let st2 = 1; st2 <= TARGET; st2++) { const ds = runs.map(r => r.reached[st2] != null && r.reached[st2 - 1] != null ? r.reached[st2] - r.reached[st2 - 1] : null).filter(x => x != null); per.push(ds.length ? (med(ds) / 60).toFixed(1) : '—'); } steps.push(w + ': phút cho từng tiểu cảnh giới (1→' + TARGET + '): ' + per.join(' ')); }
   const ex = [];
   if (cfg.path === 'kiem') ex.push('Kiếm ý trung bình ' + (100 * r0.info.kiSum / Math.max(1, r0.info.kiN)).toFixed(0) + '% trần');
   if (cfg.path === 'the') ex.push('Khổ tu bật ' + (100 * r0.info.ktOn / Math.max(1, r0.info.ktN)).toFixed(0) + '% thời gian');
@@ -229,4 +230,5 @@ for (const w of WHICH) {
   console.log('    kiếp:', r0.info.kiep.join(' | '));
 }
 console.log('\nPhút tới mốc (trung vị):\n' + 'cấu hình'.padEnd(22) + ' ' + MARK.map(s => mk().stageName(s).realm.split(' ').map(x => x[0]).join('').padStart(4) + String(s).padStart(2)).join(' '));
+if (steps.length) console.log("\n" + steps.join("\n"));
 console.log(rows.join('\n'));
