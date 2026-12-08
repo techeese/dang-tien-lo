@@ -1,0 +1,533 @@
+{
+ "nguong": 3,
+ "so_game": 725,
+ "y": [
+  {
+   "ma": "dau_anh_nguoi_choi",
+   "ten": "Đấu với ảnh, bản ghi của người chơi khác (không cần cùng lúc)",
+   "mau": "镜像挑战|镜像对战|玩家镜像|离线PVP|异步PVP|异步对战|挑战玩家数据|影子挑战|đấu với bóng|ảnh của người chơi|async pvp|asynchronous pvp|ghost battle|player snapshot|mirror battle",
+   "so": 7,
+   "phan_tram": 1,
+   "kho_nhieu_nhat": [
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     7,
+     "nonebot_plugin_xiuxian_2/features/rift/presentation/riftmake.py"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_3",
+     7,
+     "nonebot_plugin_xiuxian_3/xiuxian/specials/void_spire_repository.py"
+    ],
+    [
+     "Liyaxuan-XWA__myriad-veil",
+     7,
+     "tools/probe_arena_ally_readout.gd"
+    ],
+    [
+     "xinjinshao__XianXiaMod",
+     3,
+     "Tools/Tests/Gameplay/Program.cs"
+    ],
+    [
+     "hx876298682-tech__dongtian",
+     3,
+     "demo/scripts/generate-content-package.mjs"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     3,
+     "scripts/smoke_test.py"
+    ],
+    [
+     "negisp7__wrist-jianghu-prd-review",
+     3,
+     "client/src/pages/Home.tsx"
+    ]
+   ]
+  },
+  {
+   "ma": "ma_chia_se",
+   "ten": "Mã chia sẻ, chép nhân vật hay bản lưu thành chuỗi",
+   "mau": "分享码|邀请码|角色码|存档码|导出存档|导入存档|导出角色|mã chia sẻ|mã mời|mã bản lưu|xuất bản lưu|share code|invite code|export save|import save|save code",
+   "so": 132,
+   "phan_tram": 18,
+   "kho_nhieu_nhat": [
+    [
+     "xiuxianjs__xiuxian-simulator",
+     86,
+     "test/referral-actions-presentation.test.mjs"
+    ],
+    [
+     "YongzhiHuang1116__san_jie_lu",
+     73,
+     "versions/修仙世界_v1.7.html"
+    ],
+    [
+     "Hometer__qingyun-idle-game",
+     44,
+     "docs/手册/AI产品 Vibe Coding 通用上线部署手册.md"
+    ],
+    [
+     "setube__yunyin-xiuxian",
+     43,
+     "CHANGELOG.md"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     43,
+     "src/plugins/nonebot_plugin_spirit_pet/gameplay/shares.py"
+    ],
+    [
+     "deppinthesky128__wdcs-guaji",
+     42,
+     "src/components/DaoTreeView.tsx"
+    ],
+    [
+     "asdsa15__Game",
+     41,
+     "apps/web/src/save-code.ts"
+    ],
+    [
+     "pplmx__xian",
+     38,
+     "src/views/SettingsView.vue"
+    ],
+    [
+     "th000cw02-afk__xiuxianguaji",
+     34,
+     "app/src/main/assets/game.js"
+    ],
+    [
+     "iitimii__immortal-gaming",
+     34,
+     "tools/img_gen/generate_tiles.py"
+    ],
+    [
+     "yip-lgtm__Cultivation-World-Simulator",
+     32,
+     "tools/img_gen/generate_tiles.py"
+    ],
+    [
+     "4thfever__cultivation-world-simulator",
+     32,
+     "tools/img_gen/generate_tiles.py"
+    ]
+   ]
+  },
+  {
+   "ma": "ep_cung_canh_gioi",
+   "ten": "Ép về cùng cảnh giới, đấu đồng cảnh",
+   "mau": "同境界|同阶|压制境界|压制修为|同境界一战|境界压制|đồng cảnh giới|cùng cảnh giới|áp chế cảnh giới|same realm|realm suppression|scaled to your level",
+   "so": 167,
+   "phan_tram": 23,
+   "kho_nhieu_nhat": [
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     339,
+     "data/灵界/第九卷灵界百族第一千五百七十五章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     303,
+     "凡人修仙传/1938_第十卷魔界之战第一千九百九十九章黑日.txt"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     164,
+     "docs/世界观参考/模板/散修生存方式模板.md"
+    ],
+    [
+     "pplmx__xian",
+     149,
+     "docs/development.md"
+    ],
+    [
+     "tp321546__eleckoi-card-studio",
+     117,
+     "prototype/战斗模块.js"
+    ],
+    [
+     "159qazws__guixu-ji",
+     92,
+     "src/data/constants.ts"
+    ],
+    [
+     "zhishouhuameiwan__fanren",
+     89,
+     "fanren/docs/ch13-design.md"
+    ],
+    [
+     "setube__yunyin-xiuxian",
+     77,
+     "src/core/gauntlet.ts"
+    ],
+    [
+     "deppinthesky128__wdcs-guaji",
+     74,
+     "docs/reports/Development Record/规划第十一卷世界观 (2).md"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     68,
+     "patches/server/srv_patch_r168.py"
+    ],
+    [
+     "Crystalpiny__fanren-xiuxian-simulator",
+     65,
+     "凡人修仙传-人生模拟器-规则总纲-补全版.md"
+    ],
+    [
+     "asdsa15__Game",
+     60,
+     "docs/05_架构方案/战斗数值与经济系统审查_20261203.md"
+    ]
+   ]
+  },
+  {
+   "ma": "chien_bao",
+   "ten": "Chiến báo, bản tường thuật trận đấu chép ra được",
+   "mau": "战报|战斗回放|战斗记录|chiến báo|tường thuật trận|battle report|battle log|combat log|replay",
+   "so": 227,
+   "phan_tram": 31,
+   "kho_nhieu_nhat": [
+    [
+     "liyw0205__nonebot_plugin_xiuxian_3",
+     4177,
+     "test/test_progression_content.py"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     3913,
+     "scripts/check_full_refactor_progress.py"
+    ],
+    [
+     "ChurchTao__Daoyou",
+     3048,
+     "apps/api/src/lib/repositories/combatV6ReplayRepository.ts"
+    ],
+    [
+     "observernotes__xiantu-island",
+     2585,
+     "data/art/scenes/wanshou_mountain_gsb_v1/manifest.json"
+    ],
+    [
+     "jarek12feng__xxrs",
+     1189,
+     "docs/foundation-balance-data.json"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     785,
+     "docs/GAMEPLAY.md"
+    ],
+    [
+     "pin705__xiuxian-rok",
+     601,
+     "tools/art/keys.json"
+    ],
+    [
+     "xiuxianjs__xiuxian-simulator",
+     597,
+     "test/middleware-entry.test.ts"
+    ],
+    [
+     "HerSophia__xianxia-farmstead",
+     514,
+     "src/runtime/bootstrap/collect-core-modules.ts"
+    ],
+    [
+     "cowpeatechnology__my-immortal-sect",
+     474,
+     "server/tools/acceptance/dedicated_browser_replay_gate.mjs"
+    ],
+    [
+     "159qazws__guixu-ji",
+     419,
+     "docs/qa/visual/continuation.json"
+    ],
+    [
+     "setube__yunyin-xiuxian",
+     418,
+     "src/stores/endgame.spec.ts"
+    ]
+   ]
+  },
+  {
+   "ma": "ban_be",
+   "ten": "Bạn bè, đạo hữu là người chơi thật",
+   "mau": "好友系统|好友列表|添加好友|道友列表|加好友|danh sách bạn|kết bạn|bạn bè|friend list|add friend|friends list",
+   "so": 34,
+   "phan_tram": 5,
+   "kho_nhieu_nhat": [
+    [
+     "xiuN1ng__project-xundao",
+     119,
+     "archive/frontend_legacy/core/friend_system.js"
+    ],
+    [
+     "phongnamtran041008-oss__khu-vuon-tu-tien",
+     74,
+     "README.md"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     42,
+     "localtest/yl_r144_ext.py"
+    ],
+    [
+     "traxanhnet6__tu-tien-online",
+     35,
+     "js/lang.js"
+    ],
+    [
+     "Ttoooong__xiuxian-main",
+     28,
+     "app/lib/features/friend/presentation/bloc/friend_bloc.dart"
+    ],
+    [
+     "mizukage1999__game-tu-tien",
+     25,
+     "src/ui/social/SocialPanel.tsx"
+    ],
+    [
+     "QuangNguyenLong__amazing-cultivation-simulator-vietphrase",
+     24,
+     "Language/VietLanguage/Settings/Npc/Backstories/Stories.txt"
+    ],
+    [
+     "nguyenbinhanltv__three-game-tu-tien",
+     22,
+     "docs/handbook/release.md"
+    ],
+    [
+     "pin705__xiuxian-rok",
+     21,
+     "docs/rok/4-lien-minh-xa-hoi.md"
+    ],
+    [
+     "YeLuo45__cultivation-simulator",
+     20,
+     "systems/mcp/MCPRegistry_PART2.js"
+    ],
+    [
+     "ammeyjohn__thatman",
+     14,
+     "server/agents/social_manager.py"
+    ],
+    [
+     "tompsen99__saibo-xiuxian",
+     12,
+     "src/server.js"
+    ]
+   ]
+  },
+  {
+   "ma": "luoi_luot_moi_ngay",
+   "ten": "Lượt thách đấu giới hạn mỗi ngày",
+   "mau": "挑战次数|每日挑战|今日剩余|每日次数|lượt thách đấu|lượt mỗi ngày|số lượt còn lại|daily attempts|attempts left|challenge tickets",
+   "so": 57,
+   "phan_tram": 8,
+   "kho_nhieu_nhat": [
+    [
+     "xiuN1ng__project-xundao",
+     79,
+     "server/backend/routes/arena.js"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     77,
+     "nonebot_plugin_xiuxian_2/features/dongfu/presentation/dongfu_commands.py"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     43,
+     "srv/index_v28.ts"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_3",
+     43,
+     "data/剧情/主线.json"
+    ],
+    [
+     "159qazws__guixu-ji",
+     43,
+     "src/views/boss/BossDetailPage.vue"
+    ],
+    [
+     "www159753-2334__xiuxian-game",
+     42,
+     "docs/superpowers/specs/2026-11-29-V0.7-内容补全-design.md"
+    ],
+    [
+     "xiuxianjs__xiuxian-simulator",
+     41,
+     "test/framework/help-pagination.test.ts"
+    ],
+    [
+     "micjason__xiuxian",
+     39,
+     "backend/src/modules/loop/actions.ts"
+    ],
+    [
+     "liyw0205__nonebot_plugin_spirit_pet",
+     27,
+     "docs/GAMEPLAY.md"
+    ],
+    [
+     "Jamesth258__--game",
+     23,
+     "软著材料/源程序代码_分页.html"
+    ],
+    [
+     "xialuo0511__Xiuxian-Xinghan-Plugin",
+     23,
+     "logic/tiandibang_logic.js"
+    ],
+    [
+     "iooii9__daoyou-deploy",
+     21,
+     "lib/redis/rankings.ts"
+    ]
+   ]
+  },
+  {
+   "ma": "dau_voi_chinh_minh",
+   "ten": "Đấu với chính mình: tâm ma, tiền kiếp, bản ghi cũ của mình",
+   "mau": "心魔.{0,6}(自己|镜像|分身)|前世.{0,6}(挑战|之影|幻影)|过去的自己|另一个自己|bóng của chính mình|tiền kiếp của ngươi|past self|your own shadow|mirror of yourself",
+   "so": 19,
+   "phan_tram": 3,
+   "kho_nhieu_nhat": [
+    [
+     "sjh328__fanren-wendao",
+     23,
+     "tests/verify-v27.mjs"
+    ],
+    [
+     "Mus460__Kultivator-Minecraft",
+     11,
+     "lang-src/dunia_reruntuhan.en_us.json"
+    ],
+    [
+     "pplmx__xian",
+     10,
+     "src/core/faceWall.spec.ts"
+    ],
+    [
+     "mmppoo__wendao-changsheng",
+     8,
+     "src/data/events/world_karma_npcs.js"
+    ],
+    [
+     "codeApe-7__fanguwenxian",
+     6,
+     "docs/战斗与数值设计.md"
+    ],
+    [
+     "tonyisid__xianxia-prototype",
+     6,
+     "PLAN.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     6,
+     "docs/gdd/GDD_COMBAT_V2.md"
+    ],
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     5,
+     "data/仙界/第一千三百四十八章.txt"
+    ],
+    [
+     "uuapi__astrbot_plugin_xiuxian_promax",
+     5,
+     "managers/social_manager.py"
+    ],
+    [
+     "zhaolei1458__shanhe-wenjian-lu",
+     4,
+     "wendao/js/systems/xinmo.js"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     4,
+     "凡人修仙传/1841_第十卷魔界之战第一千九百二十七章对策.txt"
+    ],
+    [
+     "helays__ember-cultivation",
+     4,
+     "doc/11-数据表规范.md"
+    ]
+   ]
+  },
+  {
+   "ma": "chong_gian_lan",
+   "ten": "Chống gian lận, kiểm tra bản lưu",
+   "mau": "防作弊|反作弊|存档校验|校验和|签名校验|防篡改|chống gian lận|kiểm tra bản lưu|anti-cheat|anticheat|checksum|tamper",
+   "so": 123,
+   "phan_tram": 17,
+   "kho_nhieu_nhat": [
+    [
+     "wangwenbo20010601__acs-ios-cnpls",
+     1361,
+     "Scripts/CnplsNativeCatalog.lua"
+    ],
+    [
+     "jarek12feng__xxrs",
+     1114,
+     "docs/foundation-balance-data.json"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_2_pmv",
+     460,
+     "tests/fixtures/published_migration_checksums_v1_3_5.json"
+    ],
+    [
+     "Rethymus__AeonVale",
+     384,
+     "assets/manifest.json"
+    ],
+    [
+     "Kizunad__Bong",
+     237,
+     "server/src/combat/anticheat.rs"
+    ],
+    [
+     "Git-Up-Guild__SwordOfWanYao",
+     157,
+     "Assets/BaseScripts/Dll/ICSharpCode.SharpZipLib.xml"
+    ],
+    [
+     "chenxuan520__qinglan-xiuxian",
+     150,
+     "tests/leaderboard/leaderboard-save-integrity.test.ts"
+    ],
+    [
+     "zhishouhuameiwan__fanren",
+     98,
+     "fanren/tests/IoTests.cpp"
+    ],
+    [
+     "159qazws__guixu-ji",
+     94,
+     "src/core/saveCheckup.spec.ts"
+    ],
+    [
+     "collrest-a11y__idle-cultivation-game",
+     93,
+     "js/core/SaveManager.js"
+    ],
+    [
+     "deppinthesky128__wdcs-guaji",
+     81,
+     "src/game/engine.test.ts"
+    ],
+    [
+     "9997433-bit__mortal-cultivation-simulator",
+     80,
+     "src/engine/__tests__/audit.test.ts"
+    ]
+   ]
+  }
+ ]
+}

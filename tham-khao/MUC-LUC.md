@@ -13,9 +13,10 @@ Dựng ngày 2026-12-08 cho dự án Đăng Tiên Lộ. Mục đích: mỗi khi 
 | `rut-ra/tra-cuu-he-thong.json` | Với mỗi hệ thống: 40 kho có nó, và tệp nào nhắc nhiều nhất | Tìm nhanh chỗ để đọc |
 | `rut-ra/npc-va-bang.md` | Ghi chép đã đọc về NPC, quan hệ, bảng xếp hạng | Bản 0.5 |
 | `rut-ra/y-ban-0.6.json` | Tám ý của bản 0.6 (truyện ký, cốt truyện chia hồi, nhiều kết cục, di sản qua các đời...): mỗi ý có ở bao nhiêu game, mẫu tìm đã dùng, 12 kho nhắc nhiều nhất | Bản 0.6; làm mẫu khi cần đếm một ý mới |
+| `rut-ra/y-ban-0.7.json` | Tám ý của bản 0.7 (đấu với ảnh của người chơi khác, mã chia sẻ, đấu đồng cảnh, chiến báo, bạn bè, lượt thách đấu, đấu với chính mình, chống gian lận), cùng định dạng | Bản 0.7 |
 | `game/game-thuong-mai.md` | Ghi chép về các game thương mại lớn, có link nguồn | Xem người chơi khen chê gì |
 | `doi-chieu/` | Mỗi bản một tệp: từng ý tưởng, bằng chứng, kết luận | Xem vì sao một quyết định được đưa ra |
-| `cong-cu/` | Các tệp lệnh đã dùng để tìm, tải và quét. `dem_y.py` đếm nhanh một ý bất kỳ theo từ khóa | Dựng lại kho, đếm ý mới |
+| `cong-cu/` | Các tệp lệnh đã dùng để tìm, tải và quét. `dem_y.py` đếm nhanh một ý bất kỳ theo từ khóa; `soi_y.py` mở vài chỗ khớp ngẫu nhiên của một ý để xem từ khóa bắt đúng hay sai | Dựng lại kho, đếm ý mới |
 
 Số liệu gốc: `rut-ra/so-lieu.json`. Kết quả quét từng kho: `rut-ra/quet.json`.
 
@@ -60,7 +61,9 @@ python3 cong-cu/gh_select.py github           # chọn kho
 python3 cong-cu/gh_fetch.py . all 6 540       # tải phần chữ, mỗi kho một thư mục
 python3 -I cong-cu/corpus_rg.py .             # quét bằng ripgrep
 python3 -I cong-cu/corpus_derive.py .         # dựng các bảng
-python3 -I cong-cu/dem_y.py . rut-ra/y-ban-0.6.json   # đếm các ý của bản 0.6 (sửa danh sách Y trong tệp để đếm ý khác)
+python3 -I cong-cu/dem_y.py . rut-ra/y-ban-0.6.json   # đếm tám ý của bản 0.6
+python3 -I cong-cu/dem_y.py . ket-qua.json rut-ra/y-ban-0.7.json   # đếm một danh sách ý khác: tham số thứ ba là tệp chứa các mục {ma, ten, mau}; tệp kết quả cũ dùng lại được
+python3 -I cong-cu/soi_y.py . rut-ra/y-ban-0.7.json dau_anh_nguoi_choi,dau_voi_chinh_minh 7   # mở tay 7 kho ngẫu nhiên của hai ý để xem có khớp đúng không
 ```
 
 `github/sha.tsv` ghi mã phiên bản của từng kho tại lúc tải, để biết các con số ở đây ứng với phiên bản nào.

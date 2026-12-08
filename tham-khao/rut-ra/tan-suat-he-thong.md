@@ -21,7 +21,7 @@ Cách đo: dò từ khóa tiếng Trung, Anh, Việt trong tài liệu, dữ li�
 | Trận pháp, phù lục | 60% (433) | 57% | một phần (đạo lộ Trận tu) |
 | Đệ tử | 60% (432) | 64% | có (0.4) |
 | Linh căn | 58% (423) | 64% | có |
-| Tỷ thí, lôi đài, PvP | 55% (397) | 49% | có (0.5), chưa có người thật |
+| Tỷ thí, lôi đài, PvP | 55% (397) | 49% | có (0.5); đấu với bóng của người thật qua mã chép tay (0.7), chưa có máy chủ |
 | Luân hồi, chuyển sinh | 54% (391) | 49% | có (0.6) |
 | Thể chất, thiên phú | 53% (384) | 46% | một phần (ngộ tính, khí vận, căn cốt) |
 | Cốt truyện | 51% (370) | 36% | có (0.6) |
@@ -36,7 +36,7 @@ Cách đo: dò từ khóa tiếng Trung, Anh, Việt trong tài liệu, dữ li�
 | Linh điền, dược viên | 38% (277) | 46% | một phần (việc của đệ tử) |
 | Đạo lữ, song tu | 35% (251) | 46% | CHƯA có |
 | NPC già chết, tọa hóa | 31% (226) | 36% | CHƯA có |
-| Bảng xếp hạng | 31% (226) | 36% | có (0.5) |
+| Bảng xếp hạng | 31% (226) | 36% | có (0.5) với đồng đạo trong game; chưa có bảng chung giữa người chơi |
 | Cướp, phục kích | 27% (193) | 30% | có (0.5), là kỳ ngộ |
 | Gia tộc, hậu duệ | 25% (182) | 27% | CHƯA có |
 | Dùng mô hình ngôn ngữ | 21% (154) | 27% | không dùng |

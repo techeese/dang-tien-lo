@@ -150,7 +150,7 @@ function fresh() {
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
     market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
-    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: []}, ascended: false, savedAt: 0, last: 0};
+    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
 function fill(dst, def) {
@@ -173,6 +173,8 @@ function load(data) {
   S.kiep = null; curEv = null; curSt = null;
   if (!Array.isArray(S.ck)) S.ck = [];
   if (!Array.isArray(S.meta.past)) S.meta.past = [];
+  if (!S.meta.ld || !Array.isArray(S.meta.ld.list)) S.meta.ld = {pid: '', list: [], msg: '', w: 0, l: 0};
+  ldCache = null;
   if (S.pt.cur) { S.pt.cur = null; S.pt.ch = Math.min(3, S.pt.ch + 1); }   // buổi ngộ đạo bị ngắt giữa chừng: trả lại đạo tâm
   if (!Array.isArray(S.log)) S.log = [];
   if (!Array.isArray(S.buffs)) S.buffs = [];
@@ -1204,6 +1206,8 @@ function ckLine(e) {   // một việc đã ghi thành một vế câu, chưa c�
     case 'thfoe': return `kết oán với ${v[0]}`;
     case 'thamb': return v[1] ? `bị ${v[0]} phục kích giữa đường, đánh lui được` : `bị ${v[0]} phục kích giữa đường, mất sạch linh thạch mang theo`;
     case 'thdebt': return `cho ${v[0]} vay linh thạch, bị quỵt`;
+    case 'ldwin': return `lần đầu lên Lôi Đài, thắng bóng của ${v[0]}, một tu sĩ ở giới khác`;
+    case 'ldpast': return 'gặp bóng tiền kiếp của chính mình trên Lôi Đài, và thắng';
     case 'st': case 'ch': return v[0];
     case 'end': return ENDS[v[0]] ? `đứng trước ngọn đèn ở tận cùng con đường, và ${ENDS[v[0]].ck}` : '';
   }
@@ -1477,6 +1481,7 @@ function reincarnate() {   // luân hồi: giữ ký ức và đạo quả, bỏ
   const old = S, m = old.meta;
   m.past.push({n: m.lives + 1, name: old.name, g: old.root.g, path: old.path, age: Math.floor(old.age), end: old.st.end, rank: thOpen() && old.th.order.length ? thRank() : 0, sect: old.tm.on ? old.tm.name : ''});
   if (m.past.length > 12) m.past.shift();
+  ldPast();
   m.lives++;
   S = fresh(); S.meta = m; S.flags = old.flags; S.tut = old.tut; S.autoMinor = old.autoMinor; S.rerolls = 3 + Math.min(3, m.lives); S.last = Date.now();
   curEv = null; curSt = null;
@@ -1492,6 +1497,138 @@ function stBackfill() {   // bản lưu từ trước bản 0.6: dựng lại v�
   if (S.th.wins > 0) f.w1 = 1; if (S.mh.seq > 0) f.mh1 = 1; if (S.pt.main) f.pt1 = 1; if (S.bc.runs > 0) f.bcd = 1;
   for (const n of S.th.npcs) n.ck = (n.rel >= 25 ? 1 : 0) | (n.rel >= 60 ? 2 : 0) | (n.rel <= -25 ? 4 : 0);
 }
+
+/* ----- Lôi Đài: đấu với bóng của người chơi thật (bản 0.7) -----
+   Không có máy chủ. Mỗi người chép «mã bóng» của mình (đạo hiệu, cảnh giới, một hệ số sức đánh) gửi cho người khác; người kia dán vào là có đối thủ.
+   Sức của một bóng gói trong hai số: tiểu cảnh giới s và hệ số c, nghĩa là «một đối thủ chuẩn 100·P(s)·c máu, 12·P(s)·c công thì ngang ngửa với chủ của bóng».
+   Đấu đồng cảnh: giữ tỉ lệ giữa c và sức người chơi điển hình ở cảnh giới của bóng, rồi đem tỉ lệ ấy về cảnh giới của người thách đấu.
+   Mã không chống sửa được: đây là trò chơi giữa bạn bè. Vì thế phần thưởng nhỏ, có hạn lượt, và bóng càng yếu thì thưởng càng ít.
+   Danh sách bóng nằm trong S.meta.ld nên sống qua các đời; lượt có thưởng nằm trong S.ld của từng đời. */
+const LD_MAX = 30, LD_CD = 300, LD_CH = 3, LD_CHT = 600;
+const ldOpen = () => S.stage >= 6;
+const ldM = () => S.meta.ld;
+const ldRef = st => Math.sqrt(thCurve(TH_CL, st) * thCurve(TH_CH, st));   // hệ số sức của người chơi điển hình ở tiểu cảnh giới st
+const ldStr = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);   // chữ đi theo mã bóng: bỏ ký tự điều khiển và ký tự dùng được làm mã HTML
+let ldCache = null;
+function ldCoef() {   // hệ số sức của ngươi lúc này, chưa tính khí thế từ nhịp chạm
+  const ps = stats(), key = [S.stage, ps.hp, ps.atk, ps.crit, ps.critMul, ps.taken, ps.dodge, ps.first].join('|');
+  if (ldCache && ldCache.key === key) return ldCache.c;
+  const P = power(S.stage), b0 = duelBuff; duelBuff = 0; let lo = 0.02, hi = 4000;
+  for (let i = 0; i < 40; i++) { const c = Math.sqrt(lo * hi); if (threatOf(100 * P * c, 12 * P * c, false) < 1) lo = c; else hi = c; }
+  duelBuff = b0; ldCache = {key, c: Math.sqrt(lo * hi)}; return ldCache.c;
+}
+const ldK = () => S.stat.taps >= 20 ? Math.round(100 * clamp(S.stat.perfect / S.stat.taps, 0, 1)) / 100 : 0.5;   // tay nghề bắt nhịp của ngươi; bóng mang theo
+const ldPow = (s, c) => 100 * power(s) * c;   // «chiến lực», dùng để xếp bảng
+function ldPid() { const L = ldM(); if (!L.pid) L.pid = Math.floor(R() * 60466176).toString(36).padStart(5, '0') + Date.now().toString(36).slice(-4); return L.pid; }
+function ldSelf() {   // bóng của ngươi lúc này, xếp thành mảng cho mã ngắn: [bản, dấu nhận dạng, đạo hiệu, tiểu cảnh giới, linh căn, đạo lộ, hệ số sức, tay nghề nhịp, đời thứ, số kết cục đã thấy, kết cục đời này, tông môn, hạng Thiên Kiêu Bảng, lời nhắn, lúc khắc]
+  const L = ldM();
+  return [1, ldPid(), ldStr(S.name, 16) || 'Vô Danh', S.stage, S.root.g, S.path || '', Math.round(ldCoef() * 1000) / 1000, ldK(), metaLives() + 1, END_ORDER.filter(x => S.meta.ends[x]).length, S.st.end || '',
+    S.tm.on ? ldStr(S.tm.name, 18) : '', thOpen() && S.th.order.length ? thRank() : 0, ldStr(L.msg, 60), Math.floor(Date.now() / 1000)];
+}
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function b64e(str) {   // chuỗi bất kỳ (qua UTF-8) thành base64 dùng được trong đường link
+  const b = unescape(encodeURIComponent(str)); let o = '';
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b.charCodeAt(i) << 16) | ((i + 1 < b.length ? b.charCodeAt(i + 1) : 0) << 8) | (i + 2 < b.length ? b.charCodeAt(i + 2) : 0);
+    o += B64[n >> 18] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : '') + (i + 2 < b.length ? B64[n & 63] : '');
+  }
+  return o;
+}
+function b64d(s) {
+  let b = '', n = 0, k = 0;
+  for (let i = 0; i < s.length; i++) { const v = B64.indexOf(s[i]); if (v < 0) throw new Error('b64'); n = ((n << 6) | v) & 0xffffff; k += 6; if (k >= 8) { k -= 8; b += String.fromCharCode((n >> k) & 255); } }
+  return decodeURIComponent(escape(b));
+}
+const ldSum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).padStart(7, '0').slice(-5); };   // chỉ để bắt lỗi chép thiếu, chép sai; không phải chữ ký
+const ldEnc = arr => { const b = b64e(JSON.stringify(arr)); return 'DTL1.' + b + '.' + ldSum(b); };
+function ldParse(code) {   // tìm mã trong bất cứ đoạn chữ nào (cả tin nhắn, cả đường link), kiểm tra rồi ép từng trường về khoảng hợp lệ
+  const RE = /DTL1\.([A-Za-z0-9_-]{16,1500})\.([a-z0-9]{5})/, txt = String(code || ''), m = txt.match(RE) || txt.replace(/\s+/g, '').match(RE);   // tin nhắn bị ngắt dòng giữa mã thì thử ghép lại
+  if (!m) return {err: 'Không thấy mã bóng trong đoạn vừa dán. Mã bắt đầu bằng DTL1.'};
+  if (ldSum(m[1]) !== m[2]) return {err: 'Mã bóng bị thiếu hoặc sai ký tự. Hãy chép lại cho đủ.'};
+  let a; try { a = JSON.parse(b64d(m[1])); } catch (e) { return {err: 'Mã bóng không đọc được.'}; }
+  if (!Array.isArray(a) || a[0] !== 1 || a.length < 15) return {err: 'Mã bóng này thuộc một bản game khác.'};
+  const num = (x, lo, hi, d) => { x = typeof x === 'number' ? x : NaN; return isFinite(x) ? clamp(x, lo, hi) : d; };
+  const g = {i: ldStr(a[1], 16).replace(/[^a-z0-9]/gi, ''), n: ldStr(a[2], 16) || 'Vô Danh', s: Math.round(num(a[3], 0, LAST + 60, 0)), g: Math.round(num(a[4], 0, 5, 2)), p: typeof a[5] === 'string' && Object.prototype.hasOwnProperty.call(PATHS, a[5]) ? a[5] : '',
+    c: num(a[6], 0.02, 4000, 1), k: num(a[7], 0, 1, 0.5), lf: Math.round(num(a[8], 1, 999, 1)), e: Math.round(num(a[9], 0, 6, 0)), d: typeof a[10] === 'string' && Object.prototype.hasOwnProperty.call(ENDS, a[10]) ? a[10] : '',
+    tm: ldStr(a[11], 18), rk: Math.round(num(a[12], 0, 13, 0)), m: ldStr(a[13], 60), t: Math.round(num(a[14], 0, 4e9, 0))};
+  if (g.i.length < 4) return {err: 'Mã bóng thiếu dấu nhận dạng.'};
+  return {ok: true, g};
+}
+function ldCode() {   // mã bóng của ngươi lúc này
+  if (!S.created) return {err: 'Chưa có nhân vật.'};
+  if (S.bc.run || S.kiep) return {err: 'Xong việc đang dở rồi hãy chép mã bóng.'};
+  return {code: ldEnc(ldSelf()), name: ldStr(S.name, 16) || 'Vô Danh', realm: stageName(S.stage).full};   // tên trong lời mời giống hệt tên người nhận sẽ thấy trên đài
+}
+function ldAdd(code) {   // nhận một bóng; cùng người gửi bản mới hơn thì thay bản cũ, giữ nguyên thành tích đã đấu
+  const p = ldParse(code); if (p.err) return p;
+  const L = ldM(), g = p.g, old = L.list.find(x => x.i === g.i && x.src === 'code'), mine = g.i === L.pid;
+  if (old) {
+    if (g.t < old.t) return {ok: true, id: old.i, name: old.n, stale: true, mine};
+    if (g.t === old.t) return {ok: true, id: old.i, name: old.n, same: true, mine};   // đúng bản đang có
+    Object.assign(old, g); return {ok: true, id: g.i, name: g.n, upd: true, mine};
+  }
+  if (L.list.filter(x => x.src === 'code').length >= LD_MAX) return {err: `Lôi Đài chỉ giữ được ${LD_MAX} bóng. Xóa bớt rồi hãy nhận thêm.`};
+  L.list.push(Object.assign(g, {w: 0, l: 0, cd: 0, src: 'code'})); return {ok: true, id: g.i, name: g.n, isNew: true, mine, open: ldOpen()};
+}
+function ldRemove(id) { const L = ldM(), i = L.list.findIndex(x => x.i === id); if (i < 0) return false; L.list.splice(i, 1); return true; }
+function ldSetMsg(s) { ldM().msg = ldStr(s, 60); return ldM().msg; }
+function ldSample() {   // ba bóng mẫu để thử khi chưa có ai gửi mã: do game dựng ra, không phải người thật. Sức của chúng đặt theo mặt bằng người chơi cùng cảnh giới (0,6; 0,95; 1,4 lần) để lối tu nào cũng có đối thủ vừa tầm. Dấu nhận dạng của bóng mẫu và bóng tiền kiếp có dấu hai chấm, nên mã nhận từ ngoài (chỉ gồm chữ và số) không bao giờ trùng được
+  const L = ldM(), now = Math.floor(Date.now() / 1000), st = clamp(S.stage + 2, 9, LAST);
+  const DEF = [['mau:1', 'Bóng mẫu Giáp', 'the', 0.6, 0.3, 'kém mặt bằng'], ['mau:2', 'Bóng mẫu Ất', 'tran', 0.95, 0.5, 'ngang mặt bằng'], ['mau:3', 'Bóng mẫu Bính', 'kiem', 1.4, 0.8, 'hơn hẳn mặt bằng']];
+  let n = 0;
+  for (const d of DEF) if (!L.list.some(x => x.i === d[0])) {
+    L.list.push({i: d[0], n: d[1], s: st, g: 2, p: d[2], c: Math.round(1000 * d[3] * ldRef(st)) / 1000, k: d[4], lf: 1, e: 0, d: '', tm: '', rk: 0, m: `Bóng do game dựng ra để thử, sức ${d[5]}. Không phải người thật.`, t: now, w: 0, l: 0, cd: 0, src: 'sample'}); n++;
+  }
+  return n;
+}
+function ldPast() {   // lúc luân hồi: đời vừa qua thành một bóng trên Lôi Đài của chính ngươi, giữ ba đời gần nhất
+  const L = ldM(), a = ldSelf(), g = ldParse(ldEnc(a)).g;
+  g.i = 'doi:' + (metaLives() + 1); g.m = ''; L.list = L.list.filter(x => x.i !== g.i);
+  L.list.push(Object.assign(g, {w: 0, l: 0, cd: 0, src: 'past'}));
+  const past = L.list.filter(x => x.src === 'past'); if (past.length > 3) L.list.splice(L.list.indexOf(past[0]), 1);
+  for (const x of L.list) x.cd = 0;   // đồng hồ của đời mới chạy lại từ đầu
+}
+function ldFoe(g, same) {   // một bóng lúc ra tay. same: ép về cảnh giới của ngươi, giữ nguyên độ «hơn người» của chủ bóng
+  const pm = g.p && TH_PATH[g.p] && g.s >= 9 ? TH_PATH[g.p] : {hp: 1, atk: 1}, rho = clamp(g.c / ldRef(g.s), 0.25, 4);
+  const st = same ? S.stage : g.s, c = same ? rho * ldRef(S.stage) : g.c, P = power(st);
+  return {name: g.n, hp: 100 * P * c * pm.hp, atk: 12 * P * c * pm.atk * (1 + 0.3 * g.k), st, rho};
+}
+const ldThreat = (g, same, buff) => { const f = ldFoe(g, same), b0 = duelBuff; duelBuff = buff; const x = threatOf(f.hp, f.atk, false); duelBuff = b0; return x; };   // 1 = ngang ngửa
+const ldOdds = (g, same) => { const x = ldThreat(g, same, 0.3 * ldK()); return x < 0.45 ? 'chắc thắng' : x < 0.8 ? 'nhỉnh hơn' : x < 1.2 ? 'ngang ngửa' : x < 1.8 ? 'lép vế' : 'quá sức'; };
+function ldInfo() {
+  const L = ldM(), now = S.stat.play, me = {me: true, name: S.name, stage: S.stage, realm: stageName(S.stage).full, path: S.path ? PATHS[S.path].name : '', pow: ldPow(S.stage, ldCoef())};
+  const list = L.list.map(g => ({id: g.i, name: g.n, stage: g.s, realm: stageName(g.s).full, path: g.p ? PATHS[g.p].name : '', life: g.lf, ends: g.e, end: g.d ? ENDS[g.d].title : '', sect: g.tm, rk: g.rk, msg: g.m, t: g.t,
+    pow: ldPow(g.s, g.c), w: g.w, l: g.l, cd: Math.max(0, Math.ceil((g.cd - now) / 60)), src: g.src, mine: g.src === 'code' && g.i === L.pid, lead: g.s - S.stage, oddsSame: ldOdds(g, true), oddsRaw: ldOdds(g, false)}));
+  const all = list.concat([me]).sort((a, b) => b.pow - a.pow); all.forEach((x, i) => { x.rank = i + 1; });
+  return {open: ldOpen(), list: all, n: list.length, real: list.filter(x => x.src === 'code' && !x.mine).length, rank: me.rank, total: all.length, w: L.w, l: L.l, msg: L.msg || '', ch: S.ld.ch, chMax: LD_CH, chWait: S.ld.ch < LD_CH ? Math.ceil((LD_CHT - S.ld.cT) / 60) : 0, max: LD_MAX, hpLow: S.hpf < 0.5};
+}
+function ldDuelCheck(id) {
+  const g = ldM().list.find(x => x.i === id), now = S.stat.play; if (!ldOpen() || !g) return {err: 'Không tìm thấy bóng này.'};
+  if (S.kiep || S.bc.run) return {err: 'Lúc này không lên Lôi Đài được.'};
+  if (now < g.cd) return {err: `Vừa đấu với bóng này. Chừng ${Math.ceil((g.cd - now) / 60)} phút nữa hãy đấu lại.`};
+  if (S.hpf < 0.5) return {err: 'Sinh mệnh dưới 50%. Dưỡng thương rồi hãy lên đài.'};
+  return {ok: true};
+}
+function ldDuel(id, same, hits) {   // hits: ba nhịp chạm tụ khí thế, như lúc tỷ thí trên Thiên Kiêu Bảng. Chỉ người thách đấu được, mất; bóng thì không đổi gì
+  const c = ldDuelCheck(id); if (c.err) return c;
+  const L = ldM(), g = L.list.find(x => x.i === id), q = (hits || []).filter(x => x > 0).length, pf = (hits || []).filter(x => x === 2).length, bonus = 0.08 * (q - pf) + 0.12 * pf;
+  const diff = ldThreat(g, !!same, 0);   // độ khó của trận này khi chưa tính khí thế của ngươi; 1 là ngang ngửa
+  duelBuff = bonus; const r = duel(ldFoe(g, !!same)); duelBuff = 0;
+  g.cd = S.stat.play + LD_CD;
+  if (r.win) { g.w++; L.w++; } else { g.l++; L.l++; S.hpf = Math.max(S.hpf, 0.3); }
+  let tu = 0, gotIns = 0, paid = false; const weak = diff < 0.3;
+  if (r.win && !weak && S.ld.ch > 0) {   // thắng một trận đáng mặt thì được thưởng, mỗi lượt có thưởng hồi lại sau 10 phút
+    S.ld.ch--; paid = true; tu = rate() * 45 * clamp(diff, 0.3, 1.5); addTu(tu); tmRep(6);
+    if (diff >= 0.6) { gotIns = 2; ins(2); }
+  }
+  if (r.win && g.src === 'code' && g.i !== L.pid && !S.st.f.ld1) { S.st.f.ld1 = 1; ck('ldwin', g.n); }
+  if (r.win && g.src === 'past' && !S.st.f.ldp) { S.st.f.ldp = 1; ck('ldpast'); }
+  const mode = same ? 'đấu đồng cảnh' : 'đấu đúng sức', rep = `${ldStr(S.name, 16)} (${stageName(S.stage).full}) vừa ${r.win ? 'thắng' : 'thua'} bóng của ${g.n} (${stageName(g.s).full}) trên Lôi Đài, ${mode}. Tính tới giờ: thắng ${g.w}, thua ${g.l}.`;
+  log(`Lôi Đài, ${mode}: ngươi ${r.win ? 'thắng' : 'thua'} bóng của ${g.n}.${paid ? ` Tu vi +${fmt(tu)}.` : ''}`, r.win ? 'up' : 'bad');
+  return {win: r.win, id, name: g.n, same: !!same, bonus, lost: r.lost, tu, ins: gotIns, paid, weak: r.win && weak, noCh: r.win && !weak && !paid, w: g.w, l: g.l, rep, ch: S.ld.ch, src: g.src};
+}
+const ldProbe = () => ({c: ldCoef(), ref: ldRef(S.stage), k: ldK()});   // cho công cụ mô phỏng: sức của ngươi so với mặt bằng cùng cảnh giới
+function ldStep(dt) { const d = S.ld; if (d.ch < LD_CH) { d.cT += dt; if (d.cT >= LD_CHT) { d.cT -= LD_CHT; d.ch++; } } else d.cT = 0; }
 
 /* ----- Kỳ ngộ ----- */
 const tuMin = m => { const g = rate() * 60 * m; addTu(g); return fmt(g); };
@@ -1694,6 +1831,8 @@ const QUESTS = [
     how: 'Đại cảnh giới đầu tiên, tỷ lệ gốc 60%. Uống Phá Cảnh Đan trước khi bấm để thêm 20%. Thành công thì thọ nguyên lên 200 năm và linh khí hấp thu nhanh gấp 4.'},
   {id: 'ck', t: 'Truyện ký', goal: 'Mở Truyện ký', tab: 'tu', sel: '[data-act="ckOpen"]', need: 9, n: 1, cur: () => S.flags.ck ? 1 : 0, rw: {e: 3},
     how: 'Mọi việc lớn của đời tu được tự chép vào Truyện ký: đột phá, độ kiếp, thu đồ, kết giao, và lựa chọn của ngươi trong từng hồi truyện. Mở Truyện ký ở mục Tu luyện, ngay trên Nhật ký tu hành. Chép ra được để gửi cho người khác đọc.'},
+  {id: 'ld', t: 'Lôi Đài', goal: 'Đấu một trận trên Lôi Đài', tab: 'me', sel: '[data-act="ldOpen"]', need: 9, n: 1, cur: () => S.meta.ld.w + S.meta.ld.l, rw: {e: 3},
+    how: 'Lôi Đài ở mục Nhân vật là nơi đấu với bóng của người chơi thật. Game không có máy chủ: mỗi người bấm Chép lời mời rồi gửi tin nhắn cho bạn bè, người nhận mở đường link (hoặc dán tin nhắn vào ô Dán mã bóng) là bóng lên đài. Chưa có ai gửi thì bấm Thử với bóng mẫu. Đấu đồng cảnh ép bóng về cảnh giới của ngươi, nên người mới chơi vẫn đấu được với người đã tu lâu.'},
   {id: 'path', t: 'Đạo lộ', goal: 'Chọn đạo lộ', tab: 'me', sel: '[data-act="pathPick"]', need: 9, n: 1, cur: () => S.path ? 1 : 0, rw: {e: 3},
     how: 'Trúc Cơ xong, ngươi chọn con đường của riêng mình. Kiếm tu lấy chiến dưỡng đạo, Đan tu lấy đan nhập đạo, Thể tu lấy thân chứng đạo, Trận tu lấy trận dưỡng đạo. Mỗi đạo có cách tu, tâm pháp và hình tướng riêng. Về sau đổi đạo được nhưng tốn linh thạch.'},
   {id: 'skill', t: 'Tâm pháp', goal: 'Học 3 bậc tâm pháp', tab: 'me', sel: '[data-act="learn"]', need: 9, n: 3, cur: () => pathSpent(), rw: {pills: {pc: 1}},
@@ -1772,6 +1911,7 @@ function step(dt, off, sum) {
   if (S.tm.on) tmStep(dt, off, sum);
   if (thOpen()) thStep(dt, off, sum);
   stStep(dt);
+  ldStep(dt);
   if (!S.kiep && !S.bc.run) {
     if (ktOn() && !off) { S.hpf -= 0.01 * dt; if (S.hpf < 0.3) S.ktRest = true; }   // khổ tu: không hồi phục, hao dần; cạn sức thì nghỉ
     else {
@@ -1823,5 +1963,6 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   PT_LAWS, ptInfo, ptStart, ptFinish, ptSetMain, surgeBonus,
   tmInfo, tmFound, tmHallUp, tmSend,
   thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power,
-  storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER};
+  storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER,
+  ldInfo, ldCode, ldParse, ldAdd, ldRemove, ldSetMsg, ldSample, ldDuelCheck, ldDuel, ldProbe};
 })();

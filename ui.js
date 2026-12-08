@@ -94,6 +94,7 @@ function vMe() {
   return `<article class="card"><header><h3>Linh căn</h3><span class="rg${r.g}">${g.name}</span></header>${elsHtml()}
 <p class="d">Tốc độ tu luyện ${mult(g.mult)}. ${keys.map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p></article>
 ${S.stage >= 6 ? '<article class="card" id="th-box"></article>' : ''}
+${S.stage >= 6 ? '<article class="card" id="ld-box"></article>' : ''}
 ${pathCard()}
 ${S.stage >= 21 ? '<article class="card" id="pt-box"></article>' : ''}
 <article class="card"><h3>Tư chất</h3>${attrHtml()}</article>
@@ -207,6 +208,7 @@ function refresh() {
   } else if (tab === 'me') {
     const pb = $('#pt-box'); if (pb) { const h = ptHtml(); if (pb._h !== h) { pb._h = h; pb.innerHTML = h; } }
     const tb = $('#th-box'); if (tb) { const h = thHtml(); if (tb._h !== h) { tb._h = h; tb.innerHTML = h; } }
+    const lb = $('#ld-box'); if (lb) { const h = ldHtml(); if (lb._h !== h) { lb._h = h; lb.innerHTML = h; } }
   } else if (tab === 'cave') {
     setT('#m-herb', '×' + Math.floor(S.mats.herb)); setT('#m-core', '×' + Math.floor(S.mats.core));
     const mb = $('#mh-box'); if (mb) { const h = mhHtml(); if (mb._h !== h) { mb._h = h; mb.innerHTML = h; } }
@@ -230,7 +232,7 @@ const UNLOCK = {
   21: ['me', 'Mở Pháp tắc', ['Ở mục Nhân vật có thêm Pháp tắc: Canh Kim, Sinh Mộc, Nhu Thủy, Liệt Hỏa, Hậu Thổ.', 'Mỗi buổi ngộ đạo tốn một phần đạo tâm và là tám vòng nhịp trên tranh. Mỗi pháp tắc có nhịp riêng: trúng càng nhiều, cảm ngộ càng sâu.', 'Chọn một pháp tắc làm chủ tu: nó phát huy trọn vẹn, các pháp tắc khác chỉ còn một nửa. Đổi chủ tu được, mỗi lần cách nhau 3 phút.']],
   17: ['cave', 'Mở Môn hạ', ['Nguyên Anh xuất khiếu thành phân thân: chọn cho nó song tu, thế thân lịch luyện hoặc canh lò.', 'Mở hội thu đồ ở mục Động phủ: mỗi lần ba người tới cầu đạo, chọn một. Xem linh căn, tính nết và sở trường.', 'Giao cho mỗi đệ tử một việc. Vắng mặt chúng vẫn làm, và lớn dần theo thời gian.']],
   13: ['hunt', 'Mở Bí cảnh', ['Ở mục Lịch luyện có thêm Bí cảnh. Mỗi chuyến tốn một lệnh bài, 15 phút hồi một lệnh, trữ được 3.', 'Chín tầng, mỗi tầng chọn một cửa: kẻ canh giữ, rương báu, cấm chế, linh tuyền hay cổ bia. Xong mỗi tầng chọn xuống tiếp hoặc mang đồ về.', 'Trong bí cảnh sinh mệnh không tự hồi. Gục thì rơi mất nửa đồ đang mang.', 'Cổ ngọc mang về đổi lấy bí thuật: lợi ích vĩnh viễn chỉ bí cảnh mới có.']],
-  6: ['me', 'Mở Thiên Kiêu Bảng', ['Ở mục Nhân vật có thêm Thiên Kiêu Bảng: mười hai người cùng lứa với ngươi, ai cũng đang tu luyện, đột phá và thách đấu nhau.', 'Tên ngươi nằm cuối bảng. Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ; trước trận có ba vòng nhịp để tụ khí thế.', 'Tặng lễ để kết giao. Thành đạo hữu thì luận đạo được, thành tri kỷ thì có người hộ đạo lúc độ kiếp. Mỗi người một tính: có kẻ thua là ghi hận.']],
+  6: ['me', 'Mở Thiên Kiêu Bảng', ['Ở mục Nhân vật có thêm Thiên Kiêu Bảng: mười hai người cùng lứa với ngươi, ai cũng đang tu luyện, đột phá và thách đấu nhau.', 'Tên ngươi nằm cuối bảng. Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ; trước trận có ba vòng nhịp để tụ khí thế.', 'Tặng lễ để kết giao. Thành đạo hữu thì luận đạo được, thành tri kỷ thì có người hộ đạo lúc độ kiếp. Mỗi người một tính: có kẻ thua là ghi hận.', 'Ngay bên dưới là Lôi Đài: đấu với bóng của người chơi thật, bằng cách chép lời mời gửi cho nhau.']],
   5: ['mk', 'Mở mục Phường thị', ['Bán đan dược và pháp bảo, 5 phút đổi hàng một lần.', 'Pháp bảo chỉ mua được khi mạnh hơn món đang dùng.', 'Phá Cảnh Đan thêm 20% tỷ lệ đột phá, nên để dành cho đại cảnh giới.']]};
 function unlockSheet(stage) {
   const u = UNLOCK[stage]; if (!u) return;
@@ -364,6 +366,17 @@ function helpHtml() {
     'Nhiệm vụ: bảng có ba việc dễ, vừa, khó, 10 phút đổi một lần. Phái một đệ tử đi: cấp đệ tử bằng mức ghi trên bảng thì thành 60%, mỗi cấp hơn kém là 6%. Thành thì được danh vọng và đồ, hỏng thì đệ tử bị thương. Vắng mặt nhiệm vụ vẫn chạy.',
     'Danh vọng còn tới từ việc ngươi thông bí cảnh, hạ thủ lĩnh vùng lần đầu và vượt thiên kiếp.',
     'Hạng tông môn: Tân lập, Tam lưu (100 danh vọng), Nhị lưu (400), Nhất lưu (1.500), Đỉnh cấp (5.000), Thánh địa (15.000). Lên Nhị lưu và Đỉnh cấp mỗi lần thêm một chỗ cho đệ tử; hạng cao thì người tới cầu đạo linh căn cũng tốt hơn.']) +
+  sec('Lôi Đài và mã bóng', [
+    'Lôi Đài mở cùng Thiên Kiêu Bảng, ở mục Nhân vật. Đây là nơi đấu với bóng của người chơi thật. Game không có máy chủ: bóng đi từ máy này sang máy khác bằng một đoạn mã.',
+    'Bấm Chép lời mời để lấy một tin nhắn kèm đường link, rồi gửi cho bạn bè (trên điện thoại có thêm nút gửi thẳng qua ứng dụng khác). Họ mở link, hoặc dán cả tin nhắn vào ô Dán mã bóng, là bóng của ngươi lên đài của họ. Bóng là ngươi vào đúng lúc chép: muốn bạn bè gặp bản mạnh hơn thì chép lại và gửi lại.',
+    'Tiến độ nằm trong từng trình duyệt. Nếu link mời mở ra ở một trình duyệt khác với nơi ngươi vẫn chơi (chẳng hạn trình duyệt nằm trong ứng dụng nhắn tin) thì ở đó sẽ là màn tạo nhân vật mới. Khi ấy hãy chép tin nhắn, quay lại nơi vẫn chơi và dùng ô Dán mã bóng.',
+    'Mã chứa: đạo hiệu, cảnh giới, linh căn, đạo lộ, đời thứ mấy, số kết cục đã thấy và kết cục đời này, tên tông môn, hạng Thiên Kiêu Bảng, lời nhắn, tay nghề bắt nhịp, một hệ số sức đánh, giờ chép và một dấu nhận dạng ngẫu nhiên. Ngoài ra không có gì trong bản lưu đi theo.',
+    'Chưa có ai gửi mã thì bấm Thử với bóng mẫu: ba bóng do game dựng ra, sức kém, ngang và hơn hẳn mặt bằng người chơi cùng cảnh giới. Chúng không phải người thật.',
+    'Đấu đồng cảnh: bóng bị ép về cảnh giới của ngươi nhưng giữ nguyên độ hơn người của chủ nó, tức pháp bảo, tâm pháp, pháp tắc của họ tốt tới đâu so với người cùng cảnh giới. Khác biệt giữa các lối tu vẫn còn nguyên: cùng cảnh giới thì Kiếm tu, Thể tu thường đánh mạnh hơn Đan tu, Trận tu. Đấu đúng sức: gặp bóng ở cảnh giới thật của nó.',
+    'Trước trận có ba vòng nhịp như lúc tỷ thí: mỗi nhịp trúng thêm 8% công kích, hoàn mỹ 12%. Bóng mang theo tay nghề bắt nhịp của chủ nó, tối đa thêm 30% công kích.',
+    'Thắng một trận đáng mặt thì được tu vi bằng 14 tới 68 giây tu luyện tùy độ khó, thêm 2% minh ngộ nếu đối thủ không yếu hơn ngươi nhiều. Có 3 lượt thưởng, 10 phút hồi một lượt; hết lượt vẫn đấu được. Mỗi bóng đấu xong phải chờ 5 phút. Thua không mất gì ngoài sinh mệnh, và bóng thì không đổi gì dù thắng hay thua.',
+    'Mã bóng không chống sửa được. Đây là trò chơi giữa bạn bè, nên phần thưởng nhỏ và bóng yếu quá thì thắng không có thưởng.',
+    'Mỗi lần luân hồi, đời vừa qua của ngươi thành một bóng trên chính Lôi Đài của ngươi. Danh sách bóng đi theo ngươi qua các đời.']) +
   sec('Cốt truyện, Truyện ký và luân hồi', [
     'Cốt truyện có mười hồi. Hồi một mở ở Luyện Khí tầng 3, các hồi sau mở khi lên từng đại cảnh giới, hồi chín ngay trước lôi kiếp cuối cùng và hồi mười lúc phi thăng. Hồi nào tới chậm thì vẫn được kể, không hồi nào hết hạn.',
     'Mỗi lựa chọn cho một phần lợi nhỏ ngay lúc đó và cộng 1 điểm vào một trong ba hướng: Tình, Đạo, Chấp. Nhiều lựa chọn còn để lại hậu quả về sau: một đệ tử, một manh mối, một dòng trong đoạn kết.',
@@ -615,6 +628,112 @@ function maybeEvent() {
   openSheet(`<p class="kick">Kỳ ngộ</p><h2>${ev.title}</h2><p>${ev.text}</p><div class="opts">${ev.opts.map((o, i) => `<button class="opt" data-act="ev" data-id="${i}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('')}</div>`);
 }
 
+/* ----- Lôi Đài: đấu với bóng của người chơi thật. Không máy chủ: bóng đi bằng mã, chép gửi qua tin nhắn hoặc mở bằng đường link ----- */
+const LD_BASE = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://techeese.github.io/dang-tien-lo/';   // chạy ở đâu thì lời mời cũng trỏ về trang chơi công khai
+const KEY_IN = 'dang-tien-lo.inbox.v1';
+const canShare = () => typeof navigator.share === 'function';   // điện thoại thường có bảng chia sẻ sẵn: gửi thẳng sang ứng dụng nhắn tin
+let inboxCode = '', ldRep = '';
+const ldKind = x => x.src === 'sample' ? 'bóng mẫu' : x.src === 'past' ? 'tiền kiếp của ngươi' : x.mine ? 'bóng của chính ngươi' : 'người thật';
+const ago = t => { const d = Math.max(0, Date.now() / 1000 - t); return d < 3600 ? 'chưa đầy một giờ trước' : d < 86400 ? Math.floor(d / 3600) + ' giờ trước' : Math.floor(d / 86400) + ' ngày trước'; };
+function copyText(txt, okMsg, ioSel) {   // chép vào bộ nhớ tạm; trình duyệt chặn thì hiện ô chữ để chép tay
+  const io = $(ioSel), fb = () => { if (io) { io.hidden = false; io.value = txt; io.select(); io.scrollIntoView({block: 'nearest'}); } toast('Đã hiện trong ô bên dưới, hãy sao chép thủ công.'); };
+  try { navigator.clipboard.writeText(txt).then(() => toast(okMsg), fb); } catch (e) { fb(); }
+}
+function ldText(id) {   // lời mời (hoặc chiến báo) kèm đường link mang bóng của ngươi lúc này
+  const c = TD.ldCode(); if (c.err) { toast(c.err); return null; }
+  save();   // dấu nhận dạng vừa sinh phải nằm trong bản lưu
+  const link = LD_BASE + '#b=' + c.code;
+  return id === 'rep' ? [`${ldRep} Bóng của ta đây, mời đấu lại: ${link}`, 'Đã chép chiến báo. Dán vào tin nhắn gửi bạn.']
+    : [`${c.name} (${c.realm}) mời ngươi lên Lôi Đài trong Đăng Tiên Lộ. Mở link để nhận bóng của ta rồi đấu thử: ${link}`, 'Đã chép lời mời. Dán vào tin nhắn gửi bạn.'];
+}
+function grabHash() {   // đường link mời có đuôi #b=<mã bóng> (nhận cả ?b=). Chưa có nhân vật thì giữ lại, tạo xong mới nhận
+  const m = (location.hash || '').match(/[#&]b=(DTL1\.[^&]+)/) || (location.search || '').match(/[?&]b=(DTL1\.[^&#]+)/);   // chỉ nhận đuôi mang đúng mã bóng
+  if (m) {
+    try { inboxCode = decodeURIComponent(m[1]); } catch (e) { inboxCode = m[1]; }
+    inboxCode = inboxCode.slice(0, 2000);
+    try { localStorage.setItem(KEY_IN, inboxCode); } catch (e) { /* không lưu được thì giữ trong phiên này */ }
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* không đổi được địa chỉ thì thôi */ }
+  } else if (!inboxCode) { try { inboxCode = localStorage.getItem(KEY_IN) || ''; } catch (e) { inboxCode = ''; } }
+}
+function inboxNote() {   // dòng báo ở màn tạo nhân vật: ai đang mời
+  const el = $('#cr-inv'); if (!el) return;
+  const p = inboxCode ? TD.ldParse(inboxCode) : null; el.hidden = !(p && p.ok);
+  if (p && p.ok) el.textContent = `${p.g.n} (${TD.stageName(p.g.s).full}) mời ngươi lên Lôi Đài. Tạo nhân vật xong, bóng của người ấy sẽ chờ sẵn; Lôi Đài mở ở Luyện Khí tầng 7, chừng năm phút chơi. Nếu ngươi đã có nhân vật ở một trình duyệt khác thì mở game ở đó, rồi dán cả tin nhắn mời vào ô Dán mã bóng.`;
+}
+function takeInbox() {   // có nhân vật rồi mới nhận được bóng trong link
+  if (!inboxCode || !S || !S.created) return;
+  const r = TD.ldAdd(inboxCode); inboxCode = ''; try { localStorage.removeItem(KEY_IN); } catch (e) { /* bỏ qua */ }
+  if (r.err) return toast(r.err);
+  save();
+  if (r.same) return toast(`Bóng của ${r.name} đã có trên Lôi Đài.`);
+  if (r.stale) return toast(`Bóng của ${r.name} trong link cũ hơn bản ngươi đang có.`);
+  if (!TD.ldInfo().open) return toast(`Đã nhận bóng của ${r.name}. Lên Luyện Khí tầng 7 thì Lôi Đài mở ở mục Nhân vật.`);
+  toast(r.upd ? `Đã cập nhật bóng của ${r.name}.` : `Đã nhận bóng của ${r.name}.`);
+  if (kiepOn || coach.on || busy || lock || bcOn || S.kiep || S.bc.run) return;   // đang dở việc thì chỉ báo, không chen bảng
+  const h = ldGhostHtml(r.id); if (h) queueSheet(h);
+}
+function ldHtml() {
+  const h = TD.ldInfo(); if (!h.open) return '';
+  const pri = x => x.src === 'code' && !x.mine ? 0 : x.src === 'past' ? 1 : x.mine ? 2 : 3;   // thẻ ngoài ưu tiên người thật
+  const rows = h.list.filter(x => !x.me).sort((a, b) => pri(a) - pri(b) || a.rank - b.rank).slice(0, 3).map(x => rw(`#${x.rank} ${esc(x.name)} <span class="d">${x.realm}</span>`, `${ldKind(x)} · đồng cảnh: ${x.oddsSame}${x.w + x.l ? ` · thắng ${x.w}, thua ${x.l}` : ''}`, `<button class="sm" data-act="ldG" data-id="${esc(x.id)}">Xem</button>`)).join('');
+  return `<header><h3>Lôi Đài</h3><span class="d num">${h.n ? `hạng ${h.rank}/${h.total}` : 'chưa có ai'}</span></header>
+<p class="d">Đấu với bóng của người chơi thật. Game không có máy chủ: mỗi người chép lời mời của mình gửi cho bạn bè.</p>${rows}
+<button class="line" data-act="ldOpen"><span>Lên đài</span><span class="cost">${h.w} thắng · ${h.l} thua · thưởng ${h.ch}/${h.chMax}</span></button>`;
+}
+function ldSheet() {
+  const h = TD.ldInfo(); if (!h.open) return closeSheet();
+  resetArm = false;
+  const rows = h.list.map(x => x.me
+    ? `<div class="opt cur">#${x.rank} ${esc(x.name)} · ${x.realm}<small>là ngươi · chiến lực ${fmt(x.pow)}</small></div>`
+    : `<button class="opt" data-act="ldG" data-id="${esc(x.id)}">#${x.rank} ${esc(x.name)} · ${x.realm}<small>${ldKind(x)} · chiến lực ${fmt(x.pow)} · đồng cảnh: ${x.oddsSame}${x.w + x.l ? ` · thắng ${x.w}, thua ${x.l}` : ''}</small></button>`).join('');
+  openSheet(`<p class="kick">Lôi Đài · người thật</p><h2>Lôi Đài</h2>
+<p class="d">Bóng của một người là chính họ vào lúc chép mã, về sau không tự mạnh lên. Đấu đồng cảnh thì bóng bị ép về cảnh giới của ngươi: so tài, không so tuổi tu. Đấu đúng sức thì gặp bóng ở cảnh giới thật của nó.</p>
+${rw(`Còn ${h.ch}/${h.chMax} lượt thưởng`, (h.ch < h.chMax ? `Lượt kế hồi sau ${h.chWait} phút.` : 'Mười phút hồi một lượt.') + ' Hết lượt vẫn đấu được, chỉ không có thưởng.')}
+<div class="opts">${rows}</div>
+${h.n ? '' : '<p class="d">Chưa có bóng nào. Gửi lời mời cho bạn, dán mã của họ vào, hoặc thử với bóng mẫu.</p>'}
+${rw('Lời nhắn kèm bóng của ngươi', h.msg ? '«' + esc(h.msg) + '»' : 'Chưa có. Ai nhận bóng của ngươi sẽ đọc được.', '<button class="sm" data-act="ldMsg">Sửa</button>')}
+<textarea id="ld-io" rows="4" readonly hidden aria-label="Chữ để sao chép"></textarea>
+<div class="opts"><button class="seal" data-act="ldCopy" data-id="link"><b>Chép lời mời</b><small>Một tin nhắn kèm đường link: bạn bè mở ra là nhận được bóng của ngươi</small></button>
+${canShare() ? '<button class="line" data-act="ldShare" data-id="link"><span>Gửi lời mời qua ứng dụng khác</span></button>' : ''}
+<button class="line" data-act="ldPaste"><span>Dán mã bóng của bạn</span><span class="cost">đang có ${h.real} người thật</span></button>
+${h.list.some(x => x.src === 'sample') ? '' : '<button class="line" data-act="ldSample"><span>Thử với bóng mẫu</span><span class="cost">không phải người thật</span></button>'}
+<button class="line c" data-act="close">Đóng</button></div>`);
+}
+function ldGhostHtml(id) {
+  const h = TD.ldInfo(), x = h.open && h.list.find(y => y.id === id && !y.me); if (!x) return '';
+  const me = h.list.find(y => y.me);
+  const bits = [x.realm, x.path, x.src !== 'sample' ? `đời thứ ${x.life}` : '', x.sect ? 'tông chủ ' + esc(x.sect) : '', x.rk ? `hạng ${x.rk} Thiên Kiêu Bảng bên giới ấy` : '', x.end ? 'kết cục «' + x.end + '»' : x.ends ? `đã thấy ${x.ends}/6 kết cục` : ''].filter(Boolean).join(' · ');
+  const why = x.cd ? `vừa đấu xong, chờ ${x.cd} phút` : h.hpLow ? 'sinh mệnh dưới 50%, dưỡng thương đã' : '';
+  const lead = x.lead > 0 ? `hơn ngươi ${x.lead} tiểu cảnh giới` : x.lead < 0 ? `kém ngươi ${-x.lead} tiểu cảnh giới` : 'ngang tiểu cảnh giới với ngươi';
+  return `<p class="kick">Lôi Đài · hạng ${x.rank} · ${ldKind(x)}</p><h2>${esc(x.name)}</h2>
+<p>${bits}.</p>${x.msg ? `<p>«${esc(x.msg)}»</p>` : ''}
+<p class="d">Bóng chép ${ago(x.t)}, ${lead}. Chiến lực ${fmt(x.pow)}, của ngươi ${fmt(me.pow)}.${x.w + x.l ? ` Đã đấu ${x.w + x.l} trận, ngươi thắng ${x.w}.` : ''}</p>
+<div class="opts"><button class="seal" data-act="ldDuel" data-id="${esc(x.id)}" data-m="1" ${why ? 'disabled' : ''}><b>Đấu đồng cảnh</b><small>${why || `ép bóng về ${TD.stageName(S.stage).full} như ngươi · ${x.oddsSame}`}</small></button>
+<button class="opt" data-act="ldDuel" data-id="${esc(x.id)}" data-m="0" ${why ? 'disabled' : ''}>Đấu đúng sức<small>${why || `gặp bóng ở ${x.realm}, cảnh giới thật của nó · ${x.oddsRaw}`}</small></button></div>
+<div class="two"><button class="sm" data-act="ldDel" data-id="${esc(x.id)}">Xóa bóng</button><button class="sm" data-act="ldOpen">Về Lôi Đài</button><button class="sm" data-act="close">Xong</button></div>`;
+}
+function ldGhostSheet(id) { const h = ldGhostHtml(id); if (!h) return ldSheet(); resetArm = false; openSheet(h); }
+function ldDuelRun(id, same) {   // ba vòng nhịp tụ khí thế rồi mới giao thủ, như tỷ thí trên Thiên Kiêu Bảng
+  if (lock || busy) return;
+  const c = TD.ldDuelCheck(id); if (c.err) return toast(c.err);
+  const x = TD.ldInfo().list.find(y => y.id === id); if (!x) return;
+  lock = true;
+  openSheet(`<p class="kick">Lôi Đài · ${same ? 'đấu đồng cảnh' : 'đấu đúng sức'}</p><h2>${esc(x.name)}</h2><p>Ba vòng sáng đang thu về trên tranh. Chạm đúng nhịp để tụ khí thế: mỗi nhịp trúng thêm 8% công kích trong trận này, hoàn mỹ thêm 12%. Bóng cũng mang theo tay nghề bắt nhịp của chủ nó.</p>`, true);
+  pulse('duel', 3, 0.95, 1, res => {
+    lock = false; const r = TD.ldDuel(id, same, res);
+    if (!r || r.err) { closeSheet(); if (r) toast(r.err); return; }
+    if (r.win) Scene.breakFx(false); else Scene.failFx();
+    ldRep = r.src === 'code' && !x.mine ? r.rep : '';
+    const prize = r.paid ? `Tu vi +${fmt(r.tu)}${r.ins ? ', minh ngộ +2%' : ''}. Còn ${r.ch} lượt thưởng.` : r.weak ? 'Bóng này yếu hơn ngươi quá xa, thắng không có thưởng.' : r.noCh ? 'Hết lượt thưởng, trận này chỉ để so tài.' : 'Thua thì không mất gì ngoài chút sinh mệnh.' + (ldRep ? ' Chủ của bóng không biết mình vừa thắng, trừ khi ngươi gửi chiến báo.' : '');
+    openSheet(`<p class="kick">Lôi Đài · ${r.same ? 'đấu đồng cảnh' : 'đấu đúng sức'} · ${esc(r.name)}</p><h2>${r.win ? 'Thắng' : 'Thua'}</h2>
+<p>${r.bonus ? `Khí thế thêm ${pct(r.bonus)} công kích.` : 'Không bắt được nhịp nào.'} ${r.win ? (r.lost < 0.005 ? 'Ngươi không mất chút sinh mệnh nào.' : `Ngươi mất ${pct(r.lost)} sinh mệnh.`) : 'Ngươi gục trước.'}</p>
+<p class="${r.paid ? 'q4' : 'd'}">${prize}</p><p class="d">Với bóng này: thắng ${r.w}, thua ${r.l}.</p>
+<textarea id="ld-io" rows="4" readonly hidden aria-label="Chữ để sao chép"></textarea>
+<div class="opts">${ldRep ? '<button class="line" data-act="ldCopy" data-id="rep"><span>Chép chiến báo</span><span class="cost">kèm lời mời đấu lại</span></button>' + (canShare() ? '<button class="line" data-act="ldShare" data-id="rep"><span>Gửi chiến báo qua ứng dụng khác</span></button>' : '') : ''}<button class="seal" data-act="ldOpen"><b>Về Lôi Đài</b></button><button class="line c" data-act="close">Xong</button></div>`);
+    save(); refresh();
+  });
+}
+
 /* ----- Cốt truyện, Truyện ký, kết cục, luân hồi ----- */
 const parasHtml = a => a.map(p => `<p>${esc(p)}</p>`).join('');
 function storySheet() {
@@ -852,6 +971,38 @@ ${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ, kể cả các đờ
     S = TD.S; sheetQ.length = 0; closeSheet(); coach.on = false; $('#coach').hidden = true; tab = 'tu'; lastFight = null; Scene.active = false;
     $('#in-name').value = r.name; crRender(); const cr = $('#creator'); cr.classList.add('on'); cr.scrollTop = 0; Intro.resize(); Intro.active = true;
   },
+  ldOpen() { ldSheet(); },
+  ldG(b, id) { ldGhostSheet(id); },
+  ldDuel(b, id) { ldDuelRun(id, b.dataset.m === '1'); },
+  ldSample() { TD.ldSample(); save(); ldSheet(); refresh(); },
+  ldPaste() {
+    openSheet(`<p class="kick">Lôi Đài</p><h2>Dán mã bóng</h2><p class="d">Dán cả tin nhắn hay cả đường link cũng được: game tự tìm đoạn mã bắt đầu bằng DTL1.</p>
+<div class="field"><label for="ld-in">Mã bóng của bạn</label><textarea id="ld-in" rows="4" spellcheck="false" placeholder="DTL1..."></textarea></div>
+<div class="opts"><button class="seal" data-act="ldTake"><b>Nhận bóng</b></button><button class="line c" data-act="ldOpen">Về Lôi Đài</button></div>`);
+  },
+  ldTake() {
+    const r = TD.ldAdd($('#ld-in').value); if (r.err) return toast(r.err);
+    save(); toast(r.same ? `Bóng của ${r.name} đã có trên Lôi Đài.` : r.stale ? `Mã này cũ hơn bóng của ${r.name} mà ngươi đang có.` : r.upd ? `Đã cập nhật bóng của ${r.name}.` : r.mine ? 'Đây là bóng của chính ngươi. Đấu thử cũng được.' : `Đã nhận bóng của ${r.name}.`);
+    ldGhostSheet(r.id); refresh();
+  },
+  ldCopy(b, id) { const t = ldText(id); if (t) copyText(t[0], t[1], '#ld-io'); },
+  ldShare(b, id) {   // bảng chia sẻ của máy; không mở được thì quay về chép
+    const t = ldText(id); if (!t) return;
+    let p = null; try { p = navigator.share({text: t[0]}); } catch (e) { p = null; }
+    if (!p || typeof p.then !== 'function') return copyText(t[0], t[1], '#ld-io');
+    p.catch(e => { if (!e || e.name !== 'AbortError') copyText(t[0], t[1], '#ld-io'); });
+  },
+  ldDel(b, id) {
+    if (!resetArm) { resetArm = true; b.textContent = 'Bấm lần nữa'; return; }
+    TD.ldRemove(id); save(); ldSheet(); refresh();
+  },
+  ldMsg() {
+    const h = TD.ldInfo();
+    openSheet(`<p class="kick">Lôi Đài</p><h2>Lời nhắn kèm bóng</h2><p class="d">Tối đa 60 chữ. Ai nhận bóng của ngươi sẽ đọc được.</p>
+<div class="field"><label for="ld-msg">Lời nhắn</label><input id="ld-msg" type="text" maxlength="60" value="${esc(h.msg)}" autocomplete="off"></div>
+<div class="opts"><button class="seal" data-act="ldMsgSave"><b>Lưu</b></button><button class="line c" data-act="ldOpen">Về Lôi Đài</button></div>`);
+  },
+  ldMsgSave() { TD.ldSetMsg($('#ld-msg').value); save(); ldSheet(); },
   cloudUse() { const d = cloud.remote; cloud.remote = null; closeSheet(); if (d) adopt(d); },
   cloudKeep() { cloud.remote = null; closeSheet(); }
 };
@@ -867,6 +1018,7 @@ function crRender() {
   const el = $('#cr-roll'), br = $('#btn-roll'), bgo = $('#btn-go');
   Intro.aura = auraOf();
   const mi = TD.metaInfo(), cm = $('#cr-meta'); $('#cr-lead').textContent = mi.lives ? CR_LEAD2 : CR_LEAD;
+  inboxNote();
   cm.hidden = !mi.lives; if (mi.lives) cm.textContent = `Đời thứ ${mi.lifeW}. Di sản: ${mi.legacy}${mi.fruits.length ? '. Đạo quả: ' + mi.fruits.join(', ') : ''}.`;
   if (!S.root) { el.innerHTML = '<p class="d">Trắc linh thạch còn lạnh. Hãy đặt tay lên.</p>'; br.textContent = 'Trắc linh căn'; br.disabled = false; bgo.disabled = true; return; }
   const g = TD.ROOTS[S.root.g];
@@ -876,6 +1028,7 @@ function crRender() {
 
 /* ----- Vào game, vòng lặp ----- */
 const NEWS = [
+  ['v10', 'Bản 0.7: người thật', ['Mục Nhân vật có Lôi Đài: đấu với bóng của người chơi thật. Game không có máy chủ: bấm Chép lời mời, gửi tin nhắn cho bạn, họ mở link là bóng của ngươi lên đài của họ.', 'Đấu đồng cảnh ép bóng về cảnh giới của ngươi, nên người mới chơi vẫn đấu được với người đã tu lâu.', 'Chưa có ai để đấu thì thử với ba bóng mẫu. Sau mỗi lần luân hồi, tiền kiếp của ngươi cũng lên đài.']],
   ['v9', 'Bản 0.6: chuyện để kể', ['Cốt truyện mười hồi, mỗi đại cảnh giới một hồi. Lựa chọn của ngươi để lại hậu quả thật và dẫn tới sáu kết cục khác nhau lúc phi thăng.', 'Truyện ký tự chép mọi việc lớn của đời tu. Mở ở mục Tu luyện, ngay trên Nhật ký tu hành; chép ra được để gửi cho người khác đọc.', 'Kỳ ngộ có thêm ba chuỗi chuyện dài nhiều bước. Sau kết cục, ngươi có thể luân hồi: tu lại từ đầu, mang theo đạo quả của đời trước.', 'Với bản lưu cũ: những hồi đã lỡ sẽ được kể bù lần lượt, cách nhau chừng một phút rưỡi. Muốn đọc ngay thì mở Truyện ký.']],
   ['v2', 'Bản 0.2: dẫn dắt', ['Dòng Mục tiêu dưới thanh tu vi dẫn qua từng tính năng và có thưởng. Việc nào ngươi làm rồi thì nhận thưởng luôn.', 'Nút hình quyển sách ở góc trên là Cẩm nang, giải thích mọi cơ chế.']],
   ['v3', 'Bản 0.3: hơi thở và đạo lộ', ['Đột phá có xung quan: ba vòng sáng thu về, chạm đúng nhịp thì thêm tới 18% tỷ lệ.', 'Thiên kiếp có đỡ lôi: chạm đúng lúc vòng lôi quang chạm vòng vàng. Lôi kiếp nặng tay hơn trước, không đỡ thì khó qua.', 'Từ Trúc Cơ chọn đạo lộ: Kiếm, Đan, Thể hoặc Trận tu, mỗi đạo một cách tu và một cây tâm pháp.']],
@@ -895,6 +1048,7 @@ function enter(resume) {
   else { S.tut = 1; if (coach.on) coachEnd(); }
   if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>`);
   if (S.stage >= 9 && !S.path) queueSheet(pathHtml());
+  takeInbox();
 }
 function loop() {
   if (!S || !S.created) return;
@@ -903,6 +1057,7 @@ function loop() {
   TD.tick(dt, false); if (!maybeStory()) maybeEvent(); refresh();
 }
 function boot(hot) {
+  grabHash();
   let data = null;
   if (hot && hot.save && hot.save.created) data = hot.save;
   else { try { const raw = localStorage.getItem(KEY); if (raw) data = JSON.parse(raw); } catch (e) { data = null; } }
@@ -915,6 +1070,7 @@ function boot(hot) {
   if (S.created) enter(true); else { crRender(); Intro.resize(); Intro.active = true; }
   setInterval(loop, 250); setInterval(save, 10000);
   window.addEventListener('resize', () => { Scene.resize(); Intro.resize(); if (coach.on) coachShow(); });
+  window.addEventListener('hashchange', () => { grabHash(); if (S && S.created) { takeInbox(); refresh(); } else inboxNote(); });
   if (window.ResizeObserver) new ResizeObserver(() => Scene.resize()).observe($('#scene'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloudPush(true); } else loop(); });
   window.addEventListener('pagehide', save);

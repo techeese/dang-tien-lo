@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Đếm xem một ý tưởng có ở bao nhiêu game tu tiên đã xác nhận trong kho (dò từ khóa bằng ripgrep).
 Một game được tính là "có" khi các tệp của nó nhắc tới ý đó từ 3 lần trở lên, đúng ngưỡng của rut-ra/tan-suat-he-thong.md.
-Chạy: python3 -I dem_y.py <thư mục kho tham khảo> [tệp json ghi kết quả]
+Chạy: python3 -I dem_y.py <thư mục kho tham khảo> [tệp json ghi kết quả] [tệp json danh sách ý]
+Danh sách ý là một mảng các mục {ma, ten, mau}; tệp kết quả của lần chạy trước dùng lại làm danh sách ý được. Không đưa thì đếm tám ý của bản 0.6.
 Chỉ đọc chữ trong ma-nguon/, không chạy gì trong đó."""
 import collections, json, os, subprocess, sys
 
@@ -18,6 +19,9 @@ Y = [  # mã, tên, mẫu tìm (Trung | Việt | Anh)
     ('chuoi_su_kien', 'Chuỗi sự kiện nhiều bước', r'连锁事件|事件链|后续事件|连续事件|奇遇链|chuỗi sự kiện|chuỗi kỳ ngộ|sự kiện nối tiếp|event chain|follow-up event|chained event'),
     ('nhiem_vu_han_gio', 'Nhiệm vụ, sự kiện có hạn giờ', r'限时任务|任务期限|任务过期|过期失效|限时事件|nhiệm vụ giới hạn thời gian|nhiệm vụ hết hạn|có thời hạn|timed quest|quest expire|time-limited'),
 ]
+if len(sys.argv) > 3:
+    d = json.load(open(sys.argv[3], encoding='utf8'))
+    Y = [(x['ma'], x['ten'], x['mau']) for x in (d['y'] if isinstance(d, dict) else d)]
 q = json.load(open(os.path.join(R, 'rut-ra/quet.json'), encoding='utf8'))
 ver = {r['slug'] for r in q if r.get('la_game')}
 out = {'nguong': T, 'so_game': len(ver), 'y': []}
