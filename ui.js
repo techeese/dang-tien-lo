@@ -1,0 +1,778 @@
+/* ===== Giao diện ===== */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const fmt = TD.fmt, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const pct = x => Math.round(x * 100) + '%';
+const mult = x => '×' + String(Math.round(x * 100) / 100).replace('.', ',');
+const dur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), q = s % 60; return h ? `${h} giờ ${m} phút` : m ? `${m} phút ${q} giây` : `${q} giây`; };
+const KEY = 'dang-tien-lo.save.v1';
+const TABS = [['tu', 'Tu luyện', 0], ['hunt', 'Lịch luyện', 1], ['me', 'Nhân vật', 0], ['cave', 'Động phủ', 3], ['mk', 'Phường thị', 5]];
+const SLOT = {w: 'Vũ khí', a: 'Hộ giáp', c: 'Linh bội'}, SLOT_EFF = {w: 'công kích', a: 'sinh mệnh', c: 'tốc độ tu luyện'};
+let S = null, tab = 'tu', logSeen = -1, chipsSeen = '', lastFight = null, sheetOn = false, sheetAt = 0, sheetQ = [], kiepOn = false, kiepTimer = 0, evTitle = '', toastT = 0, lastT = Date.now(), resetArm = false, bootAt = 0, busy = false, bcOn = false, lock = false, mhId = 0, outArm = 0, tmMis = -1;
+const cloud = {ref: null, on: false, busy: false, at: 0, remote: null};
+
+/* ----- Tranh động (scene.js) ----- */
+const coach = {on: false, step: 0};
+function onTap(kind, streak) {
+  if (!S || !S.created || sheetOn) return null;
+  const perfect = kind === 'perfect', g = TD.tap(perfect, Math.max(0, streak - 1));
+  if (perfect && coach.on && coach.step === 0) setTimeout(() => { if (coach.on && coach.step === 0) { coach.step = 1; coachShow(); } }, 800);
+  return perfect ? (streak > 1 ? `Trúng nhịp ×${streak}  +${fmt(g)}` : `Trúng nhịp  +${fmt(g)}`) : kind === 'early' ? `Sớm  +${fmt(g)}` : kind === 'late' ? `Trễ  +${fmt(g)}` : `+${fmt(g)}`;
+}
+const Scene = makeScene($('#cv'), {onTap, titleEl: $('#realm')}), Intro = makeScene($('#cv0'), {});
+window.DTL_DEBUG = {Scene};   // tay nắm cho bộ chạy thử tự động, game không dùng tới
+const ELC = {kim: '#f0d98a', moc: '#8fe0a0', thuy: '#8fc8ff', hoa: '#ff9a6b', tho: '#e0b878', loi: '#c9b6ff', bang: '#b6f0ff', phong: '#a8f0d0'};
+const auraOf = () => S && S.root ? ELC[S.root.v || S.root.els[0]] : null;
+
+/* ----- Tiện ích hiển thị ----- */
+function setT(sel, s) { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el._t !== s) { el._t = s; el.textContent = s; } }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+const rw = (t, d, right) => `<div class="rw"><div><p class="t">${t}</p>${d ? `<p class="d">${d}</p>` : ''}</div>${right || ''}</div>`;
+function attrHtml() {
+  const A = [['ngo', 'Ngộ tính', 'đột phá dễ hơn'], ['van', 'Khí vận', 'kỳ ngộ, chiến lợi phẩm tốt hơn'], ['cot', 'Căn cốt', 'sinh mệnh và công kích']];
+  return `<dl class="attrs">${A.map(([k, n, d]) => `<div><dt>${n}<small>${d}</small></dt><dd><span class="ab"><i style="width:${S.attr[k] * 10}%"></i></span><b class="num">${S.attr[k]}</b></dd></div>`).join('')}</dl>`;
+}
+function rootKeys() { return S.root.v ? [S.root.v] : S.root.els; }
+const elsHtml = () => `<p class="els">${rootKeys().map(k => `<span class="el ${k}">${TD.EL[k][0]}</span>`).join('')}</p>`;
+
+/* ----- Bảng nổi ----- */
+function openSheet(html, clear) { $('#sheet-box').innerHTML = html; const sh = $('#sheet'); sh.classList.toggle('clear', !!clear); sh.classList.add('on'); $('#sheet-box').scrollTop = 0; sheetOn = true; sheetAt = performance.now(); }
+function closeSheet() { $('#sheet').classList.remove('on'); sheetOn = false; resetArm = false; if (sheetQ.length) { const n = sheetQ.shift(); openSheet(n[0], n[1]); } }
+function queueSheet(html, clear) { if (sheetOn) sheetQ.push([html, clear]); else openSheet(html, clear); }
+function chapterHtml(r) {
+  return `<p class="kick">Đại cảnh giới thứ ${r + 1}</p><h2>${TD.REALMS[r].name}</h2><p>${TD.CHAPTER[r]}</p><p class="d">${r < 9 ? `Thọ nguyên tăng lên ${fmt(TD.lifeMax())} năm. Linh khí hấp thu nhanh gấp 4 lần cảnh giới trước.` : 'Thọ cùng trời đất. Phía trước là Tiên giới, trọng thiên này nối trọng thiên khác.'}</p><button class="seal" data-act="close"><b>Tiếp tục tu hành</b></button>`;
+}
+function offlineSheet(sum) {
+  queueSheet(`<p class="kick">Xuất quan</p><h2>Bế quan ${dur(sum.sec)}</h2><ul class="sum"><li>Tu vi +${fmt(sum.tu)}</li>${sum.stones >= 1 ? `<li>Thu về ${fmt(sum.stones)} linh thạch</li>` : ''}${sum.herb >= 1 ? `<li>Thu về ${fmt(Math.floor(sum.herb))} linh thảo</li>` : ''}${sum.fights ? `<li>Phân thân và khôi lỗi hạ ${fmt(sum.fights)} yêu thú</li>` : ''}${sum.pills ? `<li>Lò đan luyện được ${sum.pills} viên đan</li>` : ''}${sum.mis ? `<li>Đệ tử làm xong ${sum.mis} nhiệm vụ tông môn, xem tin báo ở mục Động phủ</li>` : ''}${sum.ups ? `<li>Tự đột phá ${sum.ups} tiểu cảnh giới, nay là ${TD.stageName(S.stage).full}</li>` : ''}</ul><p class="d">Lúc vắng mặt ngươi quy tức bế quan: vẫn tu luyện, tuổi không tăng.${sum.capped ? ` Mỗi lần tính tối đa ${sum.capH} giờ.` : ''}${sum.bc ? ` Ngươi đã rời ${sum.bc.name} ở tầng ${sum.bc.floor}, đồ đang mang đã về túi.` : ''}</p><button class="seal" data-act="close"><b>Tiếp tục tu hành</b></button>`);
+}
+
+/* ----- Từng mục ----- */
+function vTu() {
+  const t = S.tech, tc = TD.techCost();
+  return `<div class="acts"><button class="seal" data-act="break" id="b-break"><b id="b-break-t">Đột phá</b><small id="b-break-s"></small></button>
+<div class="acts-side"><button class="chip-btn" data-act="pill" data-id="tk" id="b-tk"></button><button class="chip-btn" data-act="pill" data-id="pc" id="b-pc"></button></div></div>
+<div class="chips" id="chips"></div>
+${S.path === 'the' && S.sk.t2 ? '<button class="line" data-act="khotu" id="b-kt"><span id="kt-t"></span><span class="cost" id="kt-s"></span></button>' : ''}
+<article class="card"><header><h3>Công pháp</h3><span class="q${t.tier}">${TD.TIERS[t.tier]} phẩm</span></header>
+<p class="big">${esc(t.name)}</p><p class="d">Tầng ${t.lvl}/9 · tốc độ tu luyện ${mult(TD.techMult())}</p>
+${t.lvl < 9 ? `<button class="line" data-act="tech" data-cost="${tc}"><span>Tham ngộ lên tầng ${t.lvl + 1}</span><span class="cost">${fmt(tc)} linh thạch</span></button>` : '<p class="d">Đã luyện tới viên mãn. Muốn nhanh hơn phải tìm công pháp phẩm cao hơn từ thủ lĩnh các vùng.</p>'}</article>
+<section class="logbox"><h3>Nhật ký tu hành</h3><ol class="log" id="log"></ol></section>`;
+}
+function fightHtml(r) {
+  if (!r) return '<p class="d">Chưa giao chiến. Yêu thú rơi linh thạch, linh thảo, yêu đan, đôi khi cả pháp bảo.</p>';
+  if (r.err) return `<p class="d">${esc(r.err)}</p>`;
+  return `<p class="big ${r.win ? '' : 'bad'}">${r.win ? 'Hạ' : 'Thua'} ${esc(r.name)}</p><p class="d">Mất ${pct(Math.max(0, r.lost))} sinh mệnh${r.loot.length ? ' · ' + r.loot.map(esc).join(' · ') : ''}${r.ki ? ' · Kiếm ý ' + r.ki + ' tầng' : ''}</p>`;
+}
+function vHunt() {
+  const zi = S.zone, z = TD.ZONES[zi], st = TD.stats();
+  const lvl = x => x < 0.15 ? ['dễ', 'q1'] : x < 0.45 ? ['vừa sức', 'q2'] : x < 0.95 ? ['nguy hiểm', 'q4'] : ['quá sức', 'bad'];
+  const [a, ac] = lvl(TD.threat('mob')), [bq, bc] = lvl(TD.threat('boss'));
+  return `<article class="card"><div class="znav"><button class="sm" data-act="zone" data-id="-1" ${zi <= 0 ? 'disabled' : ''} aria-label="Vùng trước">‹</button>
+<div><p class="big">${z.name}</p><p class="d">Hợp với ${TD.stageName(z.st).full} · yêu thú <span class="${ac}">${a}</span></p>${S.path === 'kiem' ? `<p class="d" id="ki-note"></p>` : ''}</div>
+<button class="sm" data-act="zone" data-id="1" ${zi >= S.zoneMax ? 'disabled' : ''} aria-label="Vùng sau">›</button></div></article>
+<div class="vit"><span>Sinh mệnh</span><div class="bar hp"><i id="hp-fill"></i></div><span class="num" id="hp-num"></span></div>
+<div class="acts"><button class="seal" data-act="hunt" id="b-hunt"><b>Săn yêu thú</b><small>Công kích ${fmt(st.atk)} · sinh mệnh ${fmt(st.hp)}</small></button>
+<div class="acts-side"><button class="chip-btn" data-act="auto" id="b-auto"></button><button class="chip-btn" data-act="pill" data-id="hx" id="b-hx"></button></div></div>
+<article class="card" id="fbox">${fightHtml(lastFight)}</article>
+<article class="card"><header><h3>Thủ lĩnh vùng</h3><span class="d num" id="boss-prog"></span></header>
+<p class="big">${z.boss}</p><p class="d">Mức độ: <span class="${bc}">${bq}</span>${S.bossDone[zi] ? ' · đã từng hạ' : ' · hạ lần đầu sẽ mở vùng kế tiếp'}</p>
+<button class="line" data-act="boss" id="b-boss"><span id="boss-t">Khiêu chiến</span><span class="cost" id="boss-s"></span></button></article>
+${S.stage >= 13 ? `<article class="card"><header><h3>Bí cảnh</h3><span class="d num" id="bc-tok"></span></header><p class="d" id="bc-sub"></p>
+<div class="two"><button class="sm" data-act="bcPerks">Bí thuật<small id="bc-jade"></small></button><button class="sm" data-act="bcOpen" id="b-bc"></button></div></article>` : ''}`;
+}
+function vMe() {
+  const r = S.root, g = TD.ROOTS[r.g], st = TD.stats(), keys = rootKeys();
+  const gear = ['w', 'a', 'c'].map(k => {
+    const it = S.gear[k]; if (!it) return rw(SLOT[k], 'Chưa có. Săn yêu thú hoặc ghé phường thị.');
+    const cst = TD.enhCost(k);
+    return rw(`<span class="q${it.rar}">${esc(it.name)}</span>${S.glv[k] ? ' +' + S.glv[k] : ''}`, `${SLOT[k]} · ${TD.RAR[it.rar]} phẩm bậc ${it.tier + 1} · ${SLOT_EFF[k]} +${pct(TD.gearBonus(k))}`,
+      S.glv[k] < 9 ? `<button class="sm" data-act="enh" data-id="${k}" data-cost="${cst.stones}" ${S.mats.ore < cst.ore ? 'data-off="1"' : ''}>Cường hóa<small>${fmt(cst.stones)} · ${cst.ore} khoáng</small></button>` : '');
+  }).join('');
+  const pills = Object.keys(TD.PILLS).filter(k => S.pills[k] > 0 || k === 'hx' || k === 'tk').map(k => rw(`${TD.PILLS[k].name} <span class="d num">×${S.pills[k]}</span>`, TD.PILLS[k].desc, `<button class="sm" data-act="pill" data-id="${k}" ${S.pills[k] > 0 ? '' : 'disabled'}>Dùng</button>`)).join('');
+  return `<article class="card"><header><h3>Linh căn</h3><span class="rg${r.g}">${g.name}</span></header>${elsHtml()}
+<p class="d">Tốc độ tu luyện ${mult(g.mult)}. ${keys.map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p></article>
+${pathCard()}
+${S.stage >= 21 ? '<article class="card" id="pt-box"></article>' : ''}
+<article class="card"><h3>Tư chất</h3>${attrHtml()}</article>
+<article class="card"><header><h3>Pháp bảo</h3><span class="d num">Khoáng thạch ×${Math.floor(S.mats.ore)}</span></header>${gear}</article>
+<article class="card"><h3>Đan dược</h3>${pills}</article>
+<article class="card"><h3>Chỉ số</h3><p class="d">Sinh mệnh ${fmt(st.hp)} · công kích ${fmt(st.atk)} · bạo kích ${pct(st.crit)} · né tránh ${pct(st.dodge)}</p>
+<p class="d">Linh thảo ×${Math.floor(S.mats.herb)} · yêu đan ×${Math.floor(S.mats.core)} · khoáng thạch ×${Math.floor(S.mats.ore)}</p>
+<p class="d">Đã hạ ${fmt(S.stat.wins)} yêu thú · thổ nạp trúng nhịp ${fmt(S.stat.perfect)} lần · tu hành ${dur(S.stat.play)}</p></article>`;
+}
+function vCave() {
+  const rows = Object.keys(TD.CAVE).map(k => {
+    const cv = TD.CAVE[k], L = S.cave[k], cst = TD.caveCost(k), mx = cv.max && L >= cv.max;
+    return rw(`${cv.name} <span class="d num">cấp ${L}</span>`, mx ? cv.desc(L) : `${cv.desc(L)} → ${cv.desc(L + 1)}`, mx ? '' : `<button class="sm" data-act="up" data-id="${k}" data-cost="${cst}">Nâng<small>${fmt(cst)}</small></button>`);
+  }).join('');
+  const rec = TD.RECIPES.map(rc => {
+    if (rc.need && !(S.path && S.sk[rc.need])) return '';
+    const ok = S.cave.dl >= rc.lv;
+    return rw(`${TD.PILLS[rc.id].name} <span class="d num">×${S.pills[rc.id]}</span>`, ok ? `${rc.herb} linh thảo${rc.core ? ' · ' + rc.core + ' yêu đan' : ''}` : `Cần Đan Lô cấp ${rc.lv}`, `<button class="sm" data-act="craft" data-id="${rc.id}" data-h="${rc.herb}" data-c="${rc.core}" ${ok ? '' : 'data-off="1"'}>Luyện</button>`);
+  }).join('');
+  return `${S.stage >= 29 ? '<article class="card" id="tm-box"></article>' : ''}${S.stage >= 17 ? '<article class="card" id="mh-box"></article>' : ''}<article class="card"><h3>Công trình</h3>${rows}</article>
+<article class="card"><header><h3>Luyện đan</h3><span class="d">${S.cave.dl ? 'Thành đan ' + pct(TD.alchChance()) : 'Chưa có Đan Lô'}</span></header>
+<p class="d">Linh thảo <b class="num" id="m-herb"></b> · yêu đan <b class="num" id="m-core"></b></p>${rec}</article>`;
+}
+function vMk() {
+  const m = S.market;
+  const pills = Object.keys(TD.PILLS).filter(k => m.stock[k] > 0 || k === 'hx' || k === 'tk' || k === 'pc').map(k => {
+    const p = TD.price(k), n = m.stock[k] || 0, sp = TD.sellPrice(k);
+    return rw(`${TD.PILLS[k].name} <span class="d num">còn ${n}${sp ? ' · ngươi có ' + S.pills[k] : ''}</span>`, TD.PILLS[k].desc, `<div class="two">${sp ? `<button class="sm" data-act="sell" data-id="${k}" ${S.pills[k] > 0 ? '' : 'disabled'}>Bán<small>${fmt(sp)}</small></button>` : ''}<button class="sm" data-act="buy" data-id="${k}" data-cost="${p}" ${n > 0 ? '' : 'data-off="1"'}>Mua<small>${fmt(p)}</small></button></div>`);
+  }).join('');
+  const gear = m.gear.length ? m.gear.map((it, i) => {
+    const cur = S.gear[it.slot], better = !cur || TD.itemBonus(it) > TD.itemBonus(cur), p = TD.gearPrice(it);
+    return rw(`<span class="q${it.rar}">${esc(it.name)}</span>`, `${SLOT[it.slot]} · ${TD.RAR[it.rar]} phẩm bậc ${it.tier + 1} · ${SLOT_EFF[it.slot]} +${pct(TD.itemBonus(it))}${cur ? ' (đang dùng +' + pct(TD.itemBonus(cur)) + ')' : ''}`,
+      `<button class="sm" data-act="buyg" data-id="${i}" data-cost="${p}" ${better ? '' : 'data-off="1"'}>${better ? 'Mua' : 'Yếu hơn'}<small>${fmt(p)}</small></button>`);
+  }).join('') : '<p class="d">Sạp pháp bảo đã bán hết.</p>';
+  const tech = m.tech != null && m.tech > S.tech.tier ? `<article class="card"><h3>Công pháp</h3>${rw(`<span class="q${m.tech}">Ngọc giản ${TD.TIERS[m.tech]} phẩm</span>`, `Tốc độ tu luyện ${mult(TD.TIER_MULT[m.tech])}, đang dùng ${mult(TD.TIER_MULT[S.tech.tier])}`, `<button class="sm" data-act="buyt" data-cost="${TD.techPrice(m.tech)}">Mua<small>${fmt(TD.techPrice(m.tech))}</small></button>`)}</article>` : '';
+  return `<p class="d">Phường thị của tán tu. Hàng mới về sau <b class="num" id="mk-t"></b>.</p><article class="card"><h3>Đan dược</h3>${pills}</article><article class="card"><h3>Pháp bảo</h3>${gear}</article>${tech}`;
+}
+const VIEWS = {tu: vTu, hunt: vHunt, me: vMe, cave: vCave, mk: vMk};
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([id, name, need]) => `<button role="tab" data-act="tab" data-id="${id}" id="tab-${id}" aria-selected="${tab === id}" class="${S.stage < need ? 'lock' : ''}"><svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg><span>${name}</span></button>`).join('');
+}
+function draw() { $('#app').classList.toggle('big', tab === 'tu'); $('#view').innerHTML = VIEWS[tab](); chipsSeen = ''; refresh(); }
+
+/* ----- Cập nhật số liệu mỗi nhịp, không dựng lại nút bấm ----- */
+function refresh() {
+  if (!S || !S.created) return;
+  const st = TD.stageInfo(S.stage), nm = TD.stageName(S.stage), rate = TD.rate(), b = TD.breakInfo();
+  setT('#h-age', (tab === 'tu' ? '' : nm.full + ' · ') + (st.r < 9 ? `${Math.floor(S.age)} / ${fmt(TD.lifeMax())} tuổi` : `${fmt(Math.floor(S.age))} tuổi`));
+  $('#realm').classList.toggle('long', nm.realm.length > 8);
+  setT('#h-stones', fmt(Math.floor(S.stones)));
+  setT('#r-name', nm.realm); setT('#r-sub', nm.sub);
+  const p = Math.min(1, S.tu / st.need);
+  $('#tu-fill').style.width = (p * 100).toFixed(1) + '%'; $('#tu-bar').classList.toggle('full', p >= 1);
+  setT('#tu-num', `Tu vi ${fmt(S.tu)} / ${fmt(st.need)}`); setT('#tu-rate', `+${fmt(rate)}/giây`);
+  const sk = Scene.streak;
+  setT('#hint', sk >= 2 ? `Thổ nạp liên hoàn ×${sk}` : '');
+  Scene.cue = (coach.on && coach.step === 0) || S.stat.perfect < 5 || (kiepOn && !S.flags.guard);   // mấy lần đầu hiện chữ «Chạm!» đúng nhịp cho dễ bắt
+  refreshQuest();
+  const tt = $('#tab-tu'); if (tt) tt.classList.toggle('dot', b.ready && tab !== 'tu');
+  const tc = $('#tab-cave'); if (tc) tc.classList.toggle('dot', S.stage >= 17 && tab !== 'cave' && (!!S.mh.cand || S.mh.list.some(d => d.hurt > 0) || (S.stage >= 29 && !S.tm.on)));
+  const th = $('#tab-hunt'); if (th) th.classList.toggle('dot', S.stage >= 13 && tab !== 'hunt' && (!!S.bc.run || S.bc.tok >= TD.bcInfo().max));
+  const tm = $('#tab-me'), pi = S.stage >= 9 ? TD.pathInfo() : null; if (tm) tm.classList.toggle('dot', tab !== 'me' && ((S.stage >= 9 && (!pi || pi.skills.some(x => x.can))) || (S.stage >= 21 && S.pt.ch >= 3)));
+  if (tab === 'tu') {
+    const bb = $('#b-break');
+    if (bb) {
+      bb.disabled = !b.ready || busy; bb.classList.toggle('ready', b.ready && !busy);
+      setT('#b-break-t', b.type === 'kiep' ? (S.stage >= TD.LAST ? 'Phi thăng' : 'Độ thiên kiếp') : b.major ? 'Đột phá đại cảnh giới' : 'Đột phá');
+      setT('#b-break-s', busy ? 'Đang xung quan, chạm theo nhịp' : b.ready ? `${b.next.full} · ${b.type === 'kiep' ? b.strikes + ' đạo lôi kiếp' : 'tỷ lệ ' + pct(b.chance) + (b.chance < 1 ? ', xung quan thêm tới 18%' : '')}` : `Tới ${b.next.full} còn ${dur((st.need - S.tu) / rate)}`);
+      const tk = $('#b-tk'), pc = $('#b-pc');
+      setT(tk, `Tụ Khí Đan ×${S.pills.tk}`); tk.disabled = S.pills.tk < 1;
+      setT(pc, S.pcReady ? 'Phá Cảnh Đan: đã uống' : `Phá Cảnh Đan ×${S.pills.pc}`); pc.disabled = S.pills.pc < 1 || S.pcReady;
+      const ch = [];
+      if (TD.expired()) ch.push('<span class="chip b">Thọ nguyên cạn: tu luyện −30%</span>');
+      for (const f of S.buffs) ch.push(`<span class="chip g">${esc(f.name)} ${mult(f.mult)} · ${Math.ceil(f.left)} giây</span>`);
+      if (S.pcReady) ch.push('<span class="chip g">Dược lực Phá Cảnh Đan</span>');
+      if (S.insight > 0) ch.push(`<span class="chip g">Minh ngộ +${S.insight}%</span>`);
+      if (S.insight < 0) ch.push(`<span class="chip b">Tâm ma ${S.insight}%</span>`);
+      if (S.pity > 0) ch.push(`<span class="chip">Rút kinh nghiệm ${S.pity} lần thất bại</span>`);
+      if (S.tox >= 1) ch.push(`<span class="chip${S.tox >= 60 ? ' b' : ''}">Đan độc ${Math.round(S.tox)}%</span>`);
+      if (S.autoMinor) ch.push('<span class="chip">Tự đột phá tiểu cảnh giới</span>');
+      if (S.path === 'kiem') ch.push(`<span class="chip g">Kiếm ý ${TD.kiNow()}/${TD.kiCap()} tầng · tu luyện +${2 * TD.kiNow()}%</span>`);
+      if (S.path === 'the' && S.sk.t4 && TD.loiVan()) ch.push(`<span class="chip g">Lôi văn ×${TD.loiVan()}</span>`);
+      if (S.path === 'dan' && S.sk.d4) ch.push(`<span class="chip g">Bồi nguyên ${Math.min(S.boiNguyen, 10 * S.sk.d4)}/${10 * S.sk.d4}</span>`);
+      const kt = $('#b-kt'); if (kt) { setT('#kt-t', !S.khotu ? 'Khổ tu: tắt' : S.ktRest ? 'Khổ tu: đang dưỡng sức' : 'Khổ tu: đang bật'); setT('#kt-s', !S.khotu ? `bật để tu luyện +${20 * S.sk.t2}%` : S.ktRest ? `sinh mệnh ${pct(S.hpf)}, lên 90% sẽ tu tiếp` : `+${20 * S.sk.t2}% tu luyện · hao 1% sinh mệnh mỗi giây`); }
+      const html = ch.join(''); if (html !== chipsSeen) { chipsSeen = html; $('#chips').innerHTML = html; }
+      const lg = $('#log');
+      if (lg && (logSeen !== S.logN || !lg.childElementCount)) { logSeen = S.logN; lg.innerHTML = S.log.slice(-40).reverse().map(l => `<li class="${l.k}"><time>${l.a} tuổi</time><span>${esc(l.x)}</span></li>`).join(''); }
+    }
+  } else if (tab === 'hunt') {
+    const hf = $('#hp-fill');
+    if (hf) {
+      hf.style.width = (S.hpf * 100).toFixed(1) + '%'; setT('#hp-num', pct(S.hpf));
+      if (S.path === 'kiem') { const cz = TD.kiCapAt(S.zone), cap = TD.kiCap(); setT('#ki-note', `Kiếm ý ${TD.kiNow()}/${cap} tầng · ${cz >= cap ? 'vùng này mài được trọn vẹn' : cz ? 'yêu thú hơi yếu, chỉ mài tới ' + cz + ' tầng' : 'yêu thú quá yếu, không mài được kiếm'}`); }
+      $('#b-hunt').disabled = S.hpf < 0.1 || !!S.bc.run;
+      if (S.stage >= 13 && $('#b-bc')) {
+        const bi = TD.bcInfo(), mm = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+        setT('#bc-tok', bi.run ? `đang ở tầng ${bi.run.floor}/${bi.run.floors}` : `lệnh bài ${bi.tok}/${bi.max}${bi.next ? ' · lệnh kế ' + mm(bi.next) : ''}`);
+        setT('#bc-sub', bi.runs ? `Sâu nhất tầng ${bi.best} · đã đi ${bi.runs} chuyến${bi.clears ? ', thông ' + bi.clears + ' lần' : ''}.` : 'Mỗi chuyến tốn một lệnh bài. Càng xuống sâu càng lời, gục thì rơi mất nửa đồ đang mang.');
+        setT('#bc-jade', `cổ ngọc ${bi.jade}`); setT('#b-bc', bi.run ? `Tiếp tục tầng ${bi.run.floor}` : 'Vào bí cảnh'); $('#b-bc').disabled = !bi.run && bi.tok < 1;
+      }
+      setT('#b-auto', S.autoHunt ? (S.resting ? 'Tự săn: đang dưỡng thương' : 'Tự săn: bật') : 'Tự săn: tắt');
+      const hx = $('#b-hx'); setT(hx, `Hồi Xuân Đan ×${S.pills.hx}`); hx.disabled = S.pills.hx < 1 || S.hpf >= 0.999;
+      const k = S.kills[S.zone] || 0, done = !!S.bossDone[S.zone], avail = done || k >= TD.BOSS_KILLS, bb = $('#b-boss');
+      setT('#boss-prog', done ? 'đã hạ' : `${Math.min(k, TD.BOSS_KILLS)}/${TD.BOSS_KILLS} yêu thú`);
+      bb.disabled = !avail || S.bossCd > 0 || S.hpf < 0.1;
+      setT('#boss-t', avail ? 'Khiêu chiến' : 'Chưa lộ diện');
+      setT('#boss-s', S.bossCd > 0 ? `${Math.ceil(S.bossCd)} giây nữa` : avail ? '' : `hạ thêm ${TD.BOSS_KILLS - k} yêu thú`);
+    }
+  } else if (tab === 'me') {
+    const pb = $('#pt-box'); if (pb) { const h = ptHtml(); if (pb._h !== h) { pb._h = h; pb.innerHTML = h; } }
+  } else if (tab === 'cave') {
+    setT('#m-herb', '×' + Math.floor(S.mats.herb)); setT('#m-core', '×' + Math.floor(S.mats.core));
+    const mb = $('#mh-box'); if (mb) { const h = mhHtml(); if (mb._h !== h) { mb._h = h; mb.innerHTML = h; } }
+    const tb = $('#tm-box'); if (tb) { const h = tmHtml(); if (tb._h !== h) { tb._h = h; tb.innerHTML = h; } }
+    document.querySelectorAll('#view [data-h]').forEach(el => { el.disabled = el.dataset.off === '1' || S.mats.herb < +el.dataset.h || S.mats.core < +el.dataset.c; });
+  } else if (tab === 'mk') {
+    const t = Math.max(0, Math.ceil(S.market.t)); setT('#mk-t', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+  }
+  document.querySelectorAll('#view [data-cost]').forEach(el => { el.disabled = el.dataset.off === '1' || S.stones < +el.dataset.cost; });
+}
+
+/* ----- Đột phá, thiên kiếp, kỳ ngộ ----- */
+function onAdvance(r) {
+  Scene.setRealm(r.r); renderTabs();
+  if (r.major) { openSheet(chapterHtml(r.r)); if (r.r === 1 && !S.path) queueSheet(pathHtml()); unlockSheet(S.stage); save(); cloudPush(true); } else unlockSheet(S.stage);
+}
+const UNLOCK = {
+  1: ['hunt', 'Mở mục Lịch luyện', ['Săn yêu thú lấy linh thạch, linh thảo, yêu đan, khoáng thạch, đôi khi cả pháp bảo.', 'Mỗi trận hao sinh mệnh. Sinh mệnh tự hồi dần, hoặc uống Hồi Xuân Đan để hồi ngay.', 'Hạ đủ 8 yêu thú thì thủ lĩnh vùng lộ diện. Hạ thủ lĩnh để mở vùng mới.']],
+  3: ['cave', 'Mở mục Động phủ', ['Tụ Linh Trận tăng tốc độ tu luyện, nên nâng trước tiên.', 'Linh Điền và Linh Mạch tự sinh linh thảo, linh thạch, kể cả khi ngươi vắng mặt.', 'Đan Lô để luyện đan từ nguyên liệu săn được.']],
+  29: ['cave', 'Mở Tông môn', ['Ở đầu mục Động phủ có thêm Tông môn. Khai tông tốn linh thạch, tên do ngươi đặt.', 'Môn nhân tự tìm tới và cống nạp. Điện đường xây bằng linh thạch và khoáng thạch.', 'Bảng nhiệm vụ có ba việc dễ, vừa, khó: phái đệ tử đi, việc thành thì được danh vọng và đồ.', 'Danh vọng đủ thì tông môn lên hạng: điện đường xây cao hơn, môn nhân đông hơn, thêm chỗ cho đệ tử.']],
+  21: ['me', 'Mở Pháp tắc', ['Ở mục Nhân vật có thêm Pháp tắc: Canh Kim, Sinh Mộc, Nhu Thủy, Liệt Hỏa, Hậu Thổ.', 'Mỗi buổi ngộ đạo tốn một phần đạo tâm và là tám vòng nhịp trên tranh. Mỗi pháp tắc có nhịp riêng: trúng càng nhiều, cảm ngộ càng sâu.', 'Chọn một pháp tắc làm chủ tu: nó phát huy trọn vẹn, các pháp tắc khác chỉ còn một nửa. Đổi chủ tu được, mỗi lần cách nhau 3 phút.']],
+  17: ['cave', 'Mở Môn hạ', ['Nguyên Anh xuất khiếu thành phân thân: chọn cho nó song tu, thế thân lịch luyện hoặc canh lò.', 'Mở hội thu đồ ở mục Động phủ: mỗi lần ba người tới cầu đạo, chọn một. Xem linh căn, tính nết và sở trường.', 'Giao cho mỗi đệ tử một việc. Vắng mặt chúng vẫn làm, và lớn dần theo thời gian.']],
+  13: ['hunt', 'Mở Bí cảnh', ['Ở mục Lịch luyện có thêm Bí cảnh. Mỗi chuyến tốn một lệnh bài, 15 phút hồi một lệnh, trữ được 3.', 'Chín tầng, mỗi tầng chọn một cửa: kẻ canh giữ, rương báu, cấm chế, linh tuyền hay cổ bia. Xong mỗi tầng chọn xuống tiếp hoặc mang đồ về.', 'Trong bí cảnh sinh mệnh không tự hồi. Gục thì rơi mất nửa đồ đang mang.', 'Cổ ngọc mang về đổi lấy bí thuật: lợi ích vĩnh viễn chỉ bí cảnh mới có.']],
+  5: ['mk', 'Mở mục Phường thị', ['Bán đan dược và pháp bảo, 5 phút đổi hàng một lần.', 'Pháp bảo chỉ mua được khi mạnh hơn món đang dùng.', 'Phá Cảnh Đan thêm 20% tỷ lệ đột phá, nên để dành cho đại cảnh giới.']]};
+function unlockSheet(stage) {
+  const u = UNLOCK[stage]; if (!u) return;
+  queueSheet(`<p class="kick">Tính năng mới</p><h2>${u[1]}</h2><ul class="sum">${u[2].map(x => `<li>${x}</li>`).join('')}</ul><div class="opts"><button class="seal" data-act="goTab" data-id="${u[0]}"><b>Tới xem</b></button><button class="line c" data-act="close">Để sau</button></div>`);
+}
+
+/* ----- Mục tiêu nhập môn, hướng dẫn lúc đầu, cẩm nang ----- */
+function refreshQuest() {
+  const el = $('#quest'), q = TD.questInfo(); if (!q) { el.hidden = true; return; }
+  el.hidden = false; el.classList.toggle('done', q.done);
+  setT('#q-k', `Nhập môn ${q.i + 1}/${q.total}`); setT('#q-t', q.goal); setT('#q-p', q.done ? 'Nhận thưởng' : q.lock ? 'chưa mở' : `${q.cur}/${q.n}`);
+}
+function questSheet() {
+  const q = TD.questInfo(); if (!q) return closeSheet();
+  const tabName = (TABS.find(x => x[0] === q.tab) || [])[1] || '';
+  openSheet(`<p class="kick">Nhập môn ${q.i + 1}/${q.total}</p><h2>${q.t}</h2><p>${q.how}</p>
+${rw('Mục tiêu: ' + q.goal, `Tiến độ ${q.cur}/${q.n} · thưởng ${q.reward}`)}
+${q.lock ? `<p class="d">Mục ${tabName} mở khi đạt ${q.lock}. Cứ tu luyện tiếp, tới nơi sẽ làm được.</p>` : ''}
+<div class="opts">${q.done ? '<button class="seal" data-act="qclaim"><b>Nhận thưởng</b></button>' : q.lock || (q.tab === tab && !q.sel) ? '' : `<button class="seal" data-act="qgo"><b>${q.tab === tab ? 'Chỉ cho ta' : 'Tới mục ' + tabName}</b></button>`}<button class="line c" data-act="close">Đóng</button></div>`);
+}
+const COACH = [
+  {sel: '#scene', wait: true, txt: 'Đây là ngươi, đang ngồi thổ nạp trên đỉnh núi. Vòng sáng trắng nở ra rồi thu vào theo hơi thở. Hãy chạm vào tranh đúng lúc nó chạm vòng vàng bên ngoài, khi ấy hiện chữ «Chạm!».'},
+  {sel: '.prog', txt: 'Trúng nhịp rồi đó. Thanh tu vi này tự đầy dần theo thời gian, thổ nạp chỉ giúp nhanh hơn. Đầy thanh thì đột phá lên tầng kế tiếp.'},
+  {sel: '#quest', txt: 'Dòng Mục tiêu dẫn ngươi qua từng tính năng và có thưởng. Chạm vào đó để xem cách làm. Nút hình quyển sách ở góc trên là Cẩm nang, giải thích mọi cơ chế.'}];
+function coachShow() {
+  const st = COACH[coach.step]; if (!st) return coachEnd();
+  const el = $(st.sel); if (!el || el.hidden) { coach.step++; return coachShow(); }
+  coach.on = true; $('#coach').hidden = false; Scene.cue = coach.step === 0;
+  const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(W, r.right), b = Math.min(H, r.bottom);
+  $('#coach-dim').style.clipPath = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${l}px ${t}px, ${l}px ${b}px, ${rt}px ${b}px, ${rt}px ${t}px, ${l}px ${t}px)`;
+  const ring = $('#coach-ring'); ring.style.left = l + 'px'; ring.style.top = t + 'px'; ring.style.width = (rt - l) + 'px'; ring.style.height = (b - t) + 'px';
+  const tip = $('#coach-tip'); $('#coach-txt').textContent = st.txt;
+  if (H - b > 190) { tip.style.top = (b + 12) + 'px'; tip.style.bottom = 'auto'; } else { tip.style.bottom = (H - t + 12) + 'px'; tip.style.top = 'auto'; }
+  const nx = $('#coach-next'); nx.hidden = !!st.wait; nx.textContent = coach.step === COACH.length - 1 ? 'Bắt đầu' : 'Tiếp';
+  $('#coach-n').textContent = `${coach.step + 1}/${COACH.length}`;
+  if (st.wait) setTimeout(() => { if (coach.on && coach.step === 0) $('#coach-next').hidden = false; }, 12000);
+}
+function coachEnd() { coach.on = false; Scene.cue = false; $('#coach').hidden = true; if (S) { S.tut = 1; save(); } }
+function helpHtml() {
+  const sec = (t, a) => `<details><summary>${t}</summary><ul>${a.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+  return `<h2>Cẩm nang</h2><p class="d">Chạm vào từng mục để mở. Các con số ở đây lấy đúng từ cách game tính.</p><div class="hb">` +
+  sec('Tu luyện và thổ nạp', [
+    'Tu vi tự tăng mỗi giây, không cần làm gì. Đầy thanh thì đột phá.',
+    'Tốc độ = cảnh giới × linh căn × công pháp × Tụ Linh Trận × linh bội. Mỗi đại cảnh giới hấp thu nhanh gấp 4 lần cảnh giới trước.',
+    'Thổ nạp: vòng sáng nở ra rồi thu vào, mỗi nhịp 3,2 giây. Chạm đúng lúc nó chạm vòng vàng thì được lượng tu vi bằng 1,5 giây tu luyện.',
+    'Trúng nhịp liên tiếp: mỗi lần thêm 10%, tối đa gấp đôi. Bỏ lỡ quá hai nhịp hoặc chạm lệch hẳn thì chuỗi về 0.',
+    'Chạm lúc khác chỉ được 0,15 giây tu luyện.']) +
+  sec('Đột phá và thiên kiếp', [
+    'Tiểu cảnh giới: tỷ lệ 90%. Trúc Cơ: 60%. Mỗi điểm ngộ tính trên 5 thêm 2%, dưới 5 bớt 2%.',
+    'Xung quan: bấm Đột phá thì ba vòng sáng lần lượt thu về. Chạm đúng lúc mỗi vòng chạm vòng vàng: trúng nhịp thêm 4% tỷ lệ, hoàn mỹ thêm 6%. Mỗi vòng chỉ tính lần chạm đầu, chạm vội là hỏng vòng ấy. Tự đột phá thì không có phần này.',
+    'Thất bại: hao lượng tu vi bằng 25% thanh và 30% sinh mệnh, nhưng lần sau thêm 8% tỷ lệ.',
+    'Phá Cảnh Đan: thêm 20% cho lần đột phá kế tiếp.',
+    'Thanh đầy rồi tu vi vẫn tích tiếp, tối đa gấp đôi thanh. Phần dư mang sang tầng sau, tối đa nửa thanh mới.',
+    'Từ Kim Đan, đại cảnh giới phải độ thiên kiếp: 3 đạo lôi, mỗi cảnh giới sau thêm 1 đạo, tối đa 9. Sinh mệnh về 0 là thất bại, hao 30% thanh tu vi; mỗi lần thất bại làm lôi lần sau nhẹ đi 6%.',
+    'Đỡ lôi: trước mỗi đạo có vòng lôi quang thu về, chạm đúng lúc nó chạm vòng vàng. Trúng nhịp chỉ chịu 60% sát thương, hoàn mỹ 30%, hụt nhịp 125%.',
+    'Giữa hai đạo lôi uống được 1 viên Hồi Xuân Đan. Đỡ lôi đúng nhịp và hộ giáp tốt là cách chắc nhất để qua kiếp.']) +
+  sec('Đạo lộ', [
+    'Lên Trúc Cơ thì chọn một trong bốn đạo. Đổi đạo về sau tốn linh thạch và phải học lại tâm pháp.',
+    ...Object.keys(TD.PATHS).map(k => `${TD.PATHS[k].name}, ${TD.PATHS[k].motto.toLowerCase()}. ${TD.PATHS[k].innate} ${TD.PATHS[k].more || ''} ${TD.PATHS[k].fit}`),
+    'Đạo điểm: mỗi tiểu cảnh giới từ Trúc Cơ cho 1 điểm, mỗi đại cảnh giới thêm 1. Mỗi tâm pháp 3 bậc, mỗi bậc 1 điểm. Tầng hai mở ở Kim Đan, tầng ba ở Nguyên Anh.',
+    'Tẩy tâm pháp trả lại toàn bộ điểm, tốn ít linh thạch. Điểm chưa dùng không uổng: mỗi điểm +2% tốc độ tu luyện.',
+    'Mỗi đạo có hình tướng riêng trên tranh: phi kiếm, đan lô, hỏa quang, phù lục.']) +
+  sec('Linh căn và tư chất', [
+    'Tốc độ tu luyện theo linh căn: ' + TD.ROOTS.map(r => `${r.name} ×${String(r.mult).replace('.', ',')}`).join(', ') + '.',
+    'Mỗi hành trong linh căn cho một lợi thế. ' + ['kim', 'moc', 'thuy', 'hoa', 'tho', 'loi', 'bang', 'phong'].map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ') + '. Ít hành thì tu nhanh, nhiều hành thì nhiều lợi thế.',
+    'Ngộ tính: tỷ lệ đột phá và kết quả vài kỳ ngộ. Khí vận: kỳ ngộ, tỷ lệ rơi pháp bảo và phẩm của nó. Căn cốt: mỗi điểm 5% sinh mệnh và công kích.',
+    'Tẩy Tủy Đan (hiếm, ở phường thị) hoặc kỳ ngộ Tẩy tủy linh trì nâng linh căn một bậc.']) +
+  sec('Thọ nguyên', [
+    'Tuổi chỉ tăng khi ngươi đang mở game. Lúc vắng mặt tuổi đứng yên.',
+    'Thọ nguyên: Luyện Khí 100, Trúc Cơ 200, Kim Đan 500, Nguyên Anh 1.000, Hóa Thần 2.000, Luyện Hư 3.500, Hợp Thể 5.000, Đại Thừa 8.000, Độ Kiếp 10.000 năm.',
+    'Hết thọ nguyên không chết, nhưng tu luyện chậm 30% và công kích giảm 20% cho tới khi lên đại cảnh giới mới.',
+    'Diên Thọ Đan thêm 10% thọ nguyên, mỗi đại cảnh giới uống được 3 viên.']) +
+  sec('Lịch luyện và thủ lĩnh', [
+    'Mỗi vùng ghi cảnh giới phù hợp và mức độ: dễ, vừa sức, nguy hiểm, quá sức. Vùng cao cho nhiều linh thạch hơn và pháp bảo bậc cao hơn.',
+    'Sinh mệnh hồi 0,8% mỗi giây. Thua thì còn 5% sinh mệnh, không mất gì khác.',
+    'Mỗi trận thắng: linh thạch, khoảng 45% ra linh thảo, 18% yêu đan, 12% khoáng thạch, 5% pháp bảo.',
+    'Hạ 8 yêu thú để dụ thủ lĩnh. Hạ lần đầu: mở vùng kế, chắc chắn có pháp bảo từ Bảo phẩm trở lên. Đánh lại được sau 60 giây.',
+    'Thủ lĩnh Đầm Lôi Trạch, Hàn Băng Uyên, Khe Nứt Hư Không, Biển Cửu U lần lượt giữ công pháp Huyền, Địa, Thiên, Tiên phẩm.']) +
+  sec('Pháp bảo', [
+    'Ba ô: vũ khí (công kích), hộ giáp (sinh mệnh), linh bội (tốc độ tu luyện, thêm chút bạo kích).',
+    'Phẩm từ thấp tới cao: Phàm, Linh, Bảo, Địa, Thiên. Bậc theo đại cảnh giới của vùng rơi ra nó.',
+    'Món mạnh hơn tự trang bị, món cũ và món yếu hơn tự bán lấy linh thạch.',
+    'Cường hóa: mỗi cấp thêm 10% chỉ số của món, tối đa +9. Cấp cường hóa thuộc về ô, đổi món không mất.']) +
+  sec('Đan dược và luyện đan', [
+    ...Object.keys(TD.PILLS).map(k => `${TD.PILLS[k].name}: ${TD.PILLS[k].desc.charAt(0).toLowerCase() + TD.PILLS[k].desc.slice(1)}.`),
+    'Đan độc: mỗi viên Tụ Khí Đan thêm 12%, viên sau yếu đi đúng bằng mức đan độc, từ 90% thì không uống được nữa. Tan 10% mỗi phút.',
+    'Luyện đan cần Đan Lô: thành đan 65% ở cấp 1, mỗi cấp thêm 5%, tối đa 95%. Hỏng thì mất nguyên liệu.']) +
+  sec('Động phủ', [
+    'Tụ Linh Trận: mỗi cấp +12% tốc độ tu luyện.',
+    'Linh Điền: mỗi cấp 0,4 linh thảo một phút. Linh Mạch: sinh linh thạch, tăng theo cấp và theo cảnh giới của ngươi.',
+    'Đan Lô: cấp 1 luyện Hồi Xuân Đan và Tụ Khí Đan, cấp 2 Phá Cảnh Đan, cấp 4 Diên Thọ Đan.']) +
+  sec('Phường thị và kỳ ngộ', [
+    'Phường thị đổi hàng 5 phút một lần, giá theo cảnh giới của ngươi. Thỉnh thoảng có Diên Thọ Đan, Tẩy Tủy Đan và ngọc giản công pháp.',
+    'Kỳ ngộ đến mỗi 80 tới 160 giây lúc đang chơi. Dòng chữ nhỏ dưới mỗi lựa chọn cho biết rủi ro.']) +
+  sec('Bí cảnh', [
+    'Mở khi kết Kim Đan, nằm ở mục Lịch luyện. Mỗi chuyến tốn một lệnh bài; 15 phút hồi một lệnh, trữ được 3, vắng mặt cũng hồi.',
+    'Mỗi lần có hai bí cảnh đang mở để chọn: Kiếm Trủng nhiều pháp bảo, Dược Viên nhiều nguyên liệu và đan, Lôi Trì nhiều tu vi nhưng cấm chế đau hơn, Cổ Tu Động Phủ nhiều linh thạch và cổ ngọc nhưng lắm rương giả.',
+    'Chín tầng, mỗi tầng chọn một cửa. Tầng 3 và tầng 6 là ải: chỉ có một cửa, phải thắng kẻ trấn giữ mới xuống tiếp được. Kẻ canh giữ mạnh dần theo tầng; cửa có ghi mức độ để ngươi lượng sức. Cửa bị sương che thì không biết bên trong, bù lại đồ nhiều hơn một phần tư.',
+    'Cấm chế phá bằng nhịp chạm: ba vòng sáng, mỗi nhịp trúng bớt 30% sát thương và thêm chiến lợi phẩm, lại được tu vi.',
+    'Trong bí cảnh sinh mệnh không tự hồi, mỗi chuyến chỉ uống được 2 viên Hồi Xuân Đan. Xong mỗi tầng được chọn xuống tiếp hoặc mang đồ về. Gục thì rơi mất nửa đồ đang mang; tu vi đã ngộ thì không mất.',
+    'Từ tầng 3 rương có thể có cổ ngọc, từ tầng 6 rương nào cũng có; kẻ canh giữ tinh anh luôn có. Lần đầu tới tầng 3, 6, 9 được thưởng thêm. Tầng 9 có kẻ trấn giữ: thắng là thông bí cảnh.',
+    'Cổ ngọc đổi bí thuật ở thẻ Bí cảnh: tu luyện, công kích, sinh mệnh, chiến lợi phẩm, Thiên Nhãn (nhìn thấu sương, thêm cửa thứ ba) và lệnh bài.']) +
+  sec('Môn hạ', [
+    'Mở khi thành Nguyên Anh, nằm ở đầu mục Động phủ.',
+    'Phân thân của ngươi chọn một trong ba việc: song tu (tu luyện +15%), thế thân lịch luyện (tự săn ở vùng đang chọn, không hao sinh mệnh của ngươi) hoặc canh lò (tự luyện và tự đưa ngươi uống Tụ Khí Đan).',
+    'Thu đồ: mở hội tốn linh thạch, ba người tới cầu đạo, chọn một. Linh căn càng tốt lên cấp càng nhanh. Sở trường là việc người ấy làm giỏi gấp rưỡi. Tính nết thì có cái được cái mất.',
+    'Số đệ tử: 2 ở Nguyên Anh sơ kỳ, 3 từ hậu kỳ, rồi mỗi đại cảnh giới thêm 1, tối đa 6.',
+    'Việc: canh linh điền, trấn linh mạch, lịch luyện (lời nhất nhưng có thể bị thương phải nghỉ 5 phút, cho Hồi Xuân Đan thì khỏi ngay), canh đan lô, hộ pháp (lôi kiếp nhẹ đi, trong bí cảnh ngươi mạnh hơn, tính hai người giỏi nhất, tối đa 20%), bế quan (lên cấp nhanh gấp ba).',
+    'Đệ tử lên cấp theo thời gian, trần cấp theo cảnh giới của ngươi: 10 ở Nguyên Anh, mỗi đại cảnh giới thêm 5. Truyền công chỉ điểm thì ngươi hao tu vi bằng một phút tu luyện, đệ tử được bằng mười phút.',
+    'Đệ tử thỉnh thoảng tới cầu chỉ điểm, gây chuyện hoặc dâng lễ vật. Cách ngươi xử sẽ để lại dấu trên chúng.']) +
+  sec('Pháp tắc', [
+    'Mở khi lên Hóa Thần, nằm ở mục Nhân vật. Năm pháp tắc: Canh Kim (công kích), Sinh Mộc (hồi phục, linh điền), Nhu Thủy (đan dược), Liệt Hỏa (tốc độ tu luyện), Hậu Thổ (sinh mệnh, lôi kiếp).',
+    'Ngộ đạo: mỗi buổi tốn một phần đạo tâm (10 phút hồi một phần, trữ được 3, vắng mặt cũng hồi) và là tám vòng nhịp trên tranh. Trúng một nhịp được 1 điểm cảm ngộ, hoàn mỹ được 2. Ngộ tính cao thì được nhiều hơn.',
+    'Mỗi pháp tắc một nhịp: Canh Kim đều và gấp, Sinh Mộc chậm rồi nhanh dần, Nhu Thủy dài ngắn xen kẽ, Liệt Hỏa từng chùm ba nhịp dồn, Hậu Thổ chậm và nặng.',
+    'Pháp tắc hợp linh căn của ngươi thì điểm cảm ngộ nhân rưỡi.',
+    'Chủ tu: pháp tắc được chọn làm chủ tu phát huy trọn vẹn, tự thấm thêm chút cảm ngộ theo thời gian và dùng được ngộ cảnh ở tầng 3, 6, 9. Các pháp tắc khác chỉ còn một nửa và không dùng được ngộ cảnh.',
+    'Đổi chủ tu không tốn gì nhưng mỗi lần phải cách nhau 3 phút. Ví dụ: Hậu Thổ trước khi độ kiếp, Canh Kim khi vào bí cảnh, Liệt Hỏa lúc bế quan.']) +
+  sec('Tông môn', [
+    'Mở khi lên Hợp Thể, nằm ở đầu mục Động phủ. Khai tông tốn linh thạch, tên do ngươi đặt.',
+    'Môn nhân tự tìm tới, mỗi người cống nạp chút linh thạch và linh thảo mỗi phút. Số môn nhân tối đa tăng theo hạng tông môn và Hộ Sơn Đại Trận.',
+    'Điện đường: Tàng Kinh Các (đệ tử lên cấp nhanh, ngươi tu luyện nhanh), Diễn Võ Trường (nhiệm vụ dễ thành, đệ tử lịch luyện và hộ pháp giỏi hơn), Luyện Đan Đường (canh lò nhanh, thành đan cao), Hộ Sơn Đại Trận (thêm môn nhân, lôi kiếp nhẹ, vắng mặt tính lâu hơn). Trần cấp điện đường theo hạng tông môn.',
+    'Nhiệm vụ: bảng có ba việc dễ, vừa, khó, 10 phút đổi một lần. Phái một đệ tử đi: cấp đệ tử bằng mức ghi trên bảng thì thành 60%, mỗi cấp hơn kém là 6%. Thành thì được danh vọng và đồ, hỏng thì đệ tử bị thương. Vắng mặt nhiệm vụ vẫn chạy.',
+    'Danh vọng còn tới từ việc ngươi thông bí cảnh, hạ thủ lĩnh vùng lần đầu và vượt thiên kiếp.',
+    'Hạng tông môn: Tân lập, Tam lưu (100 danh vọng), Nhị lưu (400), Nhất lưu (1.500), Đỉnh cấp (5.000), Thánh địa (15.000). Lên Nhị lưu và Đỉnh cấp mỗi lần thêm một chỗ cho đệ tử; hạng cao thì người tới cầu đạo linh căn cũng tốt hơn.']) +
+  sec('Vắng mặt và lưu tiến độ', [
+    'Đóng game thì nhân vật vẫn tu luyện, Linh Điền và Linh Mạch vẫn chạy, tối đa 8 giờ mỗi lần vắng (Trận tu 12 giờ trở lên).',
+    'Lúc vắng mặt: tự đột phá tiểu cảnh giới, không săn yêu thú, không gặp kỳ ngộ, tuổi không tăng. Đại cảnh giới luôn chờ ngươi về.',
+    'Game tự lưu 10 giây một lần. Trong Thiết lập có mã bản lưu để giữ riêng hoặc chuyển máy.']) +
+  '</div><button class="line c" data-act="close">Đóng</button>';
+}
+function kiepUi() {
+  const f = $('#k-hp'); if (!f) return;
+  f.style.width = (Math.max(0, S.hpf) * 100).toFixed(1) + '%'; $('#k-hpn').textContent = pct(Math.max(0, S.hpf));
+  $('#k-hxn').textContent = '×' + S.pills.hx; $('#k-hx').disabled = S.pills.hx < 1 || S.hpf >= 0.999 || !!(S.kiep && S.kiep.pill);
+}
+function kiepAbort() { kiepOn = false; clearTimeout(kiepTimer); Scene.storm(false); $('#realm').style.visibility = ''; closeSheet(); draw(); }   // kiếp biến mất giữa chừng (vd. bản lưu bị nạp lại): thoát cho gọn, không để kẹt màn
+function kiepNext() {   // một đạo lôi: vòng lôi quang thu về, người chơi chạm để dựng hộ thể
+  if (!kiepOn) return;
+  if (!S.kiep) return kiepAbort();
+  if (document.hidden) { kiepTimer = setTimeout(kiepNext, 600); return; }   // rời màn hình thì lôi kiếp chờ
+  if (S.kiep.absorb > 0) { kiepTimer = setTimeout(() => kiepHit(0), 700); return; }
+  pulse('guard', 1, 1, Math.max(0.78, 1.15 - 0.04 * S.kiep.i) + Math.random() * 0.25, res => kiepHit(res[0]));
+}
+function kiepHit(block) {
+  if (!kiepOn) return;
+  const r = TD.kiepStrike(block); if (!r) return kiepAbort();
+  if (block > 0) S.flags.guard = 1;
+  Scene.bolt(r.note === 'tran' ? 3 : block); kiepUi();
+  if (r.dead || r.done) { kiepOn = false; Scene.storm(false); $('#realm').style.visibility = ''; }
+  if (r.dead) {
+    Scene.failFx();
+    openSheet(`<h2>Độ kiếp thất bại</h2><p>Đạo lôi thứ ${r.i} xuyên qua hộ thể chân khí. Ngươi rơi khỏi tầng mây, kinh mạch tổn thương, tu vi hao hụt ba phần.</p><p class="d">Lần sau lôi kiếp sẽ nhẹ hơn 6%. Đỡ lôi đúng nhịp, hộ giáp tốt hơn, thêm Hồi Xuân Đan và Phá Cảnh Đan đều giúp được.</p><button class="seal" data-act="close"><b>Dưỡng thương</b></button>`);
+    draw(); return;
+  }
+  if (r.done) { Scene.breakFx(true); onAdvance(r.adv); draw(); return; }
+  setT('#k-st', `${r.note === 'tran' ? 'Trận pháp nuốt trọn đạo lôi' : block === 2 ? 'Hộ thể hoàn mỹ' : block === 1 ? 'Hộ thể đỡ được phần lớn' : 'Hụt nhịp, lôi đánh thẳng vào người'}${r.note === 'kimcuong' ? ', Kim Cương Bất Hoại giữ lại một hơi thở' : ''}. Xong đạo ${r.i}, còn ${r.n - r.i} đạo.`);
+  kiepTimer = setTimeout(kiepNext, 1500);
+}
+function ptHtml() {
+  const p = TD.ptInfo(), mm = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+  const rows = p.laws.map(l => rw(`${l.name} <span class="d">${l.sub}</span> <span class="d num">tầng ${l.lv}/10</span>${l.main ? ' <span class="q4">chủ tu</span>' : ''}`,
+    (l.lv ? l.now : 'Chưa ngộ. Tầng 1: ' + l.one) + `<span class="nx">Nhịp ${l.beat}${l.aff ? ' · hợp linh căn' : ''}${l.top ? '' : ' · cảm ngộ ' + Math.floor(l.pp) + '/' + l.need}</span>`, `<button class="sm" data-act="ptOpen" data-id="${l.id}">Xem</button>`)).join('');
+  return `<header><h3>Pháp tắc</h3><span class="d num">đạo tâm ${p.ch}/${p.max}${p.next ? ' · phần kế ' + mm(p.next) : ''}</span></header>
+<p class="d">Pháp tắc chủ tu phát huy trọn vẹn và dùng được ngộ cảnh. Các pháp tắc khác chỉ còn một nửa.</p>${rows}`;
+}
+function ptSheet(id) {
+  const p = TD.ptInfo(), l = p.laws.find(x => x.id === id); if (!l) return closeSheet();
+  openSheet(`<p class="kick">Pháp tắc · ${l.sub}${l.main ? ' · đang chủ tu' : ''}</p><h2>${l.name}</h2>
+<div class="vit"><span>Tầng ${l.lv}/10</span><div class="bar${l.top ? ' full' : ''}"><i style="width:${l.top ? 100 : Math.min(100, l.pp / l.need * 100).toFixed(0)}%"></i></div><span class="num">${l.top ? 'viên mãn' : Math.floor(l.pp) + '/' + l.need}</span></div>
+<p>${l.lv ? `Hiện tại: ${l.now}${l.main ? '' : ' (một nửa, vì không chủ tu; trọn vẹn là: ' + l.full + ')'}.` : 'Chưa ngộ. Mỗi tầng: ' + l.one + '.'}</p>
+<ul class="sum">${l.perks.map(k => `<li>${k.on ? '<span class="q4">Ngộ cảnh tầng ' + k.at + ', đang có:</span> ' : k.have ? 'Ngộ cảnh tầng ' + k.at + ' (chủ tu mới dùng được): ' : 'Ngộ cảnh tầng ' + k.at + ': '}${k.text}</li>`).join('')}</ul>
+<p class="d">Nhịp ${l.beat}. Một buổi ngộ đạo là tám vòng sáng trên tranh: trúng một nhịp được 1 điểm cảm ngộ, hoàn mỹ được 2${l.aff ? '. Pháp tắc này hợp linh căn của ngươi, điểm được nhân rưỡi' : ''}.</p>
+<div class="opts"><button class="seal" data-act="ptGo" data-id="${l.id}" ${p.ch < 1 || l.top ? 'disabled' : ''}><b>${l.top ? 'Đã viên mãn' : p.ch < 1 ? 'Đạo tâm chưa lắng' : 'Ngộ đạo'}</b><small>${l.top ? '' : 'đạo tâm ' + p.ch + '/' + p.max}</small></button>
+<button class="line" data-act="ptMain" data-id="${l.id}" ${l.main || (p.main && p.sw > 0) ? 'disabled' : ''}><span>${l.main ? 'Đang là chủ tu' : 'Đặt làm chủ tu'}</span><span class="cost">${l.main ? '' : p.main && p.sw > 0 ? 'chờ ' + Math.ceil(p.sw / 60) + ' phút nữa' : p.main ? 'đổi xong phải 3 phút sau mới đổi tiếp được' : ''}</span></button></div>
+<button class="line c" data-act="close">Đóng</button>`);
+}
+function ptRun(id) {   // buổi ngộ đạo: tám vòng theo nhịp riêng của pháp tắc, bảng thu gọn để lộ tranh
+  if (lock || busy) return;
+  const r = TD.ptStart(id); if (r.err) return toast(r.err);
+  const l = TD.ptInfo().laws.find(x => x.id === id);
+  lock = true;
+  openSheet(`<p class="kick">Ngộ đạo · ${l.name}</p><h2>Nhịp ${l.beat}</h2><p>Tám vòng sáng đang thu về trên tranh. Chạm vào tranh đúng lúc mỗi vòng chạm vòng vàng.</p>`, true);
+  pulse('dao', r.n, r.offs, r.dur, res => {
+    lock = false; const o = TD.ptFinish(res); if (!o) return closeSheet();
+    if (o.up) Scene.breakFx(false);
+    openSheet(`<p class="kick">Ngộ đạo · ${o.name}</p><h2>${o.up ? 'Lên tầng ' + o.lv : o.good >= 6 ? 'Có sở ngộ' : o.good >= 3 ? 'Lờ mờ thấy được' : 'Tâm chưa tĩnh'}</h2>
+<p>Trúng ${o.good}/${o.n} nhịp${o.pf ? ', trong đó ' + o.pf + ' nhịp hoàn mỹ' : ''}. Cảm ngộ +${String(Math.round(o.pts * 10) / 10).replace('.', ',')}${o.aff ? ' (đã nhân rưỡi vì hợp linh căn)' : ''}.</p>
+${o.perk ? `<p class="q4">Mở ngộ cảnh: ${o.perk}.</p>` : ''}<div class="opts"><button class="seal" data-act="ptOpen" data-id="${o.law}"><b>Xem ${o.name}</b></button><button class="line c" data-act="close">Xong</button></div>`);
+    save(); refresh();
+  });
+}
+function tmHtml() {
+  const t = TD.tmInfo();
+  if (!t.on) return `<header><h3>Tông môn</h3><span class="d">chưa khai tông</span></header><p class="d">Hợp Thể rồi, ngươi đủ tư cách khai tông lập phái: có môn nhân cống nạp, có điện đường, có nhiệm vụ cho đệ tử và có danh vọng để gây dựng.</p><button class="seal" data-act="tmFound"><b>Khai tông lập phái</b><small>${fmt(t.cost)} linh thạch</small></button>`;
+  const halls = t.halls.map(h => rw(`${h.name} <span class="d num">cấp ${h.lv}</span>`, h.now + (h.top ? '' : `<span class="nx">${h.cap ? 'Cấp kế: ' + h.next : 'Danh vọng chưa đủ để xây cao hơn'}</span>`),
+    h.top || !h.cap ? '' : `<button class="sm" data-act="tmHall" data-id="${h.id}" data-cost="${h.cost}" ${S.mats.ore < h.ore ? 'data-off="1"' : ''}>Xây<small>${fmt(h.cost)} · ${h.ore} khoáng</small></button>`)).join('');
+  const mis = t.board.map(m => m.taken ? rw(`${m.name} <span class="d">${m.tier}</span>`, 'Đã có người nhận.', '') : rw(`${m.name} <span class="d">${m.tier} · ${m.min} phút</span>`, `${m.rw}<span class="nx">Cần đệ tử cỡ cấp ${m.diff}</span>`, `<button class="sm" data-act="tmPick" data-id="${m.i}">Phái đi</button>`)).join('');
+  return `<header><h3>${esc(t.name)}</h3><span class="q4">${t.rank}</span></header>
+<p class="d">Danh vọng ${fmt(t.rep)}${t.nextAt ? '/' + fmt(t.nextAt) : ''} · môn nhân ${t.mem}/${t.memCap} · cống nạp ${fmt(t.tribute)} linh thạch mỗi phút</p>
+<h4>Nhiệm vụ · ${t.refresh} phút nữa đổi bảng</h4>${mis}<h4>Điện đường</h4>${halls}
+${t.log.length ? `<h4>Tin báo về</h4>${t.log.slice(0, 3).map(x => `<p class="d">${esc(x)}</p>`).join('')}` : ''}`;
+}
+const TM_NAMES = ['Vân Tiêu Tông', 'Thanh Huyền Môn', 'Vạn Kiếm Sơn', 'Đan Hà Cốc', 'Thái Hư Cung', 'Lạc Tinh Các', 'Trường Sinh Điện', 'Vong Xuyên Lâu'];
+function tmFoundSheet() {
+  const t = TD.tmInfo(), sug = TM_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  openSheet(`<p class="kick">Khai tông lập phái</p><h2>Đặt tên cho tông môn</h2><p class="d">Tên này sẽ theo ngươi từ đây. Dựng sơn môn tốn ${fmt(t.cost)} linh thạch.</p>
+<div class="field"><label for="tm-name">Tên tông môn</label><input id="tm-name" type="text" maxlength="18" placeholder="${sug[0]}" autocomplete="off"></div>
+<div class="chips3">${sug.map(n => `<button class="chip-btn" data-act="tmName" data-id="${n}">${n}</button>`).join('')}</div>
+<div class="opts"><button class="seal" data-act="tmFoundGo" ${S.stones < t.cost ? 'disabled' : ''}><b>Gióng chuông khai sơn</b><small>${S.stones < t.cost ? 'chưa đủ linh thạch' : fmt(t.cost) + ' linh thạch'}</small></button><button class="line c" data-act="close">Để sau</button></div>`);
+}
+function tmPickSheet(i) {
+  const t = TD.tmInfo(), m = t.on && t.board[i]; if (!m || m.taken) return closeSheet();
+  tmMis = +i;
+  openSheet(`<p class="kick">Nhiệm vụ ${m.tier} · ${m.min} phút</p><h2>${m.name}</h2><p class="d">Thành thì được: ${m.rw}. Hỏng thì đệ tử bị thương phải nghỉ. Đang đi thì nghỉ việc đang làm.</p>
+<div class="opts">${m.who.length ? m.who.map(w => `<button class="opt" data-act="tmSend" data-id="${w.id}" ${w.busy ? 'disabled' : ''}>${esc(w.name)} · cấp ${w.lv} · <span class="${w.p >= 0.8 ? 'q1' : w.p >= 0.5 ? 'q2' : 'q4'}">thành ${pct(w.p)}</span><small>${w.busy || 'Sẵn sàng lên đường.'}</small></button>`).join('') : '<p class="d">Chưa có đệ tử nào để phái đi. Thu đồ ở thẻ Môn hạ bên dưới.</p>'}</div><button class="line c" data-act="close">Thôi</button>`);
+}
+function mhHtml() {
+  const m = TD.mhInfo(), cur = m.pts.find(p => p.on);
+  const rows = m.list.map(d => rw(`${esc(d.name)} <span class="d num">cấp ${d.lv}${d.max ? ', đã tới trần' : ''}</span>`,
+    `${d.tr} · sở trường ${d.spn.toLowerCase()}<span class="nx">${d.hurt ? 'Đang dưỡng thương, còn chừng ' + d.hurt + ' phút' : d.mis ? 'Đang làm nhiệm vụ: ' + d.mis.name + ', còn chừng ' + d.mis.min + ' phút' : d.jobn + ': ' + d.out}</span>`, `<button class="sm" data-act="mhOpen" data-id="${d.id}">Giao việc</button>`)).join('');
+  return `<header><h3>Môn hạ</h3><span class="d num">đệ tử ${m.list.length}/${m.slots}${m.guard ? ' · hộ pháp ' + pct(m.guard) : ''}</span></header>
+<p class="d">${cur.d}</p><div class="chips3">${m.pts.map(p => `<button class="chip-btn" data-act="mhPt" data-id="${p.id}" aria-pressed="${p.on}">${p.name}</button>`).join('')}</div>
+${rows || '<p class="d">Chưa có đệ tử. Mở hội thu đồ để chọn người.</p>'}
+${m.list.some(d => d.job === 'alch') ? `<p class="d">Đệ tử canh lò luyện:</p><div class="chips3">${['tk', 'hx'].map(k => `<button class="chip-btn" data-act="mhAlch" data-id="${k}" aria-pressed="${m.alch === k}">${TD.PILLS[k].name}</button>`).join('')}</div>` : ''}
+<button class="line" data-act="mhRecruit" ${m.cand ? '' : m.wait ? 'disabled' : `data-cost="${m.cost}"`}><span>${m.cand ? 'Xem người cầu đạo' : 'Mở hội thu đồ'}</span><span class="cost">${m.cand ? 'đang chờ ngươi chọn' : m.wait ? 'chừng ' + Math.ceil(m.wait / 60) + ' phút nữa mới có người tới' : fmt(m.cost) + ' linh thạch'}</span></button>`;
+}
+function mhCandSheet() {
+  const m = TD.mhInfo(); if (!m.cand) return closeSheet();
+  const full = m.list.length >= m.slots;
+  openSheet(`<p class="kick">Hội thu đồ · còn ${m.slots - m.list.length} chỗ</p><h2>Ba người cầu đạo</h2><p class="d">Linh căn càng tốt thì lên cấp càng nhanh. Sở trường là việc người ấy làm giỏi gấp rưỡi.</p>
+<div class="opts">${m.cand.map((c, i) => `<button class="opt" data-act="mhTake" data-id="${i}" ${full ? 'disabled' : ''}>${esc(c.name)} · <span class="q${Math.min(4, c.g)}">${c.root}</span><small>Sở trường ${c.sp.toLowerCase()}. ${c.tr}: ${c.trd}</small></button>`).join('')}</div>
+${full ? '<p class="d">Môn hạ đã đủ người. Muốn nhận thêm thì cho một đệ tử xuất sư trước.</p>' : ''}<button class="line c" data-act="mhPass">Không nhận ai</button><button class="line c" data-act="close">Để họ chờ đó</button>`);
+}
+function mhSheet(id) {
+  const m = TD.mhInfo(), d = m.list.find(x => x.id === +id); if (!d) { mhId = 0; return closeSheet(); }
+  mhId = d.id;
+  openSheet(`<p class="kick">${d.root} · ${d.realm}</p><h2>${esc(d.name)}</h2><p class="d">${d.tr}: ${d.trd} Sở trường: ${d.spn.toLowerCase()}.${d.loyal ? ' Một lòng một dạ: sản lượng +' + 10 * d.loyal + '%.' : ''}</p>
+<div class="vit"><span>Cấp ${d.lv}</span><div class="bar"><i style="width:${(d.xp * 100).toFixed(0)}%"></i></div><span class="num">${d.max ? 'trần ' + m.cap : pct(d.xp)}</span></div>
+${d.hurt ? `<p class="bad">Đang dưỡng thương, còn chừng ${d.hurt} phút.</p><button class="line" data-act="mhHeal" data-id="${d.id}" ${S.pills.hx < 1 ? 'disabled' : ''}><span>Cho một viên Hồi Xuân Đan</span><span class="cost">×${S.pills.hx}</span></button>` : ''}
+<div class="opts">${m.jobs.map(j => `<button class="opt${j.id === d.job ? ' cur' : ''}" data-act="mhJob" data-id="${j.id}">${j.name}${j.id === d.sp ? ' · <span class="q4">sở trường</span>' : ''}${j.id === d.job ? ' · đang làm' : ''}<small>${j.d}</small></button>`).join('')}</div>
+<button class="line" data-act="mhTeach" data-id="${d.id}" ${d.max ? 'disabled' : ''}><span>Truyền công chỉ điểm</span><span class="cost">${d.max ? 'đã tới trần cấp ' + m.cap : 'hao ' + fmt(m.teach) + ' tu vi của ngươi'}</span></button>
+<div class="two"><button class="sm" data-act="mhOut" data-id="${d.id}">${outArm === d.id ? 'Bấm lần nữa để cho xuất sư' : 'Cho xuất sư'}</button><button class="sm" data-act="close">Xong</button></div>`);
+}
+const DANGER = {'dễ': 'q1', 'vừa sức': 'q2', 'nguy hiểm': 'q4', 'quá sức': 'bad'};
+function bcOfferSheet() {
+  const bi = TD.bcInfo();
+  openSheet(`<p class="kick">Bí cảnh · lệnh bài ${bi.tok}/${bi.max}</p><h2>Hai bí cảnh đang mở</h2><p class="d">Chọn một nơi để vào. Mỗi nơi nhiều một thứ, hiểm một kiểu. Sinh mệnh hiện tại ${pct(S.hpf)}, Hồi Xuân Đan ×${S.pills.hx} (mỗi chuyến uống được ${bi.hxMax} viên).</p>
+<div class="opts">${bi.offer.map(o => `<button class="opt" data-act="bcEnter" data-id="${o.id}" ${bi.tok < 1 ? 'disabled' : ''}>${o.name}<small>${o.desc}</small></button>`).join('')}</div><button class="line c" data-act="close">Để sau</button>`);
+}
+function bcSheet() {
+  const v = TD.bcInfo().run; if (!v) { bcOn = false; return closeSheet(); }
+  bcOn = true;
+  const head = `<p class="kick">${v.name} · tầng ${v.floor}/${v.floors}</p>`;
+  const vit = `<div class="vit"><span>Sinh mệnh</span><div class="bar hp"><i style="width:${(Math.max(0, S.hpf) * 100).toFixed(1)}%"></i></div><span class="num">${pct(Math.max(0, S.hpf))}</span></div>`;
+  const bag = `<p class="d">Đang mang: ${v.loot.length ? v.loot.map(esc).join(' · ') : 'chưa có gì'}.</p>`;
+  const hx = `<button class="line" data-act="pill" data-id="hx" ${S.pills.hx < 1 || v.hx < 1 || S.hpf >= 0.999 ? 'disabled' : ''}><span>Uống Hồi Xuân Đan</span><span class="cost">×${S.pills.hx} · còn ${v.hx} lượt</span></button>`;
+  const leave = `<button class="line c" data-act="bcLeave">${v.loot.length ? 'Rời bí cảnh, mang đồ về' : 'Rời bí cảnh'}</button>`, later = '<button class="line c" data-act="bcLater">Tạm lui ra, lát quay lại</button>';
+  let body;
+  if (v.phase === 'pick') body = `<h2>${v.floor >= v.floors ? 'Tầng cuối' : v.doors.length === 1 ? 'Ải tầng ' + v.floor : 'Chọn một cửa'}</h2><div class="opts">${v.doors.map((d, i) => `<button class="opt" data-act="bcDoor" data-id="${i}">${d.name}${d.danger ? ` · <span class="${DANGER[d.danger]}">${d.danger}</span>` : ''}<small>${d.hint}</small></button>`).join('')}</div>${vit}${bag}${hx}${leave}${later}`;
+  else if (v.phase === 'trap') body = `<h2>Cấm chế</h2><p>Cấm chế đang chờ. Ba vòng sáng sẽ thu về trên tranh: chạm vào tranh đúng lúc mỗi vòng chạm vòng vàng.</p>${vit}<button class="seal" data-act="bcTrapGo"><b>Phá cấm chế</b></button>${later}`;
+  else body = `<h2>Qua tầng ${v.floor}</h2>${v.last ? `<p>${v.last.lines.map(esc).join(' ')}</p>${v.last.got.length ? `<p class="q4">${v.last.got.map(esc).join(' · ')}</p>` : ''}` : ''}${vit}${bag}<div class="opts"><button class="seal" data-act="bcDown"><b>Xuống tầng ${v.floor + 1}</b></button>${hx}${leave}</div>${later}`;
+  openSheet(head + body);
+}
+function bcEndSheet(end, r) {
+  bcOn = false;
+  openSheet(`<p class="kick">${end.name} · tầng ${end.floor}</p><h2>${end.dead ? 'Gục trong bí cảnh' : end.clear ? 'Thông bí cảnh' : 'Rời bí cảnh'}</h2>${r ? `<p>${r.lines.map(esc).join(' ')}</p>` : ''}
+<p>${end.dead ? 'Ngươi tỉnh lại ngoài cửa bí cảnh. Đồ mang theo rơi mất một nửa.' : end.clear ? 'Kẻ trấn giữ đã bại. Mọi thứ trong bí cảnh là của ngươi.' : 'Ngươi lui ra khi còn làm chủ được tình thế.'}</p>
+${end.lines.length ? `<ul class="sum">${end.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="d">Không mang về được gì.</p>'}<button class="seal" data-act="close"><b>Xong</b></button>`);
+  save(); draw();
+}
+function bcTrapRun() {   // cấm chế: ba vòng nhịp trên tranh, bảng thu gọn và để lộ tranh
+  const v = TD.bcInfo().run; if (!v || v.phase !== 'trap' || lock) return;
+  lock = true;
+  openSheet(`<p class="kick">${v.name} · tầng ${v.floor}/${v.floors}</p><h2>Phá cấm chế</h2><p>Ba vòng sáng đang thu về trên tranh. Chạm vào tranh đúng lúc mỗi vòng chạm vòng vàng.</p>`, true);
+  pulse('ward', 3, 0.95, 1, res => {
+    lock = false; const r = TD.bcTrap(res);
+    if (r && r.dead) { Scene.failFx(); return bcEndSheet(r.end, r); }
+    if (r && r.hits >= 2) Scene.breakFx(false); else if (r) Scene.failFx();
+    bcSheet();
+  });
+}
+function bcPerkSheet() {
+  const bi = TD.bcInfo();
+  openSheet(`<p class="kick">Cổ ngọc ${bi.jade}</p><h2>Bí thuật</h2><p class="d">Cổ ngọc chỉ có trong bí cảnh. Mỗi bí thuật 5 cấp, hiệu lực vĩnh viễn.</p>${bi.perks.map(p => rw(`${p.name} <span class="d num">${'●'.repeat(p.lv)}${'○'.repeat(5 - p.lv)}</span>`,
+    (p.lv ? p.now : p.next) + (p.lv && p.lv < 5 ? `<span class="nx">Cấp kế: ${p.next}</span>` : ''), p.lv >= 5 ? '' : `<button class="sm" data-act="bcPerk" data-id="${p.id}" ${bi.jade >= p.cost ? '' : 'disabled'}>Học<small>${p.cost} cổ ngọc</small></button>`)).join('')}<button class="line c" data-act="close">Đóng</button>`);
+}
+function pulse(mode, n, gap, dur, cb) {
+  let done = false, vis = 0; const max = dur + 0.25 + (Array.isArray(gap) ? gap[gap.length - 1] : (n - 1) * gap) + 5;
+  const end = res => { if (done) return; done = true; clearInterval(iv); cb(res); };
+  const iv = setInterval(() => { if (!document.hidden && (vis += 0.5) > max) { Scene.cancelPulse(); end(Array(n).fill(0)); } }, 500);
+  Scene.pulse(mode, n, gap, dur, end);
+}
+function pathHtml() {
+  const cur = S.path, cost = cur ? TD.pathInfo().swap : 0;
+  return `<p class="kick">${cur ? 'Đổi đạo lộ' : 'Chọn đạo lộ'}</p><h2>Đường nào là của ngươi?</h2><p class="d">${cur ? `Đổi đạo tốn ${fmt(cost)} linh thạch, tâm pháp phải học lại từ đầu.` : 'Mỗi đạo một cách tu, một cây tâm pháp, một hình tướng. Về sau đổi được nhưng tốn linh thạch.'}</p><div class="opts">`
+    + Object.keys(TD.PATHS).map(k => { const P = TD.PATHS[k]; return `<button class="opt" data-act="path" data-id="${k}" ${k === cur || (cur && S.stones < cost) ? 'disabled' : ''}>${P.name}: ${P.motto.toLowerCase()}<small>${P.innate} ${P.fit}</small></button>`; }).join('')
+    + `</div><button class="line c" data-act="close">${cur ? 'Thôi, giữ đạo cũ' : 'Để ta nghĩ thêm'}</button>`;
+}
+function pathCard() {
+  if (S.stage < 9) return '<article class="card"><header><h3>Đạo lộ</h3><span class="d">mở ở Trúc Cơ</span></header><p class="d">Tới Trúc Cơ ngươi sẽ chọn một trong bốn đạo: Kiếm, Đan, Thể, Trận. Mỗi đạo một cách tu.</p></article>';
+  const p = TD.pathInfo();
+  if (!p) return '<article class="card"><header><h3>Đạo lộ</h3><span class="q4">chưa chọn</span></header><p class="d">Đạo cơ đã thành. Chọn con đường để mở cây tâm pháp.</p><button class="seal" data-act="pathPick"><b>Chọn đạo lộ</b></button></article>';
+  const tiers = [1, 2, 3].map(t => {
+    const need = ['', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh'][t];
+    return `<h4>Tầng ${t} · mở ở ${need}</h4>` + p.skills.filter(x => x.t === t).map(x => rw(`${x.name} <span class="d num">${'●'.repeat(x.rank)}${'○'.repeat(3 - x.rank)}</span>`,
+      (x.rank ? x.now : x.next) + (x.rank && x.rank < 3 ? `<span class="nx">Bậc kế: ${x.next}</span>` : ''), x.rank >= 3 ? '' : `<button class="sm" data-act="learn" data-id="${x.id}" ${x.can ? '' : 'disabled'}>Học</button>`)).join('');
+  }).join('');
+  return `<article class="card"><header><h3>Đạo lộ</h3><span class="q4">${p.name}</span></header><p class="d">${p.motto}. ${p.innate}${p.more ? ' ' + p.more : ''}</p><p>Đạo điểm còn <b class="num">${p.free}</b> trên ${p.total}${p.free ? ` <span class="d">· mỗi điểm chưa dùng +2% tốc độ tu luyện</span>` : ''}</p>${tiers}
+<div class="two"><button class="sm" data-act="respec" data-cost="${p.respec}" ${p.spent ? '' : 'data-off="1"'}>Tẩy tâm pháp<small>${fmt(p.respec)}</small></button><button class="sm" data-act="pathPick">Đổi đạo lộ<small>${fmt(p.swap)}</small></button></div></article>`;
+}
+function maybeEvent() {
+  if (!S.evPending || sheetOn || kiepOn || coach.on || busy) return;
+  const ev = TD.nextEvent(); evTitle = ev.title;
+  openSheet(`<p class="kick">Kỳ ngộ</p><h2>${ev.title}</h2><p>${ev.text}</p><div class="opts">${ev.opts.map((o, i) => `<button class="opt" data-act="ev" data-id="${i}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('')}</div>`);
+}
+
+/* ----- Lưu tiến độ ----- */
+function save() { if (!S || !S.created) return; try { localStorage.setItem(KEY, JSON.stringify(TD.dump())); } catch (e) { /* trình duyệt chặn lưu thì vẫn chơi tiếp */ } cloudPush(false); }
+const enc = s => btoa(unescape(encodeURIComponent(s))), dec = s => decodeURIComponent(escape(atob(s)));
+async function cloudPush(force) {
+  if (!cloud.ref || !S || !S.created || cloud.busy) return;
+  const now = Date.now(); if (now - cloud.at < (force ? 15000 : 120000)) return;
+  cloud.busy = true; cloud.at = now;
+  try { const s = TD.dump(); await cloud.ref.set({v: 1, savedAt: s.savedAt, stage: s.stage, json: JSON.stringify(s)}); }
+  catch (e) { if (e && ['invalid_argument', 'revoked', 'not_granted', 'quota_exceeded', 'capability_disabled', 'capability_removed'].includes(e.code)) { cloud.ref = null; cloud.on = false; } }
+  cloud.busy = false;
+}
+async function cloudInit() {
+  try {
+    const cl = window.claude; if (!cl || typeof cl.use !== 'function') return;
+    const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]); if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    cloud.ref = db.doc('data/users/' + uid + '/save');
+    const snap = await Promise.race([cloud.ref.get(), new Promise((res, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+    cloud.on = true;
+    if (!snap || !snap.exists) return;
+    let remote = null; try { remote = JSON.parse(snap.data().json); } catch (e) { return; }
+    if (!remote || !remote.created) return;
+    if (!S.created) { adopt(remote); return; }
+    if ((remote.savedAt || 0) > bootAt + 60000) {
+      cloud.remote = remote;
+      queueSheet(`<h2>Có bản lưu mới hơn</h2><p>Tài khoản của ngươi có một bản lưu mới hơn bản trên máy này: ${esc(remote.name || 'Vô Danh')}, ${TD.stageName(remote.stage || 0).full}.</p><div class="opts"><button class="seal" data-act="cloudUse"><b>Dùng bản mới hơn</b></button><button class="line" data-act="cloudKeep"><span>Giữ bản trên máy này</span></button></div>`);
+    }
+  } catch (e) { /* không có lưu theo tài khoản thì vẫn chơi bình thường */ }
+}
+function adopt(data) { TD.load(data); S = TD.S; enter(true); save(); }
+
+/* ----- Hành động ----- */
+const ACT = {
+  roll() { TD.rollChar(); crRender(); },
+  go() { TD.begin($('#in-name').value.trim().slice(0, 16)); enter(false); save(); },
+  tab(b, id) {
+    const t = TABS.find(x => x[0] === id); if (!t) return;
+    if (S.stage < t[2]) return toast(`Mục này mở khi đạt ${TD.stageName(t[2]).full}.`);
+    tab = id; renderTabs(); draw(); $('#view').scrollTop = 0;
+  },
+  break() {
+    const b = TD.breakInfo(); if (!b.ready || busy) return;
+    if (b.type === 'kiep') {
+      return openSheet(`<h2>Thiên kiếp</h2><p>Kiếp vân đã tụ trên đỉnh đầu. Vượt qua ${b.strikes} đạo lôi kiếp, ngươi sẽ ${S.stage >= TD.LAST ? 'phi thăng Tiên giới' : 'bước vào ' + b.next.realm}.${b.absorb ? ` Trận pháp của ngươi sẽ nuốt ${b.absorb} đạo đầu.` : ''}</p>
+<ul class="sum"><li>Trước mỗi đạo có một vòng lôi quang thu về. Chạm vào tranh đúng lúc nó chạm vòng vàng để dựng hộ thể.</li><li>Trúng nhịp mất chừng ${pct(b.good)} sinh mệnh, hoàn mỹ ${pct(b.per * 0.3)}, hụt nhịp ${pct(b.miss)}.</li><li>Giữa hai đạo lôi kịp uống một viên Hồi Xuân Đan.</li></ul>
+<p class="${S.hpf < 0.9 ? 'bad' : 'd'}">Sinh mệnh hiện tại ${pct(S.hpf)}${S.hpf < 0.9 ? ', chưa đầy: nên dưỡng thương trước' : ''} · Hồi Xuân Đan ×${S.pills.hx}${S.pcReady ? ' · đã uống Phá Cảnh Đan' : ''}.</p><div class="opts"><button class="seal" data-act="kiep"><b>Dẫn lôi kiếp</b></button><button class="line c" data-act="close">Chuẩn bị thêm đã</button></div>`);
+    }
+    busy = true; $('#realm').style.visibility = 'hidden'; refresh();
+    pulse('surge', 3, 0.95, 1, res => {   // xung quan: ba vòng thu về, mỗi vòng trúng nhịp thêm tỷ lệ
+      busy = false; $('#realm').style.visibility = '';
+      const bonus = TD.surgeBonus(res), r = TD.tryBreak(false, bonus);
+      if (r && r.ok) { Scene.breakFx(r.major); onAdvance(r); if (bonus) toast(`Xung quan đúng nhịp, tỷ lệ thêm ${pct(bonus)}.`); }
+      else if (r) { Scene.failFx(); toast(`Đột phá thất bại${bonus ? ' dù xung quan thêm ' + pct(bonus) : ''}. Lần sau dễ hơn 8%.`); }
+      draw();
+    });
+  },
+  kiep() {
+    if (!TD.kiepStart()) return closeSheet();
+    kiepOn = true; Scene.storm(true); $('#realm').style.visibility = 'hidden';
+    openSheet('<h2>Thiên kiếp</h2><p id="k-st">Kiếp vân cuộn lại. Nhìn vòng lôi quang, chạm vào tranh đúng lúc nó chạm vòng vàng.</p><div class="vit"><span>Sinh mệnh</span><div class="bar hp"><i id="k-hp"></i></div><span class="num" id="k-hpn"></span></div><button class="line" data-act="pill" data-id="hx" id="k-hx"><span>Uống Hồi Xuân Đan</span><span class="cost" id="k-hxn"></span></button>', true);
+    kiepUi(); clearTimeout(kiepTimer); kiepTimer = setTimeout(kiepNext, 1100);
+  },
+  path(b, id) {
+    if (!TD.choosePath(id)) return;
+    Scene.path = S.path; Scene.breakFx(false); closeSheet(); toast(`Ngươi bước lên con đường ${TD.PATHS[id].name}.`); save();
+    tab = 'me'; renderTabs(); draw(); const el = document.querySelector('#view [data-act="learn"]'); if (el) el.scrollIntoView({block: 'center'});
+  },
+  pathPick() { openSheet(pathHtml()); },
+  tmFound() { tmFoundSheet(); },
+  tmName(b, id) { const el = $('#tm-name'); if (el) el.value = id; },
+  tmFoundGo() { const el = $('#tm-name'), r = TD.tmFound(el && (el.value.trim() || el.placeholder)); if (r.err) return toast(r.err); closeSheet(); Scene.breakFx(true); toast(`${S.tm.name} lập phái.`); save(); draw(); },
+  tmHall(b, id) { if (TD.tmHallUp(id)) refresh(); },
+  tmPick(b, i) { tmPickSheet(+i); },
+  tmSend(b, id) { const r = TD.tmSend(tmMis, id); if (r.err) return toast(r.err); closeSheet(); toast('Đệ tử đã lên đường.'); refresh(); },
+  ptOpen(b, id) { ptSheet(id); },
+  ptGo(b, id) { ptRun(id); },
+  ptMain(b, id) { const r = TD.ptSetMain(id); if (r.err) return toast(r.err); ptSheet(id); refresh(); },
+  mhPt(b, id) { if (TD.mhSetPt(id)) refresh(); },
+  mhAlch(b, id) { if (TD.mhSetAlch(id)) refresh(); },
+  mhRecruit() { if (!S.mh.cand) { const r = TD.mhRecruit(); if (r.err) return toast(r.err); } mhCandSheet(); refresh(); },
+  mhTake(b, i) { const r = TD.mhTake(+i); if (r.err) return toast(r.err); closeSheet(); refresh(); mhSheet(r.id); },
+  mhPass() { TD.mhPass(); closeSheet(); refresh(); },
+  mhOpen(b, id) { outArm = 0; mhSheet(id); },
+  mhJob(b, job) { if (TD.mhAssign(mhId, job)) { mhSheet(mhId); refresh(); } },
+  mhTeach(b, id) { const r = TD.mhTeach(id); if (r.err) return toast(r.err); toast(r.up ? 'Đệ tử lên cấp.' : 'Đệ tử có tiến bộ.'); mhSheet(id); refresh(); },
+  mhHeal(b, id) { if (TD.mhHeal(id)) { mhSheet(id); refresh(); } },
+  mhOut(b, id) { if (outArm !== +id) { outArm = +id; return mhSheet(id); } outArm = 0; TD.mhDismiss(id); closeSheet(); refresh(); },
+  bcOpen() { if (S.bc.run) bcSheet(); else bcOfferSheet(); },
+  bcEnter(b, id) { const r = TD.bcEnter(id); if (r.err) { toast(r.err); return bcOfferSheet(); } draw(); bcSheet(); },
+  bcDoor(b, i) {
+    const r = TD.bcPick(+i); if (!r) return bcSheet();
+    if (r.trap) return bcTrapRun();
+    if (r.fight) Scene.fight({type: r.fight.type, boss: r.fight.boss, win: r.fight.win, zone: S.zone});
+    if (r.end) return bcEndSheet(r.end, r);
+    bcSheet();
+  },
+  bcTrapGo() { bcTrapRun(); },
+  bcDown() { TD.bcDown(); bcSheet(); },
+  bcLeave() { const e = TD.bcLeave(); if (e) bcEndSheet(e, null); else bcSheet(); },
+  bcLater() { bcOn = false; closeSheet(); draw(); },
+  bcPerks() { bcPerkSheet(); },
+  bcPerk(b, id) { if (TD.bcBuyPerk(id)) { bcPerkSheet(); refresh(); } },
+  learn(b, id) { if (TD.learn(id)) { const y = $('#view').scrollTop; draw(); $('#view').scrollTop = y; } },
+  respec() { if (TD.respec()) { toast('Tâm pháp đã tẩy, đạo điểm trả về đủ.'); draw(); } },
+  khotu() { TD.toggleKhoTu(); refresh(); },
+  sell(b, id) { if (TD.sell(id)) draw(); },
+  pill(b, id) { const r = TD.usePill(id); if (r.err) return toast(r.err); if (r.text) toast(r.text); Scene.aura = auraOf(); if (kiepOn) kiepUi(); else if (bcOn) bcSheet(); else draw(); },
+  tech() { if (TD.techUp()) { toast(`${S.tech.name} lên tầng ${S.tech.lvl}.`); draw(); } },
+  hunt() { lastFight = TD.hunt('mob'); if (lastFight && !lastFight.err) Scene.fight(lastFight); draw(); },
+  boss() {
+    const r = TD.hunt('boss'); lastFight = r; if (r && !r.err) Scene.fight(r);
+    if (r && r.win) { Scene.breakFx(false); if (r.unlocked) toast(`Mở vùng mới: ${r.unlocked}.`); save(); }
+    draw();
+  },
+  auto() { S.autoHunt = !S.autoHunt; S.huntT = 0; if (S.autoHunt) S.flags.auto = 1; refresh(); },
+  zone(b, id) { S.zone = clamp(S.zone + (+id), 0, S.zoneMax); lastFight = null; draw(); },
+  enh(b, id) { if (TD.enhance(id)) draw(); },
+  up(b, id) { if (TD.caveUp(id)) draw(); },
+  craft(b, id) { toast(TD.craft(id).text); draw(); },
+  buy(b, id) { if (TD.buy(id)) draw(); },
+  buyg(b, id) { const s = TD.buyGear(+id); if (s) { toast(s); draw(); } },
+  buyt() { if (TD.buyTech()) { toast(`Lĩnh ngộ ${S.tech.name}.`); draw(); } },
+  ev(b, id) { const txt = TD.chooseEvent(+id); Scene.aura = auraOf(); openSheet(`<p class="kick">Kỳ ngộ</p><h2>${evTitle}</h2><p>${esc(txt)}</p><button class="seal" data-act="close"><b>Tiếp tục</b></button>`); draw(); },
+  close() { if (kiepOn || lock) return; bcOn = false; closeSheet(); },
+  goTab(b, id) { closeSheet(); ACT.tab(null, id); },
+  quest() { if (coach.on) coachEnd(); questSheet(); },
+  qgo() {
+    const q = TD.questInfo(); closeSheet(); if (!q) return;
+    if (q.tab !== tab) { tab = q.tab; renderTabs(); draw(); $('#view').scrollTop = 0; }
+    const el = q.sel && document.querySelector('#view ' + q.sel);
+    if (el) { el.scrollIntoView({block: 'center'}); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+  },
+  qclaim() {
+    const got = TD.questClaim(); if (!got.length) return closeSheet();
+    toast('Nhận thưởng: ' + got.join(' · ')); save(); draw();
+    if (TD.questInfo()) questSheet(); else closeSheet();
+  },
+  help() { if (coach.on) coachEnd(); openSheet(helpHtml()); },
+  coachNext() { coach.step++; coachShow(); },
+  coachSkip() { coachEnd(); },
+  set() {
+    if (coach.on) coachEnd(); resetArm = false;
+    openSheet(`<h2>Thiết lập</h2>
+${rw('Tự đột phá tiểu cảnh giới', 'Đầy tu vi thì tự thử đột phá. Lúc vắng mặt luôn tự thử; đại cảnh giới luôn do ngươi quyết.', `<button class="sm" data-act="automin">${S.autoMinor ? 'Đang bật' : 'Đang tắt'}</button>`)}
+${rw('Mã bản lưu', (cloud.on ? 'Tiến độ đang lưu theo tài khoản Claude và trên máy này.' : 'Tiến độ đang lưu trong trình duyệt này.') + ' Sao chép mã để giữ riêng hoặc chuyển máy.', '<button class="sm" data-act="export">Sao chép</button>')}
+<div class="field"><label for="io">Mã bản lưu</label><textarea id="io" rows="3" spellcheck="false" placeholder="Dán mã vào đây rồi bấm Nhập"></textarea></div>
+${rw('Nhập bản lưu', 'Thay thế tiến độ hiện tại bằng mã ở ô trên.', '<button class="sm" data-act="import">Nhập</button>')}
+${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ.', '<button class="sm" data-act="reset">Xóa</button>')}
+<button class="line c" data-act="close">Đóng</button>`);
+  },
+  automin(b) { S.autoMinor = !S.autoMinor; b.textContent = S.autoMinor ? 'Đang bật' : 'Đang tắt'; refresh(); },
+  export(b) {
+    const code = enc(JSON.stringify(TD.dump())), io = $('#io'); io.value = code; io.select();
+    try { navigator.clipboard.writeText(code).then(() => toast('Đã sao chép mã bản lưu.'), () => toast('Mã đã hiện trong ô, hãy sao chép thủ công.')); } catch (e) { toast('Mã đã hiện trong ô, hãy sao chép thủ công.'); }
+  },
+  import() {
+    let d = null; try { d = JSON.parse(dec($('#io').value.trim())); } catch (e) { d = null; }
+    if (!d || d.v !== 1 || !d.created) return toast('Mã không hợp lệ.');
+    closeSheet(); adopt(d); toast('Đã nhập bản lưu.');
+  },
+  reset(b) {
+    if (!resetArm) { resetArm = true; b.textContent = 'Bấm lần nữa'; return; }
+    try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
+    if (cloud.ref) cloud.ref.delete().catch(() => {});
+    closeSheet(); coach.on = false; $('#coach').hidden = true; TD.load(null); S = TD.S; tab = 'tu'; lastFight = null; Scene.active = false; $('#in-name').value = ''; crRender(); $('#creator').classList.add('on'); Intro.resize(); Intro.active = true;
+  },
+  cloudUse() { const d = cloud.remote; cloud.remote = null; closeSheet(); if (d) adopt(d); },
+  cloudKeep() { cloud.remote = null; closeSheet(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if ((kiepOn || lock) && !b.closest('#sheet')) return;
+  if (sheetOn && b.closest('#sheet') && performance.now() - sheetAt < 350) return;
+  const fn = ACT[b.dataset.act]; if (fn) fn(b, b.dataset.id);
+});
+
+/* ----- Màn tạo nhân vật ----- */
+function crRender() {
+  const el = $('#cr-roll'), br = $('#btn-roll'), bgo = $('#btn-go');
+  Intro.aura = auraOf();
+  if (!S.root) { el.innerHTML = '<p class="d">Trắc linh thạch còn lạnh. Hãy đặt tay lên.</p>'; br.textContent = 'Trắc linh căn'; br.disabled = false; bgo.disabled = true; return; }
+  const g = TD.ROOTS[S.root.g];
+  el.innerHTML = `<p class="rootn rg${S.root.g}">${g.name}</p>${elsHtml()}<p class="d">${g.say} Tốc độ tu luyện ${mult(g.mult)}. ${rootKeys().map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p>${attrHtml()}`;
+  br.textContent = S.rerolls > 0 ? `Trắc lại (còn ${S.rerolls})` : 'Hết lượt trắc lại'; br.disabled = S.rerolls <= 0; bgo.disabled = false;
+}
+
+/* ----- Vào game, vòng lặp ----- */
+const NEWS = [
+  ['v2', 'Bản 0.2: dẫn dắt', ['Dòng Mục tiêu dưới thanh tu vi dẫn qua từng tính năng và có thưởng. Việc nào ngươi làm rồi thì nhận thưởng luôn.', 'Nút hình quyển sách ở góc trên là Cẩm nang, giải thích mọi cơ chế.']],
+  ['v3', 'Bản 0.3: hơi thở và đạo lộ', ['Đột phá có xung quan: ba vòng sáng thu về, chạm đúng nhịp thì thêm tới 18% tỷ lệ.', 'Thiên kiếp có đỡ lôi: chạm đúng lúc vòng lôi quang chạm vòng vàng. Lôi kiếp nặng tay hơn trước, không đỡ thì khó qua.', 'Từ Trúc Cơ chọn đạo lộ: Kiếm, Đan, Thể hoặc Trận tu, mỗi đạo một cách tu và một cây tâm pháp.']],
+  ['v4', 'Bản 0.4: bí cảnh ở Kim Đan', ['Mục Lịch luyện có Bí cảnh: mỗi chuyến chín tầng, mỗi tầng chọn một cửa, càng sâu càng lời, gục thì rơi nửa đồ đang mang.', 'Cấm chế phá bằng nhịp chạm. Cổ ngọc mang về đổi lấy bí thuật vĩnh viễn.', 'Từ Kim Đan trở lên, mỗi cảnh giới cần nhiều tu vi hơn trước để các việc mới có đất diễn.']],
+  ['v7', 'Bản 0.4: tông môn ở Hợp Thể', ['Mục Động phủ có Tông môn: tự đặt tên, môn nhân cống nạp, bốn điện đường.', 'Phái đệ tử đi làm nhiệm vụ lấy danh vọng. Danh vọng đủ thì tông môn lên hạng.']],
+  ['v6', 'Bản 0.4: pháp tắc ở Hóa Thần', ['Mục Nhân vật có Pháp tắc: năm pháp tắc, mỗi cái ngộ bằng một nhịp chạm riêng.', 'Chọn một pháp tắc làm chủ tu để nó phát huy trọn vẹn; đổi được tùy lúc cần đánh, cần thủ hay cần tu.']],
+  ['v5', 'Bản 0.4: môn hạ ở Nguyên Anh', ['Mục Động phủ có Môn hạ: phân thân của ngươi chọn một việc, và ngươi thu được đệ tử.', 'Mỗi đệ tử có linh căn, tính nết, sở trường. Giao việc cho chúng, vắng mặt chúng vẫn làm.']]];
+function enter(resume) {
+  S = TD.S; $('#creator').classList.remove('on'); Intro.active = false; $('#h-name').textContent = S.name; Scene.aura = auraOf(); Scene.path = S.path;
+  if (!TABS.find(x => x[0] === tab && S.stage >= x[2])) tab = 'tu';
+  Scene.active = true; Scene.resize(); Scene.setRealm(TD.stageInfo(S.stage).r);
+  if (resume) { const dt = (Date.now() - (S.last || Date.now())) / 1000; if (dt > 5) { const sum = TD.offline(dt); if (dt > 90) offlineSheet(sum); } }
+  lastT = Date.now(); logSeen = -1; renderTabs(); draw();
+  const news = NEWS.filter(n => !S.flags[n[0]]); NEWS.forEach(n => { S.flags[n[0]] = 1; });
+  if (!S.tut && S.stage === 0 && S.stat.perfect < 3) { coach.step = 0; setTimeout(coachShow, 450); }
+  else { S.tut = 1; if (coach.on) coachEnd(); }
+  if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>`);
+  if (S.stage >= 9 && !S.path) queueSheet(pathHtml());
+}
+function loop() {
+  if (!S || !S.created) return;
+  const now = Date.now(), dt = (now - lastT) / 1000; lastT = now; if (dt <= 0) return;
+  if (dt > 5) { const sum = TD.offline(dt); if (dt > 120) offlineSheet(sum); Scene.setRealm(TD.stageInfo(S.stage).r); renderTabs(); draw(); return; }
+  TD.tick(dt, false); maybeEvent(); refresh();
+}
+function boot(hot) {
+  let data = null;
+  if (hot && hot.save && hot.save.created) data = hot.save;
+  else { try { const raw = localStorage.getItem(KEY); if (raw) data = JSON.parse(raw); } catch (e) { data = null; } }
+  TD.load(data); S = TD.S; bootAt = S.savedAt || 0;
+  TD.hook.up = r => { Scene.breakFx(false); Scene.setRealm(r.r); renderTabs(); toast(`Đột phá: ${r.name.full}.`); draw(); unlockSheet(S.stage); };
+  TD.hook.mis = txt => { toast(txt); };
+  TD.hook.rank = () => { Scene.breakFx(false); };
+  TD.hook.fight = r => { if (!r || r.err) return; lastFight = r; Scene.fight(r); const fb = $('#fbox'); if (tab === 'hunt' && fb) fb.innerHTML = fightHtml(r); };
+  Scene.resize();
+  if (S.created) enter(true); else { crRender(); Intro.resize(); Intro.active = true; }
+  setInterval(loop, 250); setInterval(save, 10000);
+  window.addEventListener('resize', () => { Scene.resize(); Intro.resize(); if (coach.on) coachShow(); });
+  if (window.ResizeObserver) new ResizeObserver(() => Scene.resize()).observe($('#scene'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloudPush(true); } else loop(); });
+  window.addEventListener('pagehide', save);
+  cloudInit();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({save: S && S.created ? TD.dump() : null}));
+if (hot && typeof hot.ready === 'function') hot.ready(boot); else boot((hot && hot.data) || {});
+})();

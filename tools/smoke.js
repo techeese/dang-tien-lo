@@ -1,0 +1,285 @@
+// Chạy thử game trong Chromium khung điện thoại: bấm qua các luồng chính, gom lỗi console, chụp vài màn.
+// Dùng: node smoke.js <index.html> <thư mục ảnh>
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
+const path = require('path');
+const file = 'file://' + path.resolve(process.argv[2]);
+const out = path.resolve(process.argv[3] || '.');
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errs.push('CONSOLE ' + m.text()); });
+  const step = async (name, fn) => { try { await fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '::', e.message.split('\n')[0]); } };
+  const shot = n => page.screenshot({ path: path.join(out, n + '.png') });
+  const ff = sec => page.evaluate(s => { TD.tick(s, false); }, sec);
+  const sheetOpen = () => page.locator('#sheet.on').count();
+  const closeSheet = async () => { for (let i = 0; i < 4 && await sheetOpen(); i++) { await page.waitForTimeout(380); const b = page.locator('#sheet [data-act="close"]'); if (await b.count()) await b.first().tap(); await page.waitForTimeout(250); } };
+  const qn = () => page.evaluate(() => Object.keys(TD.S.qd).length);
+  // chạm đúng lúc vòng nhịp chạm vòng vàng; trả về số lần đã chạm
+  const ride = async (maxMs, want) => { let n = 0; const t0 = Date.now(); while (Date.now() - t0 < maxMs) { const p = await page.evaluate(() => DTL_DEBUG.Scene.debug.pulse); if (p && p.eta != null && p.eta < 0.045 && p.eta > -0.1 && (want == null || n < want)) { await tapScene(); n++; await page.waitForTimeout(160); } else if (!p && n) break; else await page.waitForTimeout(12); } return n; };
+  const tapScene = async () => { const b = await page.locator('#cv').boundingBox(); await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.6); };
+
+  await page.goto(file); await page.waitForTimeout(400);
+  await step('trắc linh căn + nhập đạo', async () => {
+    await page.fill('#in-name', 'Thanh <b>Vân</b>'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await page.waitForTimeout(900);
+    if (await page.locator('#creator.on').count()) throw new Error('creator còn hiện');
+    if ((await page.locator('#h-name').innerHTML()).includes('<b>')) throw new Error('tên chưa được escape');
+  });
+  await step('hướng dẫn bước 1: chờ chạm trúng nhịp', async () => {
+    if (await page.locator('#coach[hidden]').count()) throw new Error('không hiện hướng dẫn'); await shot('1-coach');
+    if (!(await page.locator('#coach-next[hidden]').count())) throw new Error('bước 1 lẽ ra phải chờ chạm');
+    for (let i = 0; i < 40; i++) { await tapScene(); await page.waitForTimeout(180); if ((await page.evaluate(() => TD.S.stat.perfect)) > 0) break; }
+    await page.waitForTimeout(1100); const n = await page.locator('#coach-n').innerText(); if (n !== '2/3') throw new Error('không sang bước 2: ' + n);
+  });
+  await step('hướng dẫn bước 2, 3 rồi kết thúc', async () => {
+    await page.tap('#coach-next'); await page.waitForTimeout(250); await shot('2-coach3'); await page.tap('#coach-next'); await page.waitForTimeout(250);
+    if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn chưa tắt'); if ((await page.evaluate(() => TD.S.tut)) !== 1) throw new Error('tut chưa ghi');
+    await shot('3-main');
+  });
+  await step('mục tiêu: xem, nhận thưởng, sang mục tiêu kế', async () => {
+    await page.tap('#quest'); await page.waitForTimeout(450); if (!(await sheetOpen())) throw new Error('bảng mục tiêu không mở'); await shot('4-quest'); await closeSheet();
+    await page.evaluate(() => { TD.S.stat.perfect = 3; }); await page.waitForTimeout(400);
+    if ((await page.locator('#q-p').innerText()) !== 'Nhận thưởng') throw new Error('không báo nhận thưởng');
+    const s0 = await page.evaluate(() => TD.S.stones); await page.tap('#quest'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="qclaim"]').tap(); await page.waitForTimeout(450);
+    const st = [await page.evaluate(() => TD.S.stones), await qn()]; if (!(st[0] > s0) || st[1] !== 1) throw new Error('chưa nhận thưởng ' + st);
+    if (!(await page.locator('#sheet h2').innerText()).includes('Đột phá')) throw new Error('không hiện mục tiêu kế'); await closeSheet();
+  });
+  await step('đột phá tầng 2 có xung quan + bảng mở Lịch luyện', async () => {
+    await page.evaluate(() => { window.__bonus = null; const o = TD.tryBreak; TD.tryBreak = (a, b) => { if (!a) window.__bonus = b; return o(a, b); }; });
+    await ff(80); await page.waitForTimeout(400); await page.tap('#b-break'); await page.waitForTimeout(300);
+    if (!(await page.locator('#b-break[disabled]').count())) throw new Error('nút đột phá chưa khóa lúc xung quan'); await page.waitForTimeout(600); await shot('4b-surge');
+    const n = await ride(6000, 3); await page.waitForTimeout(900);
+    const bonus = await page.evaluate(() => window.__bonus); console.log('      xung quan: chạm', n, 'lần, thêm', bonus);
+    if (!(bonus >= 0.08)) throw new Error('xung quan không cộng tỷ lệ: ' + bonus);
+    if ((await page.evaluate(() => TD.S.stage)) !== 1) throw new Error('chưa lên tầng 2');
+    if (!(await page.locator('#sheet h2').innerText()).includes('Lịch luyện')) throw new Error('không có bảng mở mục'); await page.waitForTimeout(380);
+    await page.locator('#sheet [data-act="goTab"]').tap(); await page.waitForTimeout(400);
+    if (!(await page.locator('#tab-hunt[aria-selected="true"]').count())) throw new Error('không chuyển sang Lịch luyện');
+  });
+  await step('lịch luyện: săn, hình giao chiến, tự săn', async () => {
+    await page.tap('#b-hunt'); await page.waitForTimeout(260); await shot('5-hunt'); for (let i = 0; i < 3; i++) { await page.tap('#b-hunt'); await page.waitForTimeout(150); }
+    const f = await page.evaluate(() => TD.S.stat.fights); if (f < 3) throw new Error('fights=' + f);
+    await page.evaluate(() => { TD.S.hpf = 1; TD.S.resting = false; }); await page.tap('#b-auto'); await page.waitForTimeout(3500); if ((await page.evaluate(() => TD.S.stat.fights)) <= f) throw new Error('tự săn không chạy');
+    if (!(await page.evaluate(() => TD.S.flags.auto))) throw new Error('chưa ghi cờ tự săn'); await page.tap('#b-auto');
+  });
+  await step('mục tiêu: chỉ tới nút cần bấm', async () => {
+    await page.evaluate(() => { TD.QUESTS.slice(0, 7).forEach(q => { TD.S.qd[q.id] = 1; }); TD.S.stage = 4; TD.S.stones = 5000; }); await ff(0.3); await page.waitForTimeout(350);
+    await page.tap('#quest'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="qgo"]').tap(); await page.waitForTimeout(450);
+    if (!(await page.locator('#tab-cave[aria-selected="true"]').count())) throw new Error('không chuyển sang Động phủ');
+    if (!(await page.locator('[data-act="up"][data-id="tl"].pulse').count())) throw new Error('không làm nổi nút'); await shot('6-cave');
+  });
+  await step('cẩm nang', async () => { await page.tap('#btn-help'); await page.waitForTimeout(450); const n = await page.locator('#sheet details').count(); if (n < 9) throw new Error('thiếu mục: ' + n); await page.locator('#sheet details').nth(1).locator('summary').tap(); await page.waitForTimeout(200); await shot('7-help'); await closeSheet(); });
+  await step('kỳ ngộ: mọi sự kiện, mọi lựa chọn', async () => {
+    console.log('     ', await page.evaluate(() => { const S = TD.S; const seen = new Set(); let n = 0; S.stage = 10; S.cave.ld = 1; S.stones = 1e6; S.pills.hx = 5;
+      for (let i = 0; i < 600; i++) { S.evPending = true; const ev = TD.nextEvent(); seen.add(ev.title); const t = TD.chooseEvent(i % ev.opts.length); if (typeof t !== 'string' || !t) throw new Error('kết quả rỗng: ' + ev.title); n++; if (S.stones < 1e5) S.stones = 1e6; }
+      S.buffs = []; return [...seen].length + ' sự kiện, ' + n + ' lần chọn'; }));
+  });
+  await step('kỳ ngộ qua giao diện', async () => {
+    await page.tap('#tab-tu'); await page.evaluate(() => { TD.S.evPending = true; }); await page.waitForTimeout(700); if (!(await sheetOpen())) throw new Error('bảng kỳ ngộ không mở');
+    await page.locator('#sheet .opt:not([disabled])').first().tap(); await page.waitForTimeout(500); await closeSheet(); if (await sheetOpen()) throw new Error('bảng không đóng');
+  });
+  await step('các mục + bố cục không tràn ngang', async () => {
+    for (const t of ['me', 'cave', 'mk', 'hunt', 'tu']) {
+      await page.evaluate(() => { TD.S.market.t = 0; }); await ff(1); await page.tap('#tab-' + t); await page.waitForTimeout(250);
+      if (!(await page.locator('#view > *').count())) throw new Error('mục rỗng: ' + t);
+      const o = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3]) throw new Error(t + ' tràn ngang ' + o.join('/'));
+    }
+    await page.tap('#tab-me'); await page.waitForTimeout(250); await shot('8-me');
+  });
+  await step('động phủ + phường thị + cường hóa', async () => {
+    await page.tap('#tab-cave'); await page.evaluate(() => { TD.S.stones = 1e7; TD.S.mats.herb = 50; TD.S.mats.core = 20; TD.S.mats.ore = 30; }); await page.waitForTimeout(400);
+    for (const k of ['tl', 'ld', 'lm', 'dl', 'dl']) { await page.locator(`[data-act="up"][data-id="${k}"]`).tap(); await page.waitForTimeout(80); }
+    for (let i = 0; i < 6; i++) { await page.locator('[data-act="craft"][data-id="hx"]').tap(); await page.waitForTimeout(60); }
+    if (!(await page.evaluate(() => TD.S.stat.crafted))) throw new Error('chưa đếm luyện đan');
+    await page.tap('#tab-mk'); await page.waitForTimeout(300); await page.locator('[data-act="buy"][data-id="hx"]').tap(); await page.waitForTimeout(100);
+    if (!(await page.evaluate(() => TD.S.stat.bought))) throw new Error('chưa đếm mua hàng');
+    await page.tap('#tab-me'); await page.waitForTimeout(300); const e = page.locator('[data-act="enh"]:not([disabled])'); if (await e.count()) { await e.first().tap(); await page.waitForTimeout(100); }
+  });
+  await step('thiết lập: sao chép + nhập lại mã', async () => {
+    await page.tap('#btn-set'); await page.waitForTimeout(450); await page.locator('[data-act="export"]').tap(); await page.waitForTimeout(200);
+    if ((await page.inputValue('#io')).length < 200) throw new Error('mã ngắn bất thường');
+    await page.locator('[data-act="import"]').tap(); await page.waitForTimeout(500);
+    if ((await page.evaluate(() => TD.S.name)) !== 'Thanh <b>Vân</b>') throw new Error('tên sai sau khi nhập'); await closeSheet();
+  });
+  await step('Luyện Khí → Trúc Cơ: xung quan, bảng chương, rồi mời chọn đạo lộ', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 8; S.tu = TD.stageInfo(8).need; S.hpf = 1; S.insight = 30; S.evPending = false; S.evT = 999; S.autoHunt = false; S.path = null; S.sk = {}; });
+    await page.tap('#tab-tu'); await page.waitForTimeout(500); await shot('8b-ready'); await page.tap('#b-break'); const n = await ride(6000, 3); await page.waitForTimeout(1000);
+    if ((await page.evaluate(() => TD.S.stage)) !== 9) throw new Error('chưa lên Trúc Cơ (chạm ' + n + ' lần)');
+    const h1 = (await page.locator('#sheet h2').innerText()).trim(); if (!h1.includes('Trúc Cơ')) throw new Error('thiếu bảng chương: ' + h1);
+    await page.waitForTimeout(400); await page.locator('#sheet [data-act="close"]').first().tap(); await page.waitForTimeout(450);
+    const h2 = (await page.locator('#sheet h2').innerText()).trim(); if (!h2.includes('Đường nào')) throw new Error('không mời chọn đạo: ' + h2);
+    await page.locator('#sheet [data-act="path"][data-id="dan"]').tap(); await page.waitForTimeout(500);
+    const st = await page.evaluate(() => [TD.S.path, TD.pathInfo().free, TD.questInfo().id]); console.log('      sau khi chọn:', st.join(' | ')); if (st[0] !== 'dan' || st[1] !== 1) throw new Error('chọn đạo sau Trúc Cơ sai: ' + st);
+    if (!(await page.locator('#tab-me[aria-selected="true"]').count())) throw new Error('không chuyển sang Nhân vật'); await shot('8c-path-dan');
+  });
+  await step('thiên kiếp (Trúc Cơ → Kim Đan)', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 12; S.tu = TD.stageInfo(12).need; S.hpf = 1; S.pills.hx = 6; S.evPending = false; S.evT = 999; S.autoHunt = false; });
+    await page.tap('#tab-tu'); await page.waitForTimeout(500); await page.tap('#b-break'); await page.waitForTimeout(500);
+    await page.evaluate(() => { window.__blk = []; const o = TD.kiepStrike; TD.kiepStrike = b => { window.__blk.push(b); return o(b); }; });
+    await shot('9a-kiep-sheet'); await page.locator('#sheet [data-act="kiep"]').tap(); await page.waitForTimeout(1500); await shot('9-kiep');
+    await page.tap('#btn-help'); await page.waitForTimeout(200); if (await page.locator('#sheet details').count()) throw new Error('giữa kiếp vẫn mở được cẩm nang');
+    const n1 = await ride(4000, 1); await page.waitForTimeout(500); await shot('9b-kiep-shield');
+    const hx = page.locator('#k-hx:not([disabled])'); if (await hx.count()) await hx.tap();
+    await page.waitForTimeout(4200);   // đạo thứ hai: cố ý không chạm
+    const n3 = await ride(4000, 1); await page.waitForTimeout(1500); await shot('10-chapter');
+    const blk = await page.evaluate(() => window.__blk); console.log('      đỡ lôi:', blk.join(','), '| sau kiếp:', await page.evaluate(() => TD.S.stage + '|' + (TD.S.kiep ? 'đang kiếp' : 'xong')));
+    if (blk.length !== 3 || !(blk[0] > 0) || blk[1] !== 0 || !(blk[2] > 0)) throw new Error('đỡ lôi không như kịch bản: ' + blk);
+    if ((await page.evaluate(() => TD.S.stage)) !== 13) throw new Error('chưa lên Kim Đan'); await closeSheet();
+  });
+  await step('đạo lộ: chọn Kiếm tu, học tâm pháp, Kiếm ý', async () => {
+    await page.evaluate(() => { TD.S.stones = 1e9; TD.S.zoneMax = 4; TD.S.zone = 4; }); await page.tap('#tab-me'); await page.waitForTimeout(300);
+    if (!(await page.locator('#tab-me.dot').count()) && false) throw new Error('x');
+    await page.locator('[data-act="pathPick"]').first().tap(); await page.waitForTimeout(450); await shot('14-path-pick');
+    if ((await page.locator('#sheet [data-act="path"]').count()) !== 4) throw new Error('không đủ 4 đạo');
+    await page.locator('#sheet [data-act="path"][data-id="kiem"]').tap(); await page.waitForTimeout(500);
+    if ((await page.evaluate(() => TD.S.path)) !== 'kiem') throw new Error('chưa chọn được đạo'); if (await sheetOpen()) throw new Error('bảng chọn đạo chưa đóng');
+    const free0 = await page.evaluate(() => TD.pathInfo().free); await page.locator('[data-act="learn"][data-id="k1"]').tap(); await page.waitForTimeout(200); await page.locator('[data-act="learn"][data-id="k5"]').tap(); await page.waitForTimeout(200);
+    const pi = await page.evaluate(() => { const p = TD.pathInfo(); return [p.free, TD.S.sk.k1, TD.S.sk.k5, TD.kiCap()]; }); if (pi[0] !== free0 - 2 || pi[1] !== 1 || pi[2] !== 1 || pi[3] !== 20) throw new Error('học tâm pháp sai: ' + pi);
+    if (!(await page.locator('[data-act="learn"][data-id="k7"][disabled]').count())) throw new Error('tầng 3 lẽ ra còn khóa ở Kim Đan'); await shot('15-path-card');
+    const o = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3]) throw new Error('thẻ đạo lộ tràn ngang ' + o.join('/'));
+    await page.tap('#tab-hunt'); await page.waitForTimeout(300); for (let i = 0; i < 4; i++) { await page.evaluate(() => { TD.S.hpf = 1; }); await page.tap('#b-hunt'); await page.waitForTimeout(140); }
+    const ki = await page.evaluate(() => [TD.S.ki, TD.S.stat.wins]); const note = await page.locator('#ki-note').innerText(); console.log('      Kiếm ý', ki[0], '|', note); if (!note.includes('Kiếm ý')) throw new Error('thiếu dòng Kiếm ý'); await shot('16-hunt-kiem');
+    await page.tap('#tab-tu'); await page.waitForTimeout(400); if (!(await page.locator('#chips').innerText()).includes('Kiếm ý')) throw new Error('thiếu nhãn Kiếm ý ở Tu luyện'); await shot('17-tu-kiem');
+  });
+  await step('đạo lộ: tẩy tâm pháp, đổi sang Thể tu, Khổ tu', async () => {
+    await page.tap('#tab-me'); await page.waitForTimeout(300); await page.locator('[data-act="respec"]').tap(); await page.waitForTimeout(250);
+    if ((await page.evaluate(() => Object.keys(TD.S.sk).length)) !== 0) throw new Error('tẩy tâm pháp không sạch');
+    await page.locator('[data-act="pathPick"]').first().tap(); await page.waitForTimeout(450); if (!(await page.locator('#sheet [data-act="path"][data-id="kiem"][disabled]').count())) throw new Error('đạo đang theo lẽ ra không chọn lại được');
+    await page.locator('#sheet [data-act="path"][data-id="the"]').tap(); await page.waitForTimeout(500); if ((await page.evaluate(() => TD.S.path)) !== 'the') throw new Error('chưa đổi được đạo');
+    await page.locator('[data-act="learn"][data-id="t2"]').tap(); await page.waitForTimeout(200); await page.tap('#tab-tu'); await page.waitForTimeout(400);
+    await page.evaluate(() => { TD.S.hpf = 1; }); await page.tap('#b-kt'); await page.waitForTimeout(700); const kt = await page.evaluate(() => [TD.S.khotu, TD.khoTuOn()]); if (!kt[0] || !kt[1]) throw new Error('Khổ tu không bật: ' + kt);
+    const r1 = await page.evaluate(() => TD.rate()); await page.tap('#b-kt'); await page.waitForTimeout(300); const r0 = await page.evaluate(() => TD.rate()); if (!(r1 > r0 * 1.15)) throw new Error('Khổ tu không tăng tốc: ' + r1 + ' / ' + r0); await shot('18-tu-the');
+  });
+  await step('đạo lộ: Đan tu có đan phương riêng và bán được đan; Trận tu vắng mặt lâu hơn', async () => {
+    await page.evaluate(() => { TD.choosePath('dan'); TD.S.sk = {d4: 1, d6: 1}; TD.S.cave.dl = 3; TD.S.pills.hx = 5; TD.S.market.t = 0; TD.tick(1, false); }); await page.tap('#tab-cave'); await page.waitForTimeout(300);
+    if (!(await page.locator('[data-act="craft"][data-id="bn"]').count())) throw new Error('thiếu đan phương Bồi Nguyên Đan');
+    await page.tap('#tab-mk'); await page.waitForTimeout(300); const s0 = await page.evaluate(() => TD.S.stones); await page.locator('[data-act="sell"][data-id="hx"]').tap(); await page.waitForTimeout(200);
+    const s1 = await page.evaluate(() => [TD.S.stones, TD.S.pills.hx]); if (!(s1[0] > s0) || s1[1] !== 4) throw new Error('bán đan không được: ' + s1); await shot('19-mk-dan');
+    const o = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3]) throw new Error('phường thị tràn ngang ' + o.join('/'));
+    const cap = await page.evaluate(() => { TD.choosePath('tran'); TD.S.sk = {r7: 2}; return TD.offlineCap() / 3600; }); if (cap !== 20) throw new Error('trần vắng mặt của Trận tu sai: ' + cap);
+    await page.evaluate(() => { TD.choosePath('kiem'); TD.S.sk = {k1: 2}; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+  });
+  const over = async what => { const o = await page.evaluate(() => { const v = document.querySelector('#view'), b = document.querySelector('#sheet-box'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth, b.scrollWidth, b.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3] || o[4] > o[5]) throw new Error(what + ' tràn ngang ' + o.join('/')); };
+  const h2 = async () => (await page.locator('#sheet h2').innerText()).trim();
+  await step('bí cảnh: chọn nơi, phá cấm chế bằng nhịp, đánh, uống đan, mang đồ về', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 14; S.hpf = 1; S.pills.hx = 5; S.bc.tok = 3; S.bc.run = null; S.evT = 999; S.autoHunt = false; S.gear.a = {slot: 'a', tier: 2, rar: 3, name: 'Giáp thử'}; S.gear.w = {slot: 'w', tier: 2, rar: 3, name: 'Kiếm thử'}; S.glv.a = S.glv.w = 5; });
+    await page.tap('#tab-hunt'); await page.waitForTimeout(400); if ((await page.locator('#b-bc').innerText()).trim() !== 'Vào bí cảnh') throw new Error('thẻ bí cảnh sai: ' + await page.locator('#b-bc').innerText());
+    await page.locator('#b-bc').scrollIntoViewIfNeeded(); await shot('20-bc-card'); await page.tap('#b-bc'); await page.waitForTimeout(450);
+    if ((await page.locator('#sheet [data-act="bcEnter"]').count()) !== 2) throw new Error('không có hai bí cảnh để chọn'); await shot('21-bc-offer'); await over('bảng chọn bí cảnh');
+    await page.locator('#sheet [data-act="bcEnter"]').first().tap(); await page.waitForTimeout(450);
+    if ((await h2()) !== 'Chọn một cửa') throw new Error('không vào được: ' + await h2()); if ((await page.evaluate(() => TD.S.bc.tok)) !== 2) throw new Error('chưa trừ lệnh bài');
+    await page.evaluate(() => { TD.S.bc.run.doors = [{k: 'cam'}, {k: 'ruong', fog: true}]; }); await page.waitForTimeout(380); await page.locator('#sheet [data-act="bcLater"]').tap(); await page.waitForTimeout(300);
+    if (await sheetOpen()) throw new Error('tạm lui không đóng bảng'); if (!(await page.locator('#b-bc').innerText()).includes('Tiếp tục tầng 1')) throw new Error('thẻ không báo đang dở'); if (!(await page.locator('#b-hunt[disabled]').count())) throw new Error('đang ở bí cảnh mà vẫn săn được');
+    await page.tap('#b-bc'); await page.waitForTimeout(450); await shot('22-bc-pick'); await over('bảng chọn cửa');
+    await page.locator('#sheet [data-act="bcDoor"]').first().tap(); await page.waitForTimeout(700); if ((await h2()) !== 'Phá cấm chế') throw new Error('không vào cấm chế: ' + await h2()); await shot('23-bc-trap');
+    const n = await ride(6000, 3); await page.waitForTimeout(900); const t1 = await page.locator('#sheet-box').innerText(); if (!(await h2()).includes('Qua tầng 1') || !/Trúng [23]\/3 nhịp/.test(t1)) throw new Error('cấm chế không ra kết quả (chạm ' + n + '): ' + t1.slice(0, 120)); await shot('24-bc-after');
+    await page.locator('#sheet [data-act="bcDown"]').tap(); await page.waitForTimeout(450); await page.evaluate(() => { TD.S.bc.run.doors = [{k: 'thu'}, {k: 'tuyen'}]; TD.S.hpf = 0.6; }); await page.locator('#sheet [data-act="bcLater"]').tap(); await page.waitForTimeout(300); await page.tap('#b-bc'); await page.waitForTimeout(450);
+    await page.locator('#sheet [data-act="bcDoor"]').first().tap(); await page.waitForTimeout(500); if (!(await h2()).includes('Qua tầng 2')) throw new Error('đánh xong không ra kết quả: ' + await h2());
+    const hx0 = await page.evaluate(() => TD.S.pills.hx); await page.locator('#sheet [data-act="pill"]').tap(); await page.waitForTimeout(350); const hx1 = await page.evaluate(() => [TD.S.pills.hx, TD.S.bc.run.hx]); if (hx1[0] !== hx0 - 1 || hx1[1] !== 1) throw new Error('uống đan trong bí cảnh sai: ' + hx1);
+    const st0 = await page.evaluate(() => TD.S.stones); await page.locator('#sheet [data-act="bcLeave"]').tap(); await page.waitForTimeout(450); if ((await h2()) !== 'Rời bí cảnh') throw new Error('không ra bảng tổng kết: ' + await h2()); await shot('25-bc-end'); await over('bảng tổng kết');
+    const e = await page.evaluate(() => [TD.S.bc.runs, !!TD.S.bc.run, TD.S.stones, TD.S.bc.best]); console.log('      sau chuyến: ', e.join(' | '), '(linh thạch trước', Math.round(st0) + ')'); if (e[0] !== 1 || e[1] || !(e[2] > st0) || e[3] !== 2) throw new Error('kết chuyến sai: ' + e);
+    await closeSheet();
+  });
+  await step('bí cảnh: ải tầng 3, gục thì rơi nửa, bí thuật, tải lại giữa chừng', async () => {
+    await page.evaluate(() => { const S = TD.S; S.hpf = 1; S.bc.tok = 3; S.bc.jade = 40; });
+    await page.locator('[data-act="bcPerks"]').tap(); await page.waitForTimeout(450); await shot('26-bc-perks'); await over('bảng bí thuật');
+    const r0 = await page.evaluate(() => TD.rate()); await page.locator('#sheet [data-act="bcPerk"][data-id="tu"]').tap(); await page.waitForTimeout(450); const pk = await page.evaluate(() => [TD.S.bc.perks.tu, TD.S.bc.jade, TD.rate()]); if (pk[0] !== 1 || pk[1] !== 37 || !(pk[2] > r0 * 1.02)) throw new Error('học bí thuật sai: ' + pk); await closeSheet();
+    await page.tap('#b-bc'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="bcEnter"]').first().tap(); await page.waitForTimeout(450);
+    await page.evaluate(() => { const r = TD.S.bc.run; r.f = 2; r.phase = 'after'; r.loot.stones = 1000; r.loot.jade = 4; }); await page.locator('#sheet [data-act="bcLater"]').tap(); await page.waitForTimeout(300);
+    await page.evaluate(() => { const S = TD.dump(); localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(900); await closeSheet();
+    await page.tap('#tab-hunt'); await page.waitForTimeout(400); if (!(await page.locator('#b-bc').innerText()).includes('Tiếp tục tầng 2')) throw new Error('tải lại mất chuyến bí cảnh đang dở');
+    await page.tap('#b-bc'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="bcDown"]').tap(); await page.waitForTimeout(450); if ((await h2()) !== 'Ải tầng 3') throw new Error('tầng 3 không phải ải: ' + await h2());
+    if ((await page.locator('#sheet [data-act="bcDoor"]').count()) !== 1) throw new Error('ải phải chỉ có một cửa'); await shot('27-bc-gate');
+    await page.evaluate(() => { TD.S.hpf = 0.02; TD.S.gear.w = null; TD.S.gear.a = null; }); const j0 = await page.evaluate(() => TD.S.bc.jade);
+    await page.locator('#sheet [data-act="bcDoor"]').first().tap(); await page.waitForTimeout(500); if ((await h2()) !== 'Gục trong bí cảnh') throw new Error('gục mà không báo: ' + await h2()); await shot('28-bc-dead');
+    const d = await page.evaluate(() => [TD.S.bc.jade, !!TD.S.bc.run, TD.S.bc.runs]); if (d[0] !== j0 + 2 || d[1] || d[2] !== 2) throw new Error('gục: cổ ngọc lẽ ra còn nửa (' + (j0 + 2) + '): ' + d); await closeSheet();
+    await page.evaluate(() => { const S = TD.S; S.hpf = 1; S.gear.a = {slot: 'a', tier: 2, rar: 3, name: 'Giáp thử'}; S.gear.w = {slot: 'w', tier: 2, rar: 3, name: 'Kiếm thử'}; });
+  });
+  await step('môn hạ: phân thân, thu đồ, giao việc, truyền công, xuất sư', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 18; S.stones = 1e9; S.tu = 0; S.pills.hx = 3; S.evT = 999; S.mh.list = []; S.mh.cand = null; S.mh.candT = 0; });
+    await page.tap('#tab-cave'); await page.waitForTimeout(500); if (!/môn hạ/i.test(await page.locator('#mh-box h3').innerText())) throw new Error('thiếu thẻ Môn hạ'); await shot('30-mh-empty');
+    if ((await page.locator('#mh-box [data-act="mhPt"]').count()) !== 3) throw new Error('phân thân phải có 3 việc');
+    const r0 = await page.evaluate(() => TD.rate()); await page.locator('#mh-box [data-act="mhPt"][data-id="san"]').tap(); await page.waitForTimeout(400);
+    const pt = await page.evaluate(() => [TD.S.mh.pt, TD.rate()]); if (pt[0] !== 'san' || !(pt[1] < r0 * 0.9)) throw new Error('đổi việc phân thân sai: ' + pt + ' / ' + r0);
+    if (!(await page.locator('#mh-box [data-act="mhPt"][data-id="san"][aria-pressed="true"]').count())) throw new Error('nút phân thân không sáng');
+    await page.locator('#mh-box [data-act="mhRecruit"]').tap(); await page.waitForTimeout(450); if ((await page.locator('#sheet [data-act="mhTake"]').count()) !== 3) throw new Error('không có ba người cầu đạo'); await shot('31-mh-cand'); await over('bảng thu đồ');
+    await page.locator('#sheet [data-act="mhTake"]').first().tap(); await page.waitForTimeout(500);
+    if ((await page.evaluate(() => TD.S.mh.list.length)) !== 1) throw new Error('chưa thu được đệ tử'); if ((await page.locator('#sheet [data-act="mhJob"]').count()) !== 6) throw new Error('bảng giao việc thiếu việc'); await shot('32-mh-sheet'); await over('bảng đệ tử');
+    await page.waitForTimeout(380); await page.locator('#sheet [data-act="mhJob"][data-id="hunt"]').tap(); await page.waitForTimeout(350); if ((await page.evaluate(() => TD.S.mh.list[0].job)) !== 'hunt') throw new Error('giao việc không ăn');
+    await page.evaluate(() => { TD.S.tu = TD.rate() * 200; }); await page.waitForTimeout(380); await page.locator('#sheet [data-act="mhTeach"]').tap(); await page.waitForTimeout(350); const lv = await page.evaluate(() => TD.S.mh.list[0].lv); if (!(lv >= 2)) throw new Error('truyền công không lên cấp: ' + lv);
+    await closeSheet(); await page.waitForTimeout(350); const row = await page.locator('#mh-box').innerText(); if (!/lịch luyện/i.test(row) || !/cấp \d/.test(row)) throw new Error('thẻ không hiện đệ tử: ' + row.slice(0, 160));
+    if (!(await page.locator('#mh-box [data-act="mhRecruit"][disabled]').count())) throw new Error('vừa thu đồ xong mà mở hội lại được ngay'); await page.locator('#mh-box').scrollIntoViewIfNeeded(); await shot('33-mh-card'); await over('thẻ môn hạ');
+    const s0 = await page.evaluate(() => TD.S.stones); await ff(60); const s1 = await page.evaluate(() => TD.S.stones); if (!(s1 > s0)) throw new Error('đệ tử lịch luyện không mang gì về');
+    await page.evaluate(() => { TD.S.mh.list[0].hurt = 200; }); await page.waitForTimeout(500); await page.locator('#mh-box [data-act="mhOpen"]').tap(); await page.waitForTimeout(450); await page.locator('#sheet [data-act="mhHeal"]').tap(); await page.waitForTimeout(350);
+    if ((await page.evaluate(() => TD.S.mh.list[0].hurt)) !== 0) throw new Error('chữa thương không được');
+    await page.waitForTimeout(380); await page.locator('#sheet [data-act="mhOut"]').tap(); await page.waitForTimeout(450); if ((await page.evaluate(() => TD.S.mh.list.length)) !== 1) throw new Error('xuất sư lẽ ra phải bấm hai lần');
+    await page.locator('#sheet [data-act="mhOut"]').tap(); await page.waitForTimeout(450); if ((await page.evaluate(() => TD.S.mh.list.length)) !== 0) throw new Error('không cho xuất sư được'); if (await sheetOpen()) throw new Error('bảng đệ tử chưa đóng');
+    await page.evaluate(() => { TD.mhSetPt('tu'); TD.S.stage = 14; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+  });
+  await step('pháp tắc: ngộ đạo bằng tám nhịp, lên tầng, đổi chủ tu', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 22; S.hpf = 1; S.evT = 999; S.autoHunt = false; S.attr.ngo = 5; S.pt = {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}; });
+    await page.tap('#tab-me'); await page.waitForTimeout(500); if ((await page.locator('#pt-box [data-act="ptOpen"]').count()) !== 5) throw new Error('thẻ Pháp tắc phải có 5 pháp tắc');
+    await page.locator('#pt-box').scrollIntoViewIfNeeded(); await shot('34-pt-card'); await over('thẻ pháp tắc');
+    await page.locator('#pt-box [data-act="ptOpen"][data-id="kim"]').tap(); await page.waitForTimeout(450); if ((await h2()) !== 'Canh Kim') throw new Error('không mở được pháp tắc: ' + await h2()); await shot('35-pt-sheet'); await over('bảng pháp tắc');
+    const a0 = await page.evaluate(() => TD.stats().atk); await page.locator('#sheet [data-act="ptGo"]').tap(); await page.waitForTimeout(600); if (!(await h2()).startsWith('Nhịp')) throw new Error('không vào buổi ngộ đạo: ' + await h2()); await shot('36-pt-run');
+    const n = await ride(16000, 8); await page.waitForTimeout(1100); const st = await page.evaluate(() => [TD.S.pt.n, TD.S.pt.lv.kim | 0, TD.S.pt.main, TD.S.pt.ch, TD.S.pt.cur]); console.log('      ngộ đạo: chạm', n, '| buổi', st[0], '| Canh Kim tầng', st[1], '| chủ tu', st[2], '| đạo tâm', st[3], '|', (await h2()));
+    if (st[0] !== 1 || !(st[1] >= 1) || st[2] !== 'kim' || st[3] !== 2 || st[4]) throw new Error('kết quả ngộ đạo sai: ' + st); if (!(await page.evaluate(() => TD.stats().atk) > a0 * 1.02)) throw new Error('Canh Kim không tăng công kích'); await shot('37-pt-result'); await over('bảng kết quả ngộ đạo');
+    await closeSheet(); await page.waitForTimeout(350); if (!/chủ tu/i.test(await page.locator('#pt-box').innerText())) throw new Error('thẻ không ghi chủ tu');
+    await page.locator('#pt-box [data-act="ptOpen"][data-id="tho"]').tap(); await page.waitForTimeout(450); await page.locator('#sheet [data-act="ptMain"]').tap(); await page.waitForTimeout(400); if ((await page.evaluate(() => TD.S.pt.main)) !== 'tho') throw new Error('không đổi được chủ tu');
+    await closeSheet(); await page.locator('#pt-box [data-act="ptOpen"][data-id="kim"]').tap(); await page.waitForTimeout(450); if (!(await page.locator('#sheet [data-act="ptMain"][disabled]').count())) throw new Error('vừa đổi chủ tu mà đổi lại được ngay'); await closeSheet();
+    await page.evaluate(() => { TD.S.stage = 14; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+  });
+  await step('tông môn: khai tông đặt tên, xây điện, phái đệ tử làm nhiệm vụ, tin báo về', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 30; S.stones = 1e13; S.mats.ore = 200; S.evT = 999; S.tm = {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}; S.mh.list = []; S.mh.cand = null;
+      for (let i = 0; i < 2; i++) { S.mh.candT = 0; TD.mhRecruit(); TD.mhTake(0); } S.mh.list[0].lv = 22; S.mh.list[1].lv = 9; S.mh.list.forEach(d => { d.job = 'mine'; }); });
+    await page.tap('#tab-cave'); await page.waitForTimeout(500); if (!(await page.locator('#tm-box [data-act="tmFound"]').count())) throw new Error('thiếu nút khai tông'); await shot('38-tm-none');
+    await page.locator('#tm-box [data-act="tmFound"]').tap(); await page.waitForTimeout(450); if ((await page.locator('#sheet [data-act="tmName"]').count()) !== 3) throw new Error('thiếu tên gợi ý');
+    await page.locator('#sheet [data-act="tmName"]').first().tap(); await page.waitForTimeout(200); if (!(await page.inputValue('#tm-name')).length) throw new Error('bấm gợi ý không điền tên'); await shot('39-tm-found'); await over('bảng khai tông');
+    await page.fill('#tm-name', 'Thử <Kiếm> Tông'); await page.waitForTimeout(250); await page.locator('#sheet [data-act="tmFoundGo"]').tap(); await page.waitForTimeout(600);
+    const f = await page.evaluate(() => [TD.S.tm.on, TD.S.tm.name, TD.questInfo() && TD.questInfo().id]); if (!f[0] || f[1] !== 'Thử Kiếm Tông') throw new Error('khai tông sai: ' + f); if (await sheetOpen()) throw new Error('bảng khai tông chưa đóng');
+    await page.waitForTimeout(400); const card = await page.locator('#tm-box').innerText(); if (!/thử kiếm tông/i.test(card) || (await page.locator('#tm-box [data-act="tmPick"]').count()) !== 3 || (await page.locator('#tm-box [data-act="tmHall"]').count()) !== 4) throw new Error('thẻ tông môn thiếu phần: ' + card.slice(0, 200)); await shot('40-tm-card'); await over('thẻ tông môn');
+    const r0 = await page.evaluate(() => TD.rate()); await page.locator('#tm-box [data-act="tmHall"][data-id="kinh"]').tap(); await page.waitForTimeout(450); const h = await page.evaluate(() => [TD.S.tm.halls.kinh, TD.rate()]); if (h[0] !== 1 || !(h[1] > r0 * 1.015)) throw new Error('xây Tàng Kinh Các sai: ' + h);
+    await page.locator('#tm-box [data-act="tmPick"]').first().tap(); await page.waitForTimeout(450); if ((await page.locator('#sheet [data-act="tmSend"]').count()) !== 2) throw new Error('bảng phái đi phải có 2 đệ tử'); await shot('41-tm-pick'); await over('bảng phái đi');
+    await page.locator('#sheet [data-act="tmSend"]').first().tap(); await page.waitForTimeout(500); const ms = await page.evaluate(() => [!!TD.S.mh.list[0].mis, TD.S.tm.board[0].taken, TD.S.mh.list[0].mis && TD.S.mh.list[0].mis.p]); if (!ms[0] || !ms[1] || !(ms[2] >= 0.9)) throw new Error('phái đi sai: ' + ms);
+    if (!/đang làm nhiệm vụ/i.test(await page.locator('#mh-box').innerText())) throw new Error('thẻ môn hạ không báo đệ tử đi nhiệm vụ'); if (!/đã có người nhận/i.test(await page.locator('#tm-box').innerText())) throw new Error('bảng nhiệm vụ không báo đã nhận');
+    await page.evaluate(() => { TD.S.mh.list[0].mis.p = 1; }); await ff(320); await page.waitForTimeout(600); const d = await page.evaluate(() => [TD.S.tm.done, TD.S.tm.rep, !!TD.S.mh.list[0].mis, TD.S.tm.log[0]]); console.log('      nhiệm vụ:', d[3]); if (d[0] !== 1 || !(d[1] > 0) || d[2]) throw new Error('nhiệm vụ không kết thúc đúng: ' + d);
+    if (!/tin báo về/i.test(await page.locator('#tm-box').innerText())) throw new Error('thiếu tin báo về'); await page.locator('#tm-box').scrollIntoViewIfNeeded(); await shot('42-tm-report'); await over('thẻ tông môn sau nhiệm vụ');
+    await page.evaluate(() => { TD.S.stage = 14; TD.S.mh.list = []; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+  });
+  await step('lưu + tải lại + bế quan vắng mặt', async () => {
+    await page.evaluate(() => { const S = TD.dump(); S.last -= 3600 * 1000; TD.dump = () => TD.S; localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); });
+    await page.goto(file); await page.waitForTimeout(800);
+    if (await page.locator('#creator.on').count()) throw new Error('tải lại mất bản lưu'); if (!(await sheetOpen())) throw new Error('không có bảng xuất quan');
+    if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại với bản lưu cũ'); await closeSheet();
+  });
+  await step('bản lưu v0.1 cũ: tải được, báo có gì mới, nhận thưởng dồn', async () => {
+    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
+      localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); Storage.prototype.setItem = () => {}; });
+    await page.reload(); await page.waitForTimeout(900);
+    if (await page.locator('#creator.on').count()) throw new Error('không tải được bản lưu cũ');
+    if (!(await page.locator('#sheet h2').innerText()).includes('Có gì mới')) throw new Error('không báo bản mới');
+    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw)) throw new Error('bảng có gì mới thiếu mục'); await shot('29-news');
+    const seen = []; for (let i = 0; i < 4 && await sheetOpen(); i++) { seen.push((await page.locator('#sheet h2').innerText()).trim()); await page.waitForTimeout(380); await page.locator('#sheet [data-act="close"]').first().tap(); await page.waitForTimeout(300); }
+    console.log('      các bảng khi mở bản lưu cũ:', seen.join(' → ')); if (seen.length !== 2 || !seen[1].includes('Đường nào')) throw new Error('thiếu bảng có gì mới hoặc bảng chọn đạo');
+    if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn chen vào bản lưu cũ');
+    const lv = await page.evaluate(() => [TD.loiVan(), TD.S.path]); if (lv[0] !== 3 || lv[1] !== null) throw new Error('bản lưu cũ: lôi văn/đạo lộ sai ' + lv);
+    const q0 = await qn(); await page.tap('#quest'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="qclaim"]').tap(); await page.waitForTimeout(450);
+    console.log('      mục tiêu của bản lưu cũ:', q0, '→', await qn(), '(' + await page.evaluate(() => TD.questInfo() ? TD.questInfo().goal : 'xong') + ')'); await closeSheet();
+  });
+  await step('các hình tướng cao: không lỗi khi vẽ', async () => {
+    for (const s of [17, 21, 25, 29, 33, 37, 38]) { await page.evaluate(st => { TD.S.stage = st; TD.S.tu = 0; }, s); await page.goto(file + '#' + s); await page.evaluate(st => { TD.S.stage = st; }, s); await ff(0.3); await page.waitForTimeout(100); }
+    await page.evaluate(() => { TD.S.stage = 21; TD.dump(); localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(TD.S)); }); await page.reload(); await page.waitForTimeout(900); await closeSheet(); await shot('11-hoathan');
+  });
+  await step('màn hẹp 320px', async () => {
+    await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(500); await shot('12-narrow');
+    await page.evaluate(() => { TD.S.path = 'tran'; TD.S.sk = {r3: 3, r5: 2}; TD.S.tu = TD.stageInfo(TD.S.stage).need; TD.S.autoMinor = false; TD.S.evT = 999; }); await page.tap('#tab-me'); await page.waitForTimeout(300); await shot('12b-narrow-path');
+    const o2 = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o2[0] > o2[1] || o2[2] > o2[3]) throw new Error('thẻ đạo lộ tràn ngang ở màn hẹp ' + o2.join('/'));
+    await page.tap('#tab-tu'); await page.waitForTimeout(400); await shot('12b2-narrow-ready'); await page.tap('#b-break'); await page.waitForTimeout(1150); await shot('12c-narrow-surge'); await page.waitForTimeout(3600); await page.tap('#tab-hunt'); await page.waitForTimeout(300); await page.tap('#b-hunt'); await page.waitForTimeout(250); await shot('13-narrow-hunt');
+    const o = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3]) throw new Error('tràn ngang ' + o.join('/'));
+  });
+  console.log(errs.length ? 'LỖI:\n' + errs.join('\n') : 'Không có lỗi console.');
+  await browser.close();
+})();
