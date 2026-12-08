@@ -59,7 +59,7 @@ const ROOTS = [
   {n: 3, name: 'Tam linh căn', mult: 1, p: 0.28, say: '«Tam linh căn, không tệ, cũng không nổi bật.»'},
   {n: 2, name: 'Song linh căn', mult: 1.2, p: 0.15, say: '«Song linh căn! Tông môn nào cũng sẵn lòng thu nhận.»'},
   {n: 1, name: 'Thiên linh căn', mult: 1.5, p: 0.06, say: '«Thiên linh căn... trăm năm khó gặp một người!»'},
-  {n: 0, name: 'Dị linh căn', mult: 1.8, p: 0.01, say: '«Dị linh căn?! Lão phu sống ba trăm năm mới thấy lần đầu.»'}];
+  {n: 0, name: 'Dị linh căn', mult: 1.8, p: 0.01, say: '«Dị linh căn?! Đi khắp thiên hạ bấy lâu, ta mới thấy lần đầu.»'}];
 const EL = {
   kim: ['Kim', 'Công kích +10%'], moc: ['Mộc', 'Linh thảo và hồi phục +25%'], thuy: ['Thủy', 'Hiệu lực đan dược +10%'],
   hoa: ['Hỏa', 'Bạo kích +5%, luyện đan +10%'], tho: ['Thổ', 'Sinh mệnh +10%'],
@@ -150,7 +150,7 @@ function fresh() {
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
     market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
-    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ascended: false, savedAt: 0, last: 0};
+    log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: []}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
 function fill(dst, def) {
@@ -170,11 +170,14 @@ function load(data) {
       S = fill(d, fresh());
     } catch (e) { S = fresh(); }
   }
-  S.kiep = null; curEv = null;
+  S.kiep = null; curEv = null; curSt = null;
+  if (!Array.isArray(S.ck)) S.ck = [];
+  if (!Array.isArray(S.meta.past)) S.meta.past = [];
   if (S.pt.cur) { S.pt.cur = null; S.pt.ch = Math.min(3, S.pt.ch + 1); }   // buổi ngộ đạo bị ngắt giữa chừng: trả lại đạo tâm
   if (!Array.isArray(S.log)) S.log = [];
   if (!Array.isArray(S.buffs)) S.buffs = [];
   if (!S.market || !Array.isArray(S.market.gear)) S.market = {t: 0, stock: {}, gear: [], tech: null};
+  stBackfill();
   return S;
 }
 function log(x, k) { S.log.push({a: Math.floor(S.age), x, k: k || ''}); if (S.log.length > 80) S.log.splice(0, S.log.length - 80); S.logN++; }
@@ -193,13 +196,15 @@ function rollChar() {
   let x = R(), g = 0;
   for (; g < ROOTS.length - 1; g++) { x -= ROOTS[g].p; if (x < 0) break; }
   S.root = makeRoot(g);
-  S.attr = {ngo: ri(2, 9), van: ri(2, 9), cot: ri(2, 9)};
+  S.attr = {ngo: Math.min(10, ri(2, 9) + Math.min(2, metaLives())), van: ri(2, 9), cot: ri(2, 9)};   // mỗi đời đã qua để lại 1 điểm ngộ tính, tối đa 2
   return true;
 }
 function begin(name) {
   if (!S.root) rollChar();
   S.created = true; S.name = name || 'Vô Danh'; S.stones = 20; S.pills.hx = 2; S.last = Date.now();
   log(`Trắc linh thạch sáng lên: ${ROOTS[S.root.g].name}. Vị tu sĩ để lại một quyển Dẫn Khí Quyết rồi rời đi. Đường tu tiên của ${S.name} bắt đầu từ đây.`, 'ch');
+  S.ck = []; ck('born', S.root.g, metaLives() + 1);
+  if (metaLives()) log(`Đời thứ ${thuW(metaLives() + 1)}. Ký ức tiền kiếp không còn, nhưng tay ngươi cầm quyển Dẫn Khí Quyết quen như cầm vật cũ: ${legacyText(metaLives())}.`, 'ch');
   log('Chạm vào bức tranh đúng lúc vòng sáng nở tới vòng ngoài để thổ nạp. Trúng nhịp liên tiếp thì tu vi tăng càng nhanh.', 'tip');
 }
 function upRoot() { const g = Math.min(5, S.root.g + 1); S.root = g >= 5 ? {g: 5, els: [], v: pick(['loi', 'bang', 'phong'])} : {g, els: S.root.els.slice(0, ROOTS[g].n), v: null}; }
@@ -240,6 +245,7 @@ function rate(off) {
   m *= 1 + 0.03 * bcP('tu');
   if (mhOpen() && S.mh.pt === 'tu') m *= 1.15;
   m *= (1 + 0.02 * ptL('hoa') + (ptPk('hoa', 6) ? 0.06 : 0)) * (1 + 0.02 * tmH('kinh')) * (S.th.first ? 1.1 : 1);
+  m *= (1 + legacy()) * (fruit('den') ? 1.1 : 1) * (fruit('van') ? 1.1 : 1);   // di sản các đời trước
   return expired() ? m * 0.7 : m;
 }
 function stats() {
@@ -251,6 +257,7 @@ function stats() {
   else if (isP('the')) { hp *= 1.25 * (1 + 0.1 * sk('t1')) * (1 + 0.005 * sk('t4') * loiVan()); atk *= 1 + 0.12 * sk('t6'); taken -= 0.08 * sk('t1'); }
   hp *= (1 + 0.05 * bcP('hp')) * (1 + 0.03 * ptL('tho')); atk *= (1 + 0.05 * bcP('atk')) * (1 + 0.03 * ptL('kim') + (ptPk('kim', 9) ? 0.1 : 0));
   if (ptPk('kim', 3)) crit += 0.04; if (ptPk('kim', 6)) critMul += 0.3; if (ptPk('tho', 3)) taken -= 0.06;
+  { const q = (fruit('doat') ? 1.12 : 1) * (fruit('van') ? 1.1 : 1); hp *= q; atk *= q; }   // đạo quả đời trước
   if (S.bc.run) { const g = mhGuard(); hp *= 1 + g; atk *= 1 + g; }   // hộ pháp theo vào bí cảnh
   atk *= 1 + duelBuff;   // khí thế lúc tỷ thí, chỉ có trong trận ấy
   return {hp, atk, crit, critMul, taken, boss, first, dodge: 0.04 + (v === 'phong' ? 0.12 : 0)};
@@ -271,7 +278,7 @@ function kiepDmg() {
   if (S.pcReady) m *= 0.8 - (isP('dan') ? 0.05 * sk('d7') : 0);
   if (isP('the')) m *= 1 - 0.08 * sk('t5');
   if (isP('tran') && sk('r4') >= 2) m *= 0.9;
-  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran')) * (1 - 0.04 * thSoul());
+  m *= (1 - mhGuard()) * (1 - 0.015 * ptL('tho') - (ptPk('tho', 9) ? 0.08 : 0)) * (1 - 0.01 * tmH('tran')) * (1 - 0.04 * thSoul()) * (fruit('tat') ? 0.9 : 1);
   return 100 * power(S.stage) * (3.6 + 0.84 * (cur.r - 1)) * q * m;
 }
 /* Hệ số sát thương của một đạo lôi theo cách đỡ: 0 hụt nhịp, 1 trúng nhịp, 2 hoàn mỹ */
@@ -303,6 +310,7 @@ function advance() {
     S.dtUsed = 0; S.hpf = 1;
     if (nx.r === 9) S.ascended = true;
     log(CHAPTER[nx.r], 'ch');
+    { const f = S.st.f, fails = f.kf | 0, late = nx.r < 9 && S.age >= (REALMS[cur.r].life + S.lifeBonus) * 0.9, early = nx.r < 9 && !f.early && S.age < REALMS[cur.r].life * 0.45; f.kf = 0; if (early) f.early = 1; ck('realm', nx.r, late ? 2 : early ? 1 : 0, fails); }   // «sớm hơn người thường» chỉ chép một lần mỗi đời
     if (nx.r < 9 && S.age < REALMS[cur.r].life * 0.45) log(`Mới ${Math.floor(S.age)} tuổi đã bước vào ${nm.realm}. Thiên kiêu một đời cũng chỉ đến thế.`, 'up');
   } else log(`Đột phá thành công: ${nm.full}.`, 'up');
   if (S.stage === 1) log('Đã có sức tự vệ. Mục Lịch luyện mở: xuống núi săn yêu thú lấy linh thạch và nguyên liệu.', 'tip');
@@ -324,7 +332,7 @@ function tryBreak(auto, bonus) {   // bonus: phần tỷ lệ cộng thêm nhờ
   if (ok) return Object.assign({ok: true}, advance());
   if (!(auto && isP('tran') && sk('r6'))) S.tu = Math.max(0, S.tu - 0.25 * stageInfo(S.stage).need);
   if (!(isP('the') && sk('t8'))) S.hpf = Math.max(0.1, S.hpf - 0.3);
-  S.pity++; S.stat.fails++;
+  S.pity++; S.stat.fails++; if (b.major) stFail(b.next.realm, false);
   log(`Đột phá ${b.next.full} thất bại, chân khí phản phệ. Lần sau sẽ dễ hơn.`, 'bad');
   return {ok: false, major: b.major};
 }
@@ -342,7 +350,7 @@ function kiepStrike(block) {   // block: 0 hụt nhịp, 1 trúng nhịp, 2 hoà
   S.hpf -= k.dmg * f * rf(0.9, 1.1) / stats().hp; k.i++; k.pill = false;
   if (S.hpf <= 0 && k.saved) { k.saved = 0; S.hpf = 0.01; note = 'kimcuong'; }
   if (S.hpf <= 0) {
-    S.hpf = 0.1; S.kiep = null; S.tu = Math.max(0, S.tu - 0.3 * stageInfo(S.stage).need); S.pity++; S.stat.fails++;
+    S.hpf = 0.1; S.kiep = null; S.tu = Math.max(0, S.tu - 0.3 * stageInfo(S.stage).need); S.pity++; S.stat.fails++; stFail(stageName(S.stage + 1).realm, true);
     log(`Độ kiếp thất bại ở đạo lôi thứ ${k.i}. Kinh mạch tổn thương, tu vi hao hụt ba phần.`, 'bad');
     return {dead: true, i: k.i, n: k.n, block, note};
   }
@@ -360,6 +368,7 @@ const respecCost = () => Math.round(30 * econ(S.stage));
 function choosePath(p) {
   if (!PATHS[p] || S.stage < 9 || S.path === p) return false;
   if (S.path) { const c = pathSwitchCost(); if (S.stones < c) return false; S.stones -= c; }
+  ck('path', PATHS[p].name, S.path ? PATHS[S.path].name : '');
   S.path = p; S.sk = {}; S.khotu = false; S.ktRest = false; S.ki = 0; S.kiT = 0;
   log(`Ngươi bước lên con đường ${PATHS[p].name}: ${PATHS[p].motto.toLowerCase()}.`, 'ch');
   return true;
@@ -455,7 +464,7 @@ function hunt(kind) {
     S.mats.core += first ? 3 : 1; loot.push(`+${first ? 3 : 1} yêu đan`);
     if (first || R() < 0.4) loot.push(giveGear(genGear(stageInfo(z.st).r, first ? 2 : 1, 0.05)));
     if (first) {
-      S.bossDone[zi] = 1; tmRep(25);
+      S.bossDone[zi] = 1; tmRep(25); ck('boss', e.name, z.name);
       if (zi + 1 < ZONES.length) { S.zoneMax = Math.max(S.zoneMax, zi + 1); out.unlocked = ZONES[zi + 1].name; }
       if (z.tech != null && z.tech > S.tech.tier) { learnTech(z.tech); out.tech = S.tech.name; loot.push(`Trong hang ổ của nó có ngọc giản ${S.tech.name} (${TIERS[S.tech.tier]} phẩm)`); }
       log(`Hạ ${e.name}, thủ lĩnh ${z.name}! ${loot.join(' · ')}`, 'up');
@@ -702,6 +711,8 @@ function bcEnd(dead) {   // ra khỏi bí cảnh: đồ đang mang về túi; g�
   for (const it of L.gear) lines.push(giveGear(it));
   S.bc.runs++; S.bc.run = null;
   if (dead) { S.hpf = Math.max(S.hpf, 0.05); S.resting = true; }
+  if (clear && S.bc.clears === 1) ck('bc', t.name);
+  if (dead && !S.st.f.bcd) { S.st.f.bcd = 1; ck('bcdie', t.name, run.f); }
   log(dead ? `Ngươi gục ở tầng ${run.f} của ${t.name}. Tỉnh lại ngoài cửa bí cảnh, đồ mang theo rơi mất một nửa.` : clear ? `Thông ${t.name}! ${t.boss} đã bại dưới tay ngươi.` : `Rời ${t.name} ở tầng ${run.f}${lines.length ? ', mang về ' + lines.slice(0, 3).join(', ') : ''}.`, dead ? 'bad' : clear ? 'up' : 'loot');
   return {dead, clear, floor: run.f, name: t.name, lines};
 }
@@ -776,7 +787,7 @@ function mhTake(i) {
   const m = S.mh, c = m.cand && m.cand[i]; if (!c) return {err: 'Người ấy đã đi rồi.'};
   if (m.list.length >= mhSlots()) return {err: 'Môn hạ đã đủ người. Cho một đệ tử xuất sư trước đã.'};
   const d = {id: ++m.seq, name: c.name, g: c.g, sp: c.sp, tr: c.tr, lv: 1, xp: 0, job: c.sp, hurt: 0, t: 0, loyal: 0};
-  m.list.push(d); m.cand = null; m.candT = 300; log(`${d.name} dập đầu bái sư, từ nay là đệ tử của ngươi.`, 'up'); return {ok: true, id: d.id};
+  m.list.push(d); m.cand = null; m.candT = 300; if (!S.st.f.mh1) { S.st.f.mh1 = 1; ck('mh', d.name); } log(`${d.name} dập đầu bái sư, từ nay là đệ tử của ngươi.`, 'up'); return {ok: true, id: d.id};
 }
 function mhPass() { const m = S.mh; if (!m.cand) return false; m.cand = null; m.candT = 120; return true; }
 const mhGet = id => S.mh.list.find(d => d.id === +id);
@@ -841,11 +852,13 @@ const PT_LAWS = {
   tho: {name: 'Hậu Thổ', sub: 'trấn thủ', beat: 'chậm và nặng', gaps: [1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25], dur: 1.3, fx: L => `Sinh mệnh +${pn(3 * L)}%, lôi kiếp nhẹ đi ${pn(1.5 * L)}%`, perks: ['Yêu thú gây ít sát thương hơn 6%', 'Đỡ lôi trúng nhịp chỉ còn chịu 50% thay vì 60%', 'Lôi kiếp nhẹ thêm 8%']}};
 const ptNeed = L => 10 + 6 * L;
 const ptAff = k => has(k) || (({loi: ['kim', 'hoa'], bang: ['thuy'], phong: ['moc']})[S.root.v] || []).includes(k);   // pháp tắc hợp linh căn thì ngộ nhanh gấp rưỡi
+const ptCk = k => { if (!S.st.f.pt1) { S.st.f.pt1 = 1; ck('pt', PT_LAWS[k].name); } };   // truyện ký chỉ chép pháp tắc chủ tu đầu tiên
 function ptAdd(k, pts) {
   let L = S.pt.lv[k] | 0, p = (S.pt.pp[k] || 0) + pts, up = 0;
   while (L < PT_MAX && p >= ptNeed(L)) { p -= ptNeed(L); L++; up++; }
   if (L >= PT_MAX) p = 0;
   S.pt.lv[k] = L; S.pt.pp[k] = p;
+  if (up && L >= PT_MAX) ck('pt9', PT_LAWS[k].name);
   if (up) log(`Pháp tắc ${PT_LAWS[k].name} lên tầng ${L}${PT_AT.includes(L) ? ', mở ngộ cảnh: ' + PT_LAWS[k].perks[PT_AT.indexOf(L)] : L >= PT_MAX ? ', viên mãn' : ''}.`, 'up');
   return up;
 }
@@ -864,14 +877,14 @@ function ptFinish(hits) {
   S.pt.cur = null; hits = hits || [];
   const good = hits.filter(x => x > 0).length, pf = hits.filter(x => x === 2).length, aff = ptAff(k);
   const pts = (good + pf) * (aff ? 1.5 : 1) * (1 + 0.04 * (S.attr.ngo - 5)), l0 = S.pt.lv[k] | 0, up = ptAdd(k, pts);
-  S.pt.n++; if (!S.pt.main) S.pt.main = k;
+  S.pt.n++; if (!S.pt.main) { S.pt.main = k; ptCk(k); }
   return {law: k, name: PT_LAWS[k].name, good, pf, n: hits.length, pts, aff, up, lv: S.pt.lv[k], perk: up && PT_AT.some(a => a > l0 && a <= S.pt.lv[k]) ? PT_LAWS[k].perks[PT_AT.findIndex(a => a > l0 && a <= S.pt.lv[k])] : ''};
 }
 function ptSetMain(k) {
   if (!ptOpen() || !PT_LAWS[k] || S.pt.main === k) return {err: 'Không đổi được.'};
   if (S.pt.main && S.pt.sw > 0) return {err: `Đạo tâm vừa chuyển. Còn ${Math.ceil(S.pt.sw / 60)} phút nữa mới đổi chủ tu được.`};
   if (S.pt.main) S.pt.sw = PT_SW;
-  S.pt.main = k; return {ok: true};
+  S.pt.main = k; ptCk(k); return {ok: true};
 }
 function ptStep(dt) {
   const p = S.pt;
@@ -908,12 +921,12 @@ const tmHallCap = () => Math.min(10, 2 + 2 * tmRank());
 const tmMemCap = () => 20 + 20 * tmRank() + 10 * tmH('tran');
 const tmFoundCost = () => Math.round(200 * econ(S.stage));
 const tmHallCost = k => ({stones: Math.round(TM_HALL[k].c0 * econ(S.stage) * Math.pow(1.6, S.tm.halls[k] | 0)), ore: 4 + 2 * (S.tm.halls[k] | 0)});
-function tmRep(n) { if (!S.tm.on) return; const r0 = tmRank(); S.tm.rep += n; const r1 = tmRank(); if (r1 > r0) { log(`${S.tm.name} được công nhận là tông môn ${TM_RANK[r1][0].toLowerCase()}. Điện đường xây cao hơn được, người tìm tới cũng nhiều hơn.`, 'up'); if (hook.rank) hook.rank(r1); } }
+function tmRep(n) { if (!S.tm.on) return; const r0 = tmRank(); S.tm.rep += n; const r1 = tmRank(); if (r1 > r0) { ck('tmr', S.tm.name, TM_RANK[r1][0].toLowerCase()); log(`${S.tm.name} được công nhận là tông môn ${TM_RANK[r1][0].toLowerCase()}. Điện đường xây cao hơn được, người tìm tới cũng nhiều hơn.`, 'up'); if (hook.rank) hook.rank(r1); } }
 function tmFound(name) {
   if (!tmOpen() || S.tm.on) return {err: 'Chưa khai tông được.'};
   name = String(name || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 18); if (name.length < 2) return {err: 'Tên tông môn cần ít nhất 2 chữ.'};
   const c = tmFoundCost(); if (S.stones < c) return {err: 'Không đủ linh thạch dựng sơn môn.'};
-  S.stones -= c; S.tm.on = true; S.tm.name = name; S.tm.mem = 5; tmBoard(); log(`Chuông khai sơn vang chín hồi: ${name} lập phái, ngươi là tông chủ đời thứ nhất.`, 'ch'); return {ok: true};
+  S.stones -= c; S.tm.on = true; S.tm.name = name; S.tm.mem = 5; ck('tm', name); if (S.st.f.tonRep) { S.st.f.tonRep = 0; S.tm.rep += 60; } tmBoard(); log(`Chuông khai sơn vang chín hồi: ${name} lập phái, ngươi là tông chủ đời thứ nhất.`, 'ch'); return {ok: true};
 }
 function tmHallUp(k) {
   if (!S.tm.on || !TM_HALL[k]) return false;
@@ -985,7 +998,14 @@ const TH_MILE = {10: 'một túi linh thạch', 7: '2 viên Phá Cảnh Đan', 5
 const thGet = id => S.th.npcs.find(n => n.id === id);
 const thRank = () => S.th.order.indexOf('me') + 1;
 const thTier = r => r < -60 ? 'tử thù' : r < -25 ? 'có oán' : r < 25 ? 'sơ giao' : r < 60 ? 'đạo hữu' : 'tri kỷ';
-const thRel = (n, d) => { n.rel = clamp(n.rel + d, -100, 100); };
+const thRel = (n, d) => thRelSet(n, n.rel + d);
+function thRelSet(n, v) {   // đổi hảo cảm; lần đầu thành đạo hữu, tri kỷ hay kẻ thù thì chép vào truyện ký (mỗi loại chỉ chép ba người đầu, kẻo truyện ký thành danh bạ)
+  const r0 = n.rel; n.rel = clamp(v, -100, 100); n.ck = n.ck | 0;
+  if (r0 < 60 && n.rel >= 60 && !(n.ck & 2)) { n.ck |= 3; if ((S.st.f.tk = (S.st.f.tk | 0) + 1) <= 3) ck('thtk', n.name); }
+  else if (r0 < 25 && n.rel >= 25 && !(n.ck & 1)) { n.ck |= 1; if ((S.st.f.fr = (S.st.f.fr | 0) + 1) <= 3) ck('thfr', n.name); }
+  else if (r0 > -25 && n.rel <= -25 && !(n.ck & 4)) { n.ck |= 4; if ((S.st.f.foe = (S.st.f.foe | 0) + 1) <= 3) ck('thfoe', n.name); }
+}
+const thTkMax = () => fruit('dong') ? 3 : 2;   // số buổi luận đạo trữ được
 const thNear = n => !!n && Math.abs(n.rel) >= 25;   // bạn hoặc kẻ thù: tin về họ mới đáng nổi lên
 const thPX = () => S.stage + clamp(S.tu / stageInfo(S.stage).need, 0, 1);   // vị trí của ngươi trên thang cảnh giới, tính cả phần lẻ
 const thBias = px => clamp(2.6 * (1 - (px - 6) / 27), 0, 2.6);   // lúc mới lên bảng cả lứa đi trước ngươi chừng 2 đến 3 tiểu cảnh giới; tới Đại Thừa thì ngươi đã ở giữa đám đông
@@ -996,7 +1016,7 @@ function thInit() {
     let name; do { name = pick(MH_HO) + ' ' + pick(MH_TEN); } while (used.includes(name.split(' ').pop()) || name === S.name);
     used.push(name.split(' ').pop());
     const off = (tal - 0.8) * 8;   // khoảng cách tự nhiên với ngươi, tính bằng tiểu cảnh giới: thiên tư cao thì đi trước
-    return {id: 'n' + (i + 1), name, g: clamp(Math.round(4.6 - i * 0.4 + rf(-0.6, 0.6)), 0, 5), tr: pick(pers), path: i < 3 ? pick(['kiem', 'the', 'kiem', 'the', 'tran']) : pick(paths), tal, off, d: rf(-0.4, 0.4), x: Math.max(0, thPX() + off * k / 8 + thBias(thPX()) + rf(-0.4, 0.4)), rel: 0, cdG: 0, cdT: 0, cdD: 0, w: 0, l: 0, pw: 0, pl: 0};
+    return {id: 'n' + (i + 1), name, g: clamp(Math.round(4.6 - i * 0.4 + rf(-0.6, 0.6)), 0, 5), tr: pick(pers), path: i < 3 ? pick(['kiem', 'the', 'kiem', 'the', 'tran']) : pick(paths), tal, off, d: rf(-0.4, 0.4), x: Math.max(0, thPX() + off * k / 8 + thBias(thPX()) + rf(-0.4, 0.4)), rel: fruit('ve') ? 15 : 0, cdG: 0, cdT: 0, cdD: 0, w: 0, l: 0, pw: 0, pl: 0};
   });
   t.order = t.npcs.slice().sort((a, b) => b.x - a.x).map(n => n.id).concat(['me']); t.best = t.order.length; t.news = [];
   thNews('Thiên Kiêu Bảng đã khắc tên mười hai người cùng lứa. Tên ngươi được thêm vào cuối bảng.', 1);
@@ -1049,7 +1069,8 @@ function thDuel(id, hits) {   // hits: kết quả ba nhịp chạm lấy khí t
   const dr = thFeel(n, r.win), say = TH_SAY[n.tr][r.win ? 0 : 1];
   thRel(n, dr);
   const rank = thRank(), miles = [];
-  if (rank < t.best) { for (let k = t.best - 1; k >= rank; k--) if (TH_MILE[k] && !t.got[k]) { t.got[k] = 1; miles.push(`Lần đầu lên hạng ${k}: ${thReward(k)}.`); } t.best = rank; }
+  if (rank < t.best) { let mk = 0; for (let k = t.best - 1; k >= rank; k--) if (TH_MILE[k] && !t.got[k]) { t.got[k] = 1; mk = k; miles.push(`Lần đầu lên hạng ${k}: ${thReward(k)}.`); } t.best = rank; if (mk) ck('thup', mk); }
+  if (r.win && !S.st.f.w1) { S.st.f.w1 = 1; ck('thwin', n.name); }
   const line = r.win ? (up ? `Ngươi thắng ${n.name}, lên hạng ${rank} Thiên Kiêu Bảng.` : `Ngươi thắng ${n.name} trong một trận tỷ thí.`) : `Ngươi thua ${n.name} trong một trận tỷ thí.`;
   thNews(line, 1); log(line + (miles.length ? ' ' + miles.join(' ') : ''), r.win ? 'up' : 'bad');
   return {win: r.win, name: n.name, up, rank, dr, say, tier: thTier(n.rel), bonus, miles, friendly, lost: r.lost};
@@ -1061,7 +1082,7 @@ function thGift(id) {
   if (now < n.cdG) return {err: `Vừa tặng lễ xong. Chừng ${Math.ceil((n.cdG - now) / 60)} phút nữa hãy tặng tiếp.`};
   if (S.stones < c) return {err: 'Không đủ linh thạch sắm lễ.'};
   S.stones -= c; n.cdG = now + 120;
-  const d = Math.max(1, Math.round(8 * ({hao: 1.25, tham: 1.75, ngao: 0.5}[n.tr] || 1) * (n.rel < -25 ? 0.5 : 1))), t0 = thTier(n.rel); n.rel = Math.min(Math.max(n.rel, 40), n.rel + d);
+  const d = Math.max(1, Math.round(8 * ({hao: 1.25, tham: 1.75, ngao: 0.5}[n.tr] || 1) * (n.rel < -25 ? 0.5 : 1) * (fruit('ve') ? 1.25 : 1))), t0 = thTier(n.rel); thRelSet(n, Math.min(Math.max(n.rel, 40), n.rel + d));
   return {ok: true, d, tier: thTier(n.rel) !== t0 ? thTier(n.rel) : ''};
 }
 function thTalk(id) {
@@ -1069,7 +1090,7 @@ function thTalk(id) {
   if (n.rel < 25) return {err: 'Chưa đủ thân để luận đạo. Phải là đạo hữu trở lên.'};
   if (S.th.tk < 1) return {err: `Vừa luận đạo xong, tâm trí chưa lắng. Chừng ${Math.ceil((600 - S.th.tkT) / 60)} phút nữa mới luận tiếp được.`};
   if (now < n.cdT) return {err: `Vừa luận đạo với người này. Chừng ${Math.ceil((n.cdT - now) / 60)} phút nữa hãy tìm lại.`};
-  n.cdT = now + 600; S.th.tk--; const g = rate() * 60 * (1 + 0.15 * clamp(n.x - thPX(), -2, 4)); addTu(g); S.insight = clamp(S.insight + 2, -20, 30); thRel(n, 3);
+  n.cdT = now + 600; S.th.tk--; const g = rate() * 60 * (1 + 0.15 * clamp(n.x - thPX(), -2, 4)) * (fruit('dong') ? 1.5 : 1); addTu(g); S.insight = clamp(S.insight + 2, -20, 30); thRel(n, 3);
   return {ok: true, tu: g};
 }
 function thStep(dt, off, sum) {
@@ -1077,9 +1098,9 @@ function thStep(dt, off, sum) {
   const k = off ? 0.4 : 1, now = S.stat.play, px = thPX();
   if (S.stage > LAST && !t.asc) {   // ngươi phi thăng: những ai đã đứng ở đỉnh Độ Kiếp cũng vượt kiếp theo
     t.asc = true; const up = t.npcs.filter(n => n.x >= LAST + 0.9); for (const n of up) n.x = LAST + 1 + rf(0, 0.3);
-    if (up.length) { const names = up.slice(0, 3).map(n => n.name).join(', ') + (up.length > 3 ? ` cùng ${up.length - 3} người nữa` : ''); thNews(`${names} cũng vượt kiếp phi thăng.`, 1); log(`Ngươi không đơn độc trên tiên giới: ${names} cũng vượt kiếp phi thăng.`, 'ev'); }
+    if (up.length) { const names = up.slice(0, 3).map(n => n.name).join(', ') + (up.length > 3 ? ` cùng ${up.length - 3} người nữa` : ''); thNews(`${names} cũng vượt kiếp phi thăng.`, 1); log(`Ngươi không phải kẻ duy nhất của lứa này vượt được kiếp cuối: ${names} cũng đã qua.`, 'ev'); }
   }
-  if (t.tk < 2) { t.tkT += dt; if (t.tkT >= 600) { t.tkT -= 600; t.tk++; } } else t.tkT = 0;   // sức luận đạo: 10 phút hồi một buổi, trữ được 2
+  if (t.tk < thTkMax()) { t.tkT += dt; if (t.tkT >= 600) { t.tkT -= 600; t.tk++; } } else t.tkT = 0;   // sức luận đạo: 10 phút hồi một buổi, trữ được 2 (có đạo quả Tri âm thì 3)
   for (const n of t.npcs) {
     if (n.off == null) { n.off = (n.tal - 0.8) * 8; n.d = 0; }
     const st = Math.floor(n.x), cur = stageInfo(st), m = clamp(1 + 0.5 * (n.off + n.d + thBias(px) - (n.x - px)), 0, 4);
@@ -1115,7 +1136,7 @@ function thStep(dt, off, sum) {
     t.debts.splice(t.debts.indexOf(d), 1); const n = thGet(d.id); if (!n) continue;
     const m = n.tr === 'chinh' || n.tr === 'hao' || n.tr === 'si' ? 1.5 : n.tr === 'ngao' ? 1.2 : R() < 0.5 ? 1 : 0;
     if (m) { const st = Math.round(d.amt * m); S.stones += st; thRel(n, 4); log(`${n.name} mang ${fmt(st)} linh thạch tới trả nợ${m > 1 ? ', có thêm phần tạ ơn' : ''}.`, 'loot'); }
-    else { thRel(n, -6); log(`${n.name} biệt tăm cùng ${fmt(d.amt)} linh thạch ngươi cho vay. Hỏi thăm thì chỉ nhận được một nụ cười.`, 'bad'); }
+    else { thRel(n, -6); if (!S.st.f.debt) { S.st.f.debt = 1; ck('thdebt', n.name); } log(`${n.name} biệt tăm cùng ${fmt(d.amt)} linh thạch ngươi cho vay. Hỏi thăm thì chỉ nhận được một nụ cười.`, 'bad'); }
   }
 }
 function thInfo() {
@@ -1123,7 +1144,7 @@ function thInfo() {
   const t = S.th; if (!t.npcs.length) thInit();
   const now = S.stat.play, rank = thRank(), wait = x => Math.max(0, Math.ceil((x - now) / 60));
   let next = 0; for (const k of [10, 7, 5, 3, 1]) if (!t.got[k] && k < t.best) { next = k; break; }
-  return {open: true, rank, total: t.order.length, best: t.best, wins: t.wins, losses: t.losses, gift: thGiftCost(), first: !!t.first, news: t.news.slice(0, 12).map(x => typeof x === 'string' ? {x, h: 0} : x), soul: thSoul(), next, nextRw: next ? TH_MILE[next] : '', tk: t.tk, tkMax: 2, tkWait: t.tk < 2 ? Math.ceil((600 - t.tkT) / 60) : 0, debts: t.debts.length,
+  return {open: true, rank, total: t.order.length, best: t.best, wins: t.wins, losses: t.losses, gift: thGiftCost(), first: !!t.first, news: t.news.slice(0, 12).map(x => typeof x === 'string' ? {x, h: 0} : x), soul: thSoul(), next, nextRw: next ? TH_MILE[next] : '', tk: t.tk, tkMax: thTkMax(), tkWait: t.tk < thTkMax() ? Math.ceil((600 - t.tkT) / 60) : 0, debts: t.debts.length,
     stipend: Math.round(econ(S.stage) * 3 * (t.order.length + 1 - rank)),
     list: t.order.map((id, i) => {
       if (id === 'me') return {me: true, name: S.name, rank: i + 1, realm: stageName(S.stage).full, path: S.path ? PATHS[S.path].name : ''};
@@ -1134,12 +1155,401 @@ function thInfo() {
     })};
 }
 
+/* ----- Truyện ký, cốt truyện, kết cục, luân hồi (bản 0.6) -----
+   Nguyên tắc: ghi sự thật trước, lời văn tính sau. Mọi việc lớn của đời tu được ghi vào S.ck, lúc xem mới viết thành câu.
+   Cốt truyện có mười hồi, mỗi đại cảnh giới một hồi; lựa chọn cộng vào ba hướng (tình, đạo, chấp) và để lại cờ trong S.st.f.
+   Hồi truyện và chuỗi kỳ ngộ không bao giờ hết hạn: tới chậm thì vẫn gặp, chỉ là gặp muộn.
+   S.meta sống qua các đời: số đời đã qua, kết cục đã thấy, đạo quả, manh mối. */
+const NUM_HOI = ['một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'], NUM_THU = ['nhất', 'hai', 'ba', 'tư', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
+const numW = n => NUM_HOI[n - 1] || String(n), thuW = n => NUM_THU[n - 1] || String(n);   // «quyển ba», «đời thứ tư»
+const nYear = a => String(Math.floor(a)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // tuổi viết đủ số, không rút gọn thành vạn
+const ST_AT = [2, 9, 13, 17, 21, 25, 29, 33, 37];   // hồi 1 tới 9 mở ở tiểu cảnh giới nào; hồi 10 mở lúc phi thăng
+const AX_NAME = {t: 'Tình', d: 'Đạo', c: 'Chấp'}, CLUE_NAME = {1: 'lời dặn ở trang cuối', 2: 'bí mật của tấm bia', 3: 'nét chữ'};
+const metaLives = () => (S.meta && S.meta.lives) | 0;
+const legacy = () => Math.min(1.5, 0.5 * metaLives());   // mỗi đời đã qua: tu luyện nhanh thêm 50%, tối đa 150%
+const fruit = k => !!S.meta.fruit[k] && S.meta.fruit[k] <= S.meta.lives;   // đạo quả chỉ có tác dụng từ đời sau đời hái được nó
+const clue = k => !!S.meta.clues[k];
+const ins = x => { S.insight = clamp(S.insight + x, -20, 30); };
+const stTri = () => S.th.npcs.filter(n => n.rel >= 60);
+const stKeep = (a, b, c, d) => ({ten: a, chep: b, dot: c})[S.st.f.keep] || d || '';
+const CK_MINOR = {boss: 1, thup: 1, bcdie: 1, kfail: 1, thamb: 1, thfr: 1};
+function ck(k, ...v) {
+  if (!Array.isArray(S.ck)) S.ck = [];
+  S.ck.push({a: Math.round(S.age * 10) / 10, s: S.stage, k, v});
+  if (S.ck.length > 240) { const i = S.ck.findIndex((e, j) => j > 1 && CK_MINOR[e.k]); S.ck.splice(i > 1 ? i : 2, 1); }   // đầy thì bỏ bớt việc nhỏ, cũ nhất trước
+}
+function stFail(name, kiep) { const f = S.st.f; f.kf = (f.kf | 0) + 1; if (f.kf === 1) ck('kfail', name, kiep ? 1 : 0); }   // chỉ chép lần vấp đầu ở mỗi cửa ải; số lần vấp ghi vào dòng đột phá
+const CK_REALM = [null, 'trúc cơ thành công, chân khí hóa lỏng', 'kết thành kim đan, người đời từ đó gọi một tiếng chân nhân', 'phá đan thành anh', 'bước vào Hóa Thần, thần thức phủ ngàn dặm',
+  'xé mở hư không, bước vào Luyện Hư', 'thần thể hợp nhất, bước vào Hợp Thể', 'đạo thành hình, bước vào Đại Thừa', 'kiếp vân tụ lại không tan: bắt đầu Độ Kiếp', 'vượt cửu trọng lôi kiếp, rời khỏi phàm giới'];
+function ckLine(e) {   // một việc đã ghi thành một vế câu, chưa có năm tháng; {raw} là câu đứng riêng
+  const v = e.v || [];
+  switch (e.k) {
+    case 'born': return {raw: `${v[1] > 1 ? `Đời thứ ${thuW(v[1])}. ` : ''}${S.name} mang ${ROOTS[v[0]].name.toLowerCase()}. Năm mười sáu tuổi, một tu sĩ vân du ghé qua thôn, trắc linh căn cho, để lại quyển Dẫn Khí Quyết rồi đi.${v[1] > 1 ? ' Lúc đặt tay lên trắc linh thạch, có cảm giác như đã từng làm việc này.' : ''}`};
+    case 'gap': return {raw: `Quãng đời từ đó tới năm ${nYear(v[0])} tuổi không ai chép lại. Khi truyện ký này bắt đầu, ${S.name} đã ở ${v[1]}${v[2] ? ', theo đường ' + v[2] : ''}${v[3] ? ', là tông chủ ' + v[3] : ''}.`};
+    case 'realm': return CK_REALM[v[0]] + (v[2] >= 2 ? ` sau ${v[2]} lần thất bại` : '') + (v[1] === 1 ? ', sớm hơn người thường cả một đời' : v[1] === 2 ? ', khi thọ nguyên đã gần cạn' : '');
+    case 'kfail': return v[1] ? `độ kiếp ${v[0]} thất bại, trọng thương` : `xung kích ${v[0]} thất bại, chân khí phản phệ`;
+    case 'path': return v[1] ? `bỏ đường ${v[1]}, chuyển sang ${v[0]}` : `chọn con đường ${v[0]}`;
+    case 'boss': return `hạ ${v[0]} ở ${v[1]}`;
+    case 'bc': return `lần đầu đi hết chín tầng ${v[0]}`;
+    case 'bcdie': return `gục ở tầng ${v[1]} của ${v[0]}, tỉnh lại ngoài cửa bí cảnh`;
+    case 'mh': return `thu đệ tử đầu tiên, ${v[0]}`;
+    case 'tm': return `khai tông lập phái, đặt tên ${v[0]}`;
+    case 'tmr': return `${v[0]} được công nhận là tông môn ${v[1]}`;
+    case 'pt': return `lấy ${v[0]} làm pháp tắc chủ tu`;
+    case 'pt9': return `pháp tắc ${v[0]} viên mãn`;
+    case 'thwin': return `lần đầu thắng tỷ thí, hạ ${v[0]}`;
+    case 'thup': return v[0] === 1 ? 'đứng đầu Thiên Kiêu Bảng' : `lên hạng ${v[0]} Thiên Kiêu Bảng`;
+    case 'thfr': return `kết giao với ${v[0]}`;
+    case 'thtk': return `cùng ${v[0]} thành tri kỷ`;
+    case 'thfoe': return `kết oán với ${v[0]}`;
+    case 'thamb': return v[1] ? `bị ${v[0]} phục kích giữa đường, đánh lui được` : `bị ${v[0]} phục kích giữa đường, mất sạch linh thạch mang theo`;
+    case 'thdebt': return `cho ${v[0]} vay linh thạch, bị quỵt`;
+    case 'st': case 'ch': return v[0];
+    case 'end': return ENDS[v[0]] ? `đứng trước ngọn đèn ở tận cùng con đường, và ${ENDS[v[0]].ck}` : '';
+  }
+  return '';
+}
+function chronicle() {   // viết truyện ký từ các việc đã ghi: mỗi đại cảnh giới một quyển
+  const books = []; let cur = null, prev = -1, same = 0;
+  for (const e of S.ck || []) {
+    const c = ckLine(e); if (!c) continue;
+    const r = Math.min(9, stageInfo(e.s).r);
+    if (!cur || cur.r !== r) { cur = {r, title: `Quyển ${numW(books.length + 1)} · ${REALMS[r].name}`, lines: []}; books.push(cur); prev = -1; }
+    if (c.raw) { cur.lines.push(c.raw); continue; }
+    const a = Math.floor(e.a); same = a === prev ? same + 1 : 0; prev = a;
+    cur.lines.push((same === 0 ? `Năm ${nYear(a)} tuổi, ` : ['Cũng năm ấy, ', 'Ít lâu sau, ', 'Trong năm, '][(same - 1) % 3]) + c + '.');
+  }
+  const m = S.meta, past = m.past.map(p => `Đời thứ ${thuW(p.n)}: ${p.name}, ${ROOTS[p.g].name.toLowerCase()}${p.path && PATHS[p.path] ? ', ' + PATHS[p.path].name.toLowerCase() : ''}${p.sect ? ', tông chủ ' + p.sect : ''}. Phi thăng năm ${nYear(p.age)} tuổi. Kết cục: ${ENDS[p.end] ? ENDS[p.end].title : 'không rõ'}.`);
+  const head = `${S.name} · đời thứ ${thuW(m.lives + 1)}`, end = S.st.end && ENDS[S.st.end] ? ENDS[S.st.end].title : '';
+  let plain = `ĐĂNG TIÊN LỘ · TRUYỆN KÝ\n${head}\n`;
+  for (const b of books) plain += `\n${b.title}\n${b.lines.join(' ')}\n`;
+  if (end) plain += `\nKết cục: ${end}.\n`;
+  if (S.st.endTxt && S.st.endTxt.epi && S.st.endTxt.epi.length) plain += `\nVề sau\n${S.st.endTxt.epi.join('\n')}\n`;
+  if (past.length) plain += `\nTiền kiếp\n${past.join('\n')}\n`;
+  plain += '\nChơi tại: https://techeese.github.io/dang-tien-lo/';
+  return {head, books, past, end, plain, n: (S.ck || []).length};
+}
+
+/* Mười hồi truyện. Mỗi hồi là một hàm dựng cảnh theo tình trạng lúc mở: {title, paras, opts}.
+   Mỗi lựa chọn: ax (tình t, đạo d, chấp c), run() trả {text, fx}, ck là vế câu cho truyện ký. */
+let curSt = null;
+const ST_ORD = {3: [2, 1, 0], 4: [1, 2, 0], 7: [2, 0, 1], 8: [1, 2, 0], 9: [2, 0, 1]};   // thứ tự bày lựa chọn của vài hồi, để không hướng nào (tình, đạo, chấp) luôn nằm ở một vị trí
+const STORY = [null,
+() => { const P = ['Quyển Dẫn Khí Quyết mà vị tu sĩ vân du để lại, ngươi đã thuộc từng chữ. Chỉ còn trang cuối là chưa đọc được: nó dày gấp đôi các trang khác, hai tờ dính vào nhau bằng một lớp sáp xám, mép sáp còn in nửa dấu ngón tay.',
+  'Có người đã giấu thứ gì đó ở đây, và không muốn nó bị đọc vội.'];
+  if (metaLives() >= 1) P.push('Lạ một điều: ngươi chưa mở, mà đã lờ mờ biết bên trong viết gì.');
+  return {title: 'Trang cuối', paras: P, opts: [
+  {label: 'Cạy ra xem ngay', hint: 'Muốn biết thì biết liền', ax: 'c', ck: 'nóng lòng cạy trang cuối quyển Dẫn Khí Quyết, làm nát mất nửa tờ',
+    run: () => { S.st.f.h1 = 'tear'; const g = tuMin(3); return {text: 'Sáp cứng hơn ngươi tưởng. Tờ giấy rách làm đôi, một luồng linh khí mỏng thoát ra, chui thẳng vào kinh mạch. Nửa trên nát vụn trong tay, ngươi chỉ kịp thấy mấy chữ «…tới nơi, ngươi sẽ…» trước khi nó thành bụi. Nửa dưới vẫn dính chặt vào bìa, chưa đọc được.', fx: `Tu vi +${g}.`}; }},
+  {label: 'Để yên', hint: 'Người giấu ắt có lý do', ax: 'd', ck: 'thấy trang cuối quyển Dẫn Khí Quyết bị dán kín, quyết định để yên',
+    run: () => { S.st.f.h1 = 'keep'; ins(3); return {text: 'Ngươi vuốt phẳng trang giấy rồi gấp sách lại. Đêm ấy thổ nạp trôi chảy lạ thường, như thể có ai vừa gật đầu ở một nơi rất xa.', fx: 'Minh ngộ +3%.'}; }},
+  {label: 'Mang xuống núi hỏi người biết chữ', hint: 'Dưới chân núi có một lão chép sách', ax: 't', ck: 'mang quyển Dẫn Khí Quyết xuống núi, hỏi một lão chép sách về trang cuối bị dán kín',
+    run: () => { S.st.f.h1 = 'ask'; if (!S.st.c.a) chNext('a', 1); const st = Math.round(3 * econ(S.stage)); S.stones += st; return {text: 'Lão chép sách soi tờ giấy dưới đèn rất lâu. «Sáp trộn tro linh mộc. Chưa Trúc Cơ thì đừng mong mở cho lành lặn.» Lão đẩy về phía ngươi mấy viên linh thạch, tiền công ngươi chép hộ lão một bộ kinh. «Mà này. Người đưa sách cho ngươi, lúc đi trông có buồn không?»', fx: `Linh thạch +${fmt(st)}. Quen được lão chép sách dưới chân núi.`}; }}]}; },
+
+() => { const tear = S.st.f.h1 === 'tear', again = metaLives() >= 1, P = ['Đạo cơ vừa thành, chân khí trong người ngươi đổi chất. Lớp sáp xám trên trang cuối tự chảy ra như gặp lửa.'];
+  P.push(tear ? 'Nửa tờ còn dính ở bìa bong ra. Trên đó là dòng thứ hai, nét mực đã cũ: «Hãy để lại cho mình một thứ gì để nhớ.» Dòng thứ nhất thì chính tay ngươi đã làm nát từ năm nào; ngươi chỉ còn nhớ mấy chữ «tới nơi, ngươi sẽ».' : 'Tờ giấy bong ra nguyên vẹn. Chỉ có hai dòng, nét mực đã cũ: «Lên tới nơi, ngươi sẽ quên. Hãy để lại cho mình một thứ gì để nhớ.»');
+  if (again) P.push('Ngươi nhìn nét mực và thấy lạnh sống lưng. Cái tật kéo dài nét cuối ở chữ «nhớ», ngươi biết nó. Ngươi cầm bút viết thử bên cạnh: giống như đúc. Đây là chữ của ngươi.');
+  P.push('Quên cái gì, vì sao phải quên, tờ giấy không nói. Nhưng lời dặn thì rõ.');
+  const got = () => { const a = []; if (!tear && !clue(1)) { S.meta.clues[1] = 1; a.push(CLUE_NAME[1]); } if (again && !clue(3)) { S.meta.clues[3] = 1; a.push(CLUE_NAME[3]); } return a.length ? ' Manh mối mới: ' + a.join(', ') + '.' : ''; };
+  return {title: 'Hai dòng chữ', paras: P, opts: [
+  {label: 'Khắc tên những người thân lên vách động phủ', hint: 'Để nhớ mình từ đâu tới', ax: 't', ck: 'mở được trang cuối quyển Dẫn Khí Quyết; khắc tên người thân lên vách động phủ để khỏi quên mình từ đâu tới',
+    run: () => { const c = got(); S.st.f.keep = 'ten'; ins(4); return {text: 'Ngươi khắc từng cái tên lên vách đá, nét nào cũng sâu. Khắc xong mới thấy danh sách ngắn hơn mình tưởng. Ngươi ngồi nhìn nó cho tới sáng.', fx: 'Minh ngộ +4%.' + c}; }},
+  {label: tear ? 'Chép dòng còn sót lên trang đầu' : 'Chép hai dòng ấy lên trang đầu', hint: 'Cho kẻ nào tới sau', ax: 'd', ck: 'mở được trang cuối quyển Dẫn Khí Quyết; chép lời dặn lên trang đầu, cho kẻ nào tới sau',
+    run: () => { const c = got(); S.st.f.keep = 'chep'; const g = tuMin(5); return {text: 'Ngươi chép lại bằng nét chữ của mình, ngay trang đầu, chỗ không ai bỏ sót được. Chép xong ngươi mới tự hỏi: mình chép cho ai? Câu hỏi ấy theo ngươi vào tận lúc nhập định.', fx: `Tu vi +${g}.` + c}; }},
+  {label: 'Đốt tờ giấy', hint: 'Việc của ta, ta tự nhớ', ax: 'c', ck: 'mở được trang cuối quyển Dẫn Khí Quyết; đọc xong thì đốt, không để lại gì',
+    run: () => { const c = got(); S.st.f.keep = 'dot'; S.buffs = S.buffs.filter(b => b.name !== 'Dứt khoát'); S.buffs.push({name: 'Dứt khoát', mult: 1.1, left: 600}); return {text: 'Tờ giấy cháy rất chậm, lửa màu xanh. Tro không rơi xuống mà bay lên, lọt qua khe đá rồi mất hút. Ngươi phủi tay. Thứ gì đáng nhớ thì tự khắc ở lại.', fx: 'Trong 10 phút, tu luyện +10%.' + c}; }}]}; },
+
+() => ({title: 'Người làng', paras: [
+  'Một người hái thuốc tìm lên tận động phủ, áo rách vì leo vách. Hắn đặt trước mặt ngươi một cái lục lạc bằng đồng đã xỉn: thứ ngươi đeo ở cổ chân thuở mới biết đi.',
+  '«Làng mất mùa ba năm rồi, thưa chân nhân. Các cụ bảo trong làng từng có một đứa trẻ được tiên nhân chọn. Bảo tôi mang cái này lên, may ra người còn nhớ.»'], opts: [
+  {label: 'Xuống núi một chuyến', hint: 'Chậm việc tu hành, được lòng thanh thản', ax: 't', ck: 'nghe tin làng cũ mất mùa, xuống núi dẫn nước cứu ruộng',
+    run: () => { S.st.f.lang = 've'; const lost = Math.min(S.tu, rate() * 180); S.tu -= lost; ins(5); S.mats.herb += 12; return {text: 'Ngươi dẫn mạch nước ngầm lên ruộng, trừ con rắn yêu chiếm giếng, rồi ngồi ăn một bữa cơm độn khoai với những người không còn ai nhận ra ngươi. Lúc về, dân làng dúi vào tay ngươi một bọc thảo dược phơi khô, thứ quý nhất họ có. Tu vi có hụt đi, nhưng tâm cảnh sáng như vừa lau.', fx: `${lost >= 1 ? `Tu vi −${fmt(lost)}. ` : ''}Minh ngộ +5%. Linh thảo +12.`}; }},
+  {label: 'Gửi linh thạch và đan dược về', hint: 'Việc phàm trần, giải quyết bằng vật ngoài thân', ax: 'd', need: Math.round(8 * econ(S.stage)), ck: 'nghe tin làng cũ mất mùa, gửi linh thạch và đan dược về cứu đói',
+    run: () => { S.st.f.lang = 'gui'; ins(2); return {text: 'Ngươi gói linh thạch và mấy bình đan cho hắn mang về, dặn đổi lấy thóc giống. Người hái thuốc lạy ba lạy rồi xuống núi. Cái lục lạc hắn để lại, ngươi cất vào đáy túi trữ vật.', fx: `Linh thạch −${fmt(Math.round(8 * econ(S.stage)))}. Minh ngộ +2%.`}; }},
+  {label: '«Tiên phàm đã khác đường.»', hint: 'Không để việc phàm trần vướng tâm', ax: 'c', ck: 'người làng cũ lên núi cầu cứu, không nhận lời',
+    run: () => { S.st.f.lang = 'khong'; const g = tuMin(4); return {text: 'Người hái thuốc nhìn ngươi một lúc, cúi đầu, rồi đi. Cái lục lạc vẫn nằm trên phiến đá. Ngươi nhập định ngay đêm ấy, tu vi tinh tiến. Chỉ thỉnh thoảng, trong gió, nghe như có tiếng đồng khua.', fx: `Tu vi +${g}.`}; }}]}),
+
+() => ({title: 'Đứa trẻ ngoài cửa động', paras: [
+  'Tiếng tăm Nguyên Anh kéo người tới bái sư. Hôm nay ngoài cửa động chỉ còn một đứa trẻ quỳ; những kẻ khác ngươi đã cho về cả. Trắc linh thạch đặt vào tay nó chỉ lóe lên một tia mờ: linh căn hạng bét.' + (S.root.g <= 1 ? ' Ngươi nhớ rất rõ tia sáng mờ ấy. Năm xưa, khối đá trong tay ngươi cũng chỉ sáng được đến thế.' : ''),
+  '«Con không cần thành tiên,» nó nói. «Con chỉ muốn biết trên kia có gì.»'], opts: [
+  {label: 'Thu nhận, tự tay dạy dỗ', hint: 'Thêm một đệ tử, nếu môn hạ còn chỗ', ax: 't', ck: () => S.st.f.treTen ? `nhận ${S.st.f.treTen}, một đứa trẻ linh căn hạng bét, làm đệ tử` : 'giữ một đứa trẻ linh căn hạng bét lại động phủ, tự tay dạy dỗ',
+    run: () => { S.st.f.tre = 'thu'; const m = S.mh; let fx;
+      if (mhOpen() && m.list.length < mhSlots()) { const d = {id: ++m.seq, name: mhGen().name, g: 0, sp: 'guard', tr: 'trung', lv: 1, xp: 0, job: 'guard', hurt: 0, t: 0, loyal: 1}; m.list.push(d); S.st.f.treTen = d.name; S.st.f.mh1 = 1; fx = `${d.name} trở thành đệ tử của ngươi: trung hậu, hợp làm hộ pháp.`; }
+      else { ins(3); fx = 'Môn hạ đã đủ người, nó ở lại làm đồng tử quét động. Minh ngộ +3%.'; }
+      return {text: 'Ngươi đỡ nó dậy. Nó học chậm, ba tháng mới dẫn được một tia khí, nhưng chưa bỏ một buổi nào. Có hôm ngươi bắt gặp nó lau bụi trên quyển Dẫn Khí Quyết của ngươi, lau rất kỹ, kể cả trang cuối.', fx}; }},
+  {label: 'Trao cho nó một quyển Dẫn Khí Quyết rồi bảo về', hint: 'Như người xưa đã làm với ngươi', ax: 'd', ck: 'trao cho một đứa trẻ quyển Dẫn Khí Quyết rồi bảo nó về, như người xưa từng làm',
+    run: () => { S.st.f.tre = 'sach'; ins(4); return {text: 'Ngươi chép một bản Dẫn Khí Quyết, đặt vào tay nó, rồi quay vào động. Đi được mấy bước ngươi mới sững lại: năm xưa, vị tu sĩ vân du cũng trao sách rồi đi đúng như thế. Lần đầu tiên ngươi tự hỏi người ấy vội đi đâu.', fx: 'Minh ngộ +4%.'}; }},
+  {label: 'Giữ nó lại làm việc vặt, đổi công lấy khẩu quyết', hint: 'Linh điền đang thiếu người', ax: 'c', ck: 'giữ một đứa trẻ tới xin học lại làm việc vặt, đổi công lấy khẩu quyết',
+    run: () => { S.st.f.tre = 'viec'; S.mats.herb += 30; S.mats.ore += 10; return {text: 'Nó cuốc linh điền từ tinh mơ tới tối, mỗi tháng đổi lấy một trang khẩu quyết. Ruộng thuốc năm ấy tốt chưa từng thấy. Nó không than một tiếng. Chỉ có điều nó không còn hỏi ngươi trên kia có gì nữa.', fx: 'Linh thảo +30, khoáng thạch +10.'}; }}]}),
+
+() => ({title: 'Tấm bia ở tận cùng', paras: [
+  'Thần thức Hóa Thần phủ được ngàn dặm, và ở mép ngoài cùng của ngàn dặm ấy ngươi chạm phải một vật không thuộc về giới này: một tấm bia đá dựng giữa hư không, cao bằng cả ngọn núi.',
+  'Trên bia khắc kín những cái tên, hàng nối hàng. Tên nào cũng bị một vết đục gạch ngang, trừ cái dưới cùng. Cái dưới cùng thì đang mờ dần, như chữ viết bằng nước.'], opts: [
+  {label: 'Ở lại, dùng thần thức dò từng vết khắc', hint: 'Dốc hết đạo tâm đang có', ax: 'd', ck: 'tìm thấy tấm bia ở tận cùng thần thức, bỏ bảy ngày dò ra bí mật của những người phi thăng',
+    run: () => { S.st.f.bia = 'do'; const nw = !clue(2); S.meta.clues[2] = 1; S.pt.ch = 0; S.pt.cT = 0; return {text: 'Bảy ngày bảy đêm. Những cái tên không còn đọc được, nhưng dưới mỗi tên có một dòng nhỏ chưa ai đục: «giữ đèn, đời thứ nhất», «giữ đèn, đời thứ hai»… cho tới dòng cuối cùng: «giữ đèn, đời này». Người phi thăng không thành tiên. Họ thành người giữ đèn, và tên họ bị gạch khỏi bia.', fx: 'Đạo tâm cạn, phải chờ hồi lại.' + (nw ? ' Manh mối mới: ' + CLUE_NAME[2] + '.' : '')}; }},
+  {label: 'Khắc tên các đồng đạo của ngươi lên mặt sau', hint: 'Bia sinh ra là để giữ tên', ax: 't', ck: 'tìm thấy tấm bia ở tận cùng thần thức, khắc tên các đồng đạo lên mặt sau',
+    run: () => { S.st.f.bia = 'khac'; for (const n of S.th.npcs) thRelSet(n, n.rel + 5); return {text: 'Ngươi không biết tấm bia này dựng cho ai, nhưng một tấm bia thì sinh ra để giữ tên. Ngươi khắc tên từng người trên Thiên Kiêu Bảng, bạn cũng như thù, vào mặt sau. Chuyện ấy chẳng hiểu sao lan đi; mấy tháng sau có người gửi rượu tới động phủ.', fx: 'Hảo cảm của mọi đồng đạo +5.'}; }},
+  {label: 'Đục lấy một mảnh bia', hint: 'Đá này thấm đẫm pháp tắc', ax: 'c', ck: 'tìm thấy tấm bia ở tận cùng thần thức, đục lấy một mảnh để luyện pháp tắc',
+    run: () => { S.st.f.bia = 'duc'; const k = S.pt.main || Object.keys(PT_LAWS).find(ptAff) || 'kim'; ptAdd(k, 12); return {text: 'Mảnh đá lạnh buốt, nặng như cầm cả một ngọn núi. Pháp tắc trong nó chảy vào ngươi suốt ba ngày. Khi ngươi nhìn lại, chỗ vừa đục đã liền như cũ. Chỉ có cái tên dưới cùng mờ thêm một chút.', fx: `Pháp tắc ${PT_LAWS[k].name} +12 điểm cảm ngộ.`}; }}]}),
+
+() => { const t = S.th, top = t.order.find(x => x !== 'me'), real = top && thGet(top), R0 = real || {name: 'Kẻ đứng đầu Thiên Kiêu Bảng', x: S.stage + 1, tal: 1.1, path: 'kiem', rel: 0}, N = R0.name;
+  const first = t.order[0] === 'me', fr = R0.rel >= 25, who = first ? 'kẻ đứng ngay sau ngươi trên Thiên Kiêu Bảng' : 'kẻ đứng đầu Thiên Kiêu Bảng';
+  return {title: 'Quyển sách thứ hai', paras: [
+  (fr ? `${N}, ${who}, lại ghé động phủ của ngươi, nhưng lần này không mang rượu.` : `${N}, ${who}, tìm tới động phủ của ngươi mà không mang binh khí.`) + ` Trên bàn đá, ${N} đặt xuống một quyển sách cũ. Ngươi không cần lật cũng nhận ra: Dẫn Khí Quyết, cùng một nét chữ, cùng một trang cuối dày gấp đôi.`,
+  '«Cả mười ba chúng ta đều được cùng một người trao sách. Ta đã hỏi từng kẻ một. Người ấy gieo cả một lứa, rồi chờ xem ai lên tới nơi. Ngươi nghĩ người ấy cần mấy người?»'], opts: [
+  {label: '«Vậy thì cùng tìm cho ra lẽ.»', hint: fr ? 'Đã là bạn, nay thêm một lời hẹn' : `Kết minh với ${N}`, ax: 't', ck: `biết cả lứa đều được một người trao sách, ${fr ? 'hẹn' : 'kết minh'} với ${N} cùng tìm cho ra lẽ`,
+    run: () => { S.st.f.rival = 'minh'; if (real) { S.st.f.rid = real.id; thRelSet(real, real.rel + 20); } return {text: `Hai người đối chiếu hai quyển sách suốt đêm. Không khác một chữ. Lúc gà gáy, ${fr ? `${N} rót thêm trà: «Hóa ra hai ta chung một thầy từ trước khi biết mặt nhau.»` : `${N} đứng dậy: «Ta chưa từng nghĩ sẽ có ngày ngồi uống trà với ngươi.» Rồi đi, để quên chén trà còn ấm.`}`, fx: `Hảo cảm của ${N} +20.`}; }},
+  {label: '«Chỉ cần một. Phân cao thấp đi.»', hint: 'Đấu một trận, kẻ thắng cầm cả hai quyển', ax: 'c', ck: () => `đấu với ${N} giành quyển Dẫn Khí Quyết thứ hai, ${S.st.f.rivalWin ? 'thắng' : 'thua'} nửa chiêu`,
+    run: () => { S.st.f.rival = 'dau'; if (real) S.st.f.rid = real.id; S.hpf = Math.max(S.hpf, 0.6); const r = duel(thFoe(R0)), d = fr ? 4 : 10; if (real) thRelSet(real, real.rel - d);
+      if (r.win) { S.st.f.rivalWin = 1; const g = tuMin(8); return {text: `Trận ấy san phẳng ba ngọn núi. ${N} thua nửa chiêu, ${fr ? 'ném quyển sách cho ngươi, vừa thở vừa cười: «Lần sau ta lấy lại.»' : 'ném quyển sách cho ngươi rồi bỏ đi không ngoảnh lại.'} Hai quyển Dẫn Khí Quyết chồng lên nhau, khẩu quyết bỗng hiện thêm một tầng nghĩa.`, fx: `Tu vi +${g}. Hảo cảm của ${N} −${d}.`}; }
+      S.hpf = Math.max(S.hpf, 0.15); return {text: `Trận ấy san phẳng ba ngọn núi. Ngươi thua nửa chiêu. ${N} cầm cả hai quyển sách lên, ${fr ? 'cân thử, rồi đặt quyển của ngươi xuống. «Giữ lấy. Thắng bạn thì có gì vui.»' : 'nhìn ngươi, rồi đặt quyển của ngươi xuống. «Giữ lấy. Ta không cần thứ của kẻ thua.»'}`, fx: `Trọng thương. Hảo cảm của ${N} −${d}.`}; }},
+  {label: '«Ai lên tới nơi thì tự biết.»', hint: 'Đường ai nấy đi', ax: 'd', ck: 'biết cả lứa đều được một người trao sách, vẫn chọn đường ai nấy đi',
+    run: () => { S.st.f.rival = 'rieng'; if (real) S.st.f.rid = real.id; ins(4); return {text: `${N} nhìn ngươi rất lâu, rồi bật cười. «Phải. Hỏi ngươi cũng bằng thừa.» Quyển sách được cất lại vào tay áo. Từ hôm đó, mỗi lần đột phá ngươi lại nghĩ: bên kia chắc cũng vừa bước lên một bậc.`, fx: 'Minh ngộ +4%.'}; }}]}; },
+
+() => ({title: 'Tu để làm gì', paras: [
+  S.tm.on ? `${S.tm.name} đã có nóc điện, có chuông, có người quét lá. Đêm trước lễ thu đồ, đám đệ tử mới quỳ kín sân, chờ tông chủ ban tôn chỉ.` : 'Người muốn theo ngươi đã đông tới mức phải dựng lều kín chân núi. Lập tông hay không là việc của ngươi, nhưng đêm nay họ quỳ kín sườn núi, chờ một câu.',
+  'Đứa nhỏ nhất đánh bạo hỏi to: «Thưa, chúng con tu để làm gì ạ?» Bốn bề im phăng phắc. Ngươi nhận ra mình chưa từng trả lời câu ấy thành lời.'], opts: [
+  {label: '«Để che cho kẻ đi sau.»', hint: 'Tôn chỉ: hộ đạo', ax: 't', ck: 'định tôn chỉ cho môn hạ: tu để che cho kẻ đi sau',
+    run: () => { S.st.f.ton = 'ho'; ins(3); let fx = 'Minh ngộ +3%. '; if (S.tm.on) { tmRep(60); fx += 'Danh vọng tông môn +60.'; } else { S.st.f.tonRep = 1; fx += 'Ngày khai tông, tông môn có sẵn 60 danh vọng.'; } return {text: '«Người đi trước che cho người đi sau. Chừng nào các ngươi còn nhớ điều đó, chừng ấy còn là người của ta.» Đêm ấy không ai về lều sớm. Chúng chia nhau canh lửa cho nhau ngủ.', fx}; }},
+  {label: '«Để hỏi trời đất cho ra lẽ.»', hint: 'Tôn chỉ: cầu đạo', ax: 'd', ck: 'định tôn chỉ cho môn hạ: tu để hỏi trời đất cho ra lẽ',
+    run: () => { S.st.f.ton = 'cau'; ins(6); return {text: '«Trời đất không nợ các ngươi câu trả lời. Muốn biết thì tự lên mà hỏi.» Có đứa gật gù, có đứa ngơ ngác. Còn ngươi thì nghĩ tới trang sách cuối, tới những câu chính mình còn chưa hỏi xong.', fx: 'Minh ngộ +6%.'}; }},
+  {label: '«Để không ai định đoạt được các ngươi.»', hint: 'Tôn chỉ: tự cường', ax: 'c', ck: 'định tôn chỉ cho môn hạ: tu để không ai định đoạt được mình',
+    run: () => { S.st.f.ton = 'cuong'; const st = Math.round(20 * econ(S.stage)); S.stones += st; return {text: '«Yếu thì bị người khác quyết thay. Chỉ có thế thôi.» Đám đệ tử dập đầu rầm rập. Sáng hôm sau, lễ vật bái sư chất cao hơn cả cổng núi: người đời xưa nay vẫn theo kẻ mạnh.', fx: `Linh thạch +${fmt(st)}.`}; }}]}),
+
+() => { const P = ['Vị tu sĩ vân du trở lại. Ngươi nhận ra dáng đi trước khi nhận ra người: vẫn tấm áo xám năm ấy, chỉ có điều bây giờ nắng chiếu xuyên qua. Đó là một đạo tàn ảnh, tay xách một ngọn đèn đồng, lửa chỉ còn bằng hạt đậu.',
+  'Người ấy nhìn ngươi như nhìn một kẻ lạ. «Ta đi tìm người. Ta có trao cho ai đó một quyển sách, lâu lắm rồi. Ngươi có biết kẻ ấy không?»'];
+  if (clue(3)) P.push('Ngươi nhìn gương mặt ấy thật lâu. Dưới lớp bụi của vạn năm, đó là gương mặt ngươi vẫn thấy trong những giấc mơ về tiền kiếp.');
+  return {title: 'Người về', paras: P, opts: [
+  {label: 'Ngồi xuống, kể cho người ấy nghe chuyện của chính người ấy', hint: 'Những gì ngươi đã chắp nối được', ax: 't', ck: 'gặp lại vị tu sĩ vân du, nay chỉ còn là tàn ảnh; ngồi kể cho người ấy nghe chuyện của chính người ấy',
+    run: () => { S.st.f.ve = 'ke'; ins(5); return {text: 'Ngươi kể về quyển sách, về trang cuối, về đứa trẻ mười sáu tuổi năm nào. Tàn ảnh nghe như nghe chuyện của ai khác, nhưng ngọn lửa trong đèn cháy đều hơn. Lúc tan đi, người ấy nói: «Vậy là ta đã từng có một cái tên.» Trên phiến đá chỉ còn lại một vệt ấm, như chỗ vừa có người ngồi.', fx: 'Minh ngộ +5%.'}; }},
+  {label: 'Hỏi cho rõ: trên kia có gì, và giá bao nhiêu', hint: 'Câu trả lời có thể không dễ nghe', ax: 'd', ck: 'gặp lại vị tu sĩ vân du, nay chỉ còn là tàn ảnh; hỏi ra cái giá của việc phi thăng',
+    run: () => { S.st.f.ve = 'hoi'; const nw = !clue(2); S.meta.clues[2] = 1; ins(2); return {text: '«Trên kia có một con đường và một ngọn đèn. Đèn phải có người giữ thì đường mới sáng cho kẻ dưới này thấy mà lên. Giữ đèn thì quên, quên hết mọi thứ của mình, chỉ còn nhớ mỗi việc giữ đèn. Tới khi dầu cạn mới được xuống tìm người thay.» Tàn ảnh giơ ngọn đèn lên ngang mặt. «Ta xuống hơi muộn.»', fx: 'Minh ngộ +2%.' + (nw ? ' Manh mối mới: ' + CLUE_NAME[2] + '.' : '')}; }},
+  {label: 'Đoạt lấy ngọn đèn', hint: 'Lửa ấy là tu vi vạn năm', ax: 'c', ck: 'gặp lại vị tu sĩ vân du, nay chỉ còn là tàn ảnh; đoạt lấy hạt lửa trong ngọn đèn của người ấy',
+    run: () => { S.st.f.ve = 'doat'; const g = tuMin(20); return {text: 'Tàn ảnh không chống cự, chỉ nhìn bàn tay ngươi siết lấy quai đèn. «Ờ. Ta cũng từng nóng lòng như thế.» Hạt lửa chui vào lòng bàn tay ngươi, bỏng rát, rồi hóa thành một dòng tu vi cuồn cuộn. Lúc ngươi mở mắt, trên phiến đá không còn gì, kể cả tấm áo xám.', fx: `Tu vi +${g}.`}; }}]}; },
+
+() => ({title: 'Đêm cuối', paras: [
+  'Kiếp vân đã tụ đủ chín tầng. Sáng mai, hoặc ngươi rời khỏi giới này, hoặc giới này không còn ngươi.',
+  stKeep('Ngươi về động phủ cũ, soi đèn lên vách đá. Những cái tên khắc năm Trúc Cơ vẫn còn, rêu đã mọc đầy trong nét chữ.', 'Ngươi giở quyển Dẫn Khí Quyết ra. Mấy dòng chép ở trang đầu, mực đã ngả màu, vẫn là nét chữ của ngươi.', 'Ngươi chợt nhớ tờ giấy đã đốt năm Trúc Cơ, và tàn tro bay ngược lên trời. Thứ gì đáng nhớ thì tự khắc ở lại: đêm nay ngươi thử đếm xem còn lại những gì.', 'Ngươi về động phủ cũ, nơi mọi chuyện bắt đầu.'),
+  'Còn một đêm.'], opts: [
+  {label: 'Ở bên những người sẽ ở lại', hint: 'Đệ tử, bằng hữu, người của tông môn', ax: 't', ck: 'đêm trước lôi kiếp cuối, ở bên những người sẽ ở lại',
+    run: () => { S.st.f.dem = 'nguoi'; for (const n of S.th.npcs) if (n.rel >= 25) thRelSet(n, n.rel + 5); ins(3); return {text: 'Không ai nhắc chuyện tu hành. Kẻ thì nấu, kẻ thì kể lại chuyện ngươi hồi còn Luyện Khí, thêm mắm thêm muối tới mức chính ngươi cũng bật cười. Gần sáng, từng người một tìm cớ ra ngoài, để ngươi khỏi phải thấy họ khóc.', fx: 'Hảo cảm của bằng hữu +5. Minh ngộ +3%.'}; }},
+  {label: 'Một mình lên đỉnh núi, ngồi tới sáng', hint: 'Tĩnh tâm trước kiếp', ax: 'd', ck: 'đêm trước lôi kiếp cuối, một mình ngồi trên đỉnh núi tới sáng',
+    run: () => { S.st.f.dem = 'minh'; ins(8); return {text: 'Ngươi ngồi nhìn kiếp vân xoay như nhìn một bài toán cũ. Lần đầu tiên ngươi không cầu nó nhẹ tay. Gió lạnh, sao thưa, còn đan điền thì tĩnh như mặt giếng.', fx: 'Minh ngộ +8%.'}; }},
+  {label: 'Luyện hóa nốt số đan dược cuối cùng', hint: 'Thêm được phần thắng nào hay phần ấy', ax: 'c', ck: 'đêm trước lôi kiếp cuối, vùi đầu luyện hóa đan dược tới sáng',
+    run: () => { S.st.f.dem = 'dan'; if (S.pcReady) S.pity++; else S.pcReady = true; return {text: 'Ngươi nuốt sạch mọi thứ còn trong túi trữ vật, luyện tới khi kinh mạch căng như dây đàn. Thêm được một phần thắng. Trời hửng lúc nào ngươi không hay, vì cả đêm chưa ngẩng lên nhìn lấy một lần.', fx: 'Lôi kiếp sắp tới nhẹ đi.'}; }}]}),
+
+() => { const ax = S.st.ax, tri = stTri(), disc = S.mh.list.length, canVe = ax.t >= 3 || S.tm.on || tri.length >= 1 || disc >= 1, bond = tri.length >= 2 || (S.tm.on && tmRank() >= 2) || disc >= 3;
+  const up = S.th.npcs.filter(n => n.x >= LAST + 1).sort((a, b) => b.rel - a.rel);
+  const P = ['Cột sáng tắt. Không có cung vàng điện ngọc, không có tiên nhạc. Chỉ có một con đường đá hẹp treo giữa trời, dốc xuống phía phàm giới, mỗi bậc là một phiến đá mòn vẹt dấu chân.',
+    'Ở đầu đường có một cái trụ, trên trụ đặt một ngọn đèn đồng. Lửa đèn rọi xuống tận phàm giới: thứ ánh sáng mà kẻ tu hành dưới kia gọi là tiên duyên. Không cần ai nói ngươi cũng hiểu: đèn đang chờ người cầm. Và người cầm đèn sẽ quên.'];
+  if (up.length) P.push(`Cách ngươi vài trăm bậc về phía dưới có bóng người đang leo: ${up[0].name}${up.length > 1 ? ` và ${up.length - 1} người nữa` : ''} cũng vừa vượt kiếp. Nhưng trên trụ chỉ có một ngọn đèn, và ngươi tới trước.`);
+  P.push(stKeep('Ngươi lẩm nhẩm lại những cái tên trên vách động phủ. Vẫn còn đủ.', 'Ngươi lẩm nhẩm lại mấy dòng chữ ở trang đầu. Vẫn còn thuộc.', 'Ngươi thử nhớ xem mình đã để lại gì ở dưới kia. Không có gì cả, đúng như ngươi muốn.', 'Ngươi đứng rất lâu.'));
+  if (clue(3)) P.push('Giờ thì ngươi biết ai đã viết mấy dòng ấy, và viết cho ai.');
+  const o = [
+    {label: 'Cầm lấy ngọn đèn', hint: 'Giữ cho con đường còn sáng', end: 'den'},
+    {label: 'Để đèn lại, quay về', hint: canVe ? 'Dưới kia còn người chờ ngươi' : 'Dưới kia chẳng còn ai chờ ngươi', off: !canVe, end: 've'},
+    {label: 'Nuốt lấy ngọn lửa', hint: ax.c >= 3 ? 'Vạn năm tu vi của những người giữ đèn' : 'Lòng ngươi chưa đủ dứt khoát', off: ax.c < 3, end: 'doat'},
+    {label: 'Gọi tên những người đã cùng đi', hint: tri.length >= 2 ? 'Thay phiên nhau giữ, để không ai phải quên hết' : 'Phải có ít nhất hai tri kỷ', off: tri.length < 2, end: 'dong'},
+    {label: 'Thổi tắt đèn', hint: clue(1) && clue(2) ? 'Để không ai phải lên đây nữa' : 'Ngươi chưa hiểu đủ về ngọn đèn', off: !(clue(1) && clue(2)), end: 'tat'}];
+  if (metaLives() >= 1) { const miss = [1, 2, 3].filter(k => !clue(k)).map(k => CLUE_NAME[k]); if (!bond) miss.push('người cùng giữ lửa');
+    o.push({label: 'Chia lửa cho từng bậc đá', hint: miss.length ? 'Còn thiếu: ' + miss.join(', ') : 'Cả con đường tự sáng, không cần ai giữ', off: miss.length > 0, end: 'van'}); }
+  return {title: 'Ngọn đèn', paras: P, opts: o.map(x => Object.assign(x, {run: () => ({text: ''})}))}; }];
+
+function stDueId() {   // hồi nào đang chờ được kể (0 = chưa có)
+  const st = S.st; if (!S.created || st.end) return 0;
+  for (let i = 1; i <= 10; i++) {
+    if (st.seen[i] != null) continue;
+    if (i === 10) return S.stage > LAST ? 10 : 0;
+    if (i === 9) { if (S.stage > LAST) continue; return S.stage >= ST_AT[8] && S.tu >= stageInfo(S.stage).need * 0.999 ? 9 : 0; }   // đêm cuối chỉ kể ngay trước lôi kiếp cuối; lỡ mất thì thôi
+    return S.stage >= ST_AT[i - 1] ? i : 0;
+  }
+  return 0;
+}
+const stLate = id => id < 9 && S.stage >= ST_AT[id];   // đã qua cả mốc của hồi sau: đây là chuyện cũ kể lại (bản lưu từ trước bản 0.6)
+const stKick = id => `Hồi ${numW(id)} · ${id === 10 ? 'Tận cùng' : REALMS[stageInfo(ST_AT[id - 1]).r].name}`;
+function storyInfo() {
+  const id = stDueId(), seen = Object.keys(S.st.seen).length, nx = id ? 0 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(i => S.st.seen[i] == null && !(i === 9 && S.stage > LAST));
+  return {seen, total: 10, id, due: !!id && S.stat.play >= S.st.cd && !S.kiep && !S.bc.run, title: id ? stKick(id) : '', ax: S.st.ax, end: S.st.end, clues: [1, 2, 3].filter(clue).map(k => CLUE_NAME[k]), lives: metaLives(), legacy: Math.round(100 * legacy()),
+    next: S.st.end || id || !nx ? '' : nx === 10 ? 'Hồi cuối mở lúc phi thăng.' : nx === 9 ? 'Hồi chín mở ngay trước lôi kiếp cuối cùng.' : `Hồi ${numW(nx)} mở ở ${REALMS[stageInfo(ST_AT[nx - 1]).r].name}${nx === 1 ? ' tầng 3' : ''}.`};
+}
+function storyOpen() {
+  const id = stDueId(); if (!id || S.kiep || S.bc.run) return null;
+  const h = STORY[id](); if (ST_ORD[id]) h.opts = ST_ORD[id].map(i => h.opts[i]);
+  curSt = {id, h};
+  return {id, kick: stKick(id) + (stLate(id) ? ' · chuyện cũ kể lại' : ''), title: h.title, paras: h.paras, opts: h.opts.map(o => ({label: o.label, hint: o.hint || '', off: !!o.off || (o.need != null && S.stones < o.need), ax: o.ax || '', end: o.end || ''}))};
+}
+function storyDefer() { curSt = null; S.st.cd = S.stat.play + 120; }   // «đọc sau»: hai phút nữa hồi này tự mở lại, hoặc mở tay từ Truyện ký
+function storyChoose(i) {
+  if (!curSt) return null;
+  const {id, h} = curSt, o = h.opts[i]; if (!o || o.off) return null;
+  if (o.need != null) { if (S.stones < o.need) return {err: 'Ngươi sờ túi trữ vật: không đủ linh thạch.'}; S.stones -= o.need; }
+  curSt = null; if (o.ax) S.st.ax[o.ax]++;
+  const res = o.run();
+  S.st.seen[id] = i + 1;
+  if (o.ck) ck('st', typeof o.ck === 'function' ? o.ck() : o.ck);
+  log(`${stKick(id)}, «${h.title}»: ${o.label.replace(/[«».]/g, '')}.`, 'ch');
+  S.st.cd = S.stat.play + (stDueId() ? 90 : 20);   // còn hồi đang chờ thì kể thưa ra cho kịp đọc
+  if (id === 10) return {end: endApply(o.end)};
+  return {id, kick: stKick(id), title: h.title, text: res.text, fx: (res.fx ? res.fx + ' ' : '') + (o.ax ? AX_NAME[o.ax] + ' +1.' : '')};
+}
+
+/* Sáu kết cục. Mỗi kết cục để lại một đạo quả cho các đời sau. */
+const ENDS = {
+  den: {title: 'Người giữ đèn', fruit: 'Tĩnh tâm', fd: 'Tu luyện +10% ở mọi đời sau.', ck: 'cầm lấy nó, trở thành người giữ đèn', hint: 'Lựa chọn nào cũng dẫn tới được.'},
+  ve: {title: 'Về lại nhân gian', fruit: 'Nhân duyên', fd: 'Ở mọi đời sau, đồng đạo trên Thiên Kiêu Bảng có sẵn 15 hảo cảm và lễ vật hiệu nghiệm hơn một phần tư.', ck: 'để nó lại, quay về nhân gian', hint: 'Phải có người chờ ngươi ở dưới.'},
+  doat: {title: 'Độc chiếm tiên hỏa', fruit: 'Tiên hỏa', fd: 'Công kích và sinh mệnh +12% ở mọi đời sau.', ck: 'nuốt lấy ngọn lửa, thành tiên một mình', hint: 'Dành cho kẻ dứt khoát tới cùng.'},
+  dong: {title: 'Thay nhau giữ đèn', fruit: 'Tri âm', fd: 'Ở mọi đời sau, sức luận đạo trữ được 3 buổi và mỗi buổi cho thêm một nửa tu vi.', ck: 'gọi các tri kỷ lên, thay phiên nhau giữ đèn', hint: 'Phải có ít nhất hai tri kỷ.'},
+  tat: {title: 'Dập đèn', fruit: 'Vô lộ', fd: 'Sát thương thiên kiếp giảm 10% ở mọi đời sau.', ck: 'thổi tắt nó, đóng lại con đường', hint: 'Phải hiểu ngọn đèn là gì.'},
+  van: {title: 'Vạn đăng', fruit: 'Vạn đăng', fd: 'Tu luyện, công kích và sinh mệnh +10% ở mọi đời sau.', ck: 'chia lửa cho từng bậc đá, để cả con đường tự sáng', hint: 'Chỉ mở cho kẻ đã sống hơn một đời, hiểu hết về ngọn đèn và không đi một mình.'}};
+const END_ORDER = ['den', 've', 'doat', 'dong', 'tat', 'van'];
+function epilogue() {   // những dòng «về sau», lấy từ chính những việc ngươi đã làm
+  const f = S.st.f, c = S.st.c, L = [], R0 = f.rid && thGet(f.rid), U = c.bid && thGet(c.bid), H = f.hacten;
+  if (f.lang === 've') L.push('Làng cũ dựng một cái miếu nhỏ bên giếng, thờ một vị tiên không ai còn nhớ mặt.');
+  else if (f.lang === 'gui') L.push('Làng cũ qua được nạn đói. Lũ trẻ lớn lên bằng thóc giống năm ấy không biết ai đã gửi.');
+  else if (f.lang === 'khong') L.push('Làng cũ dời đi nơi khác sau năm mất mùa thứ tư. Cái lục lạc đồng vẫn nằm đâu đó trong động phủ.');
+  if (f.tre === 'thu') L.push(`${f.treTen || 'Đứa trẻ linh căn hạng bét năm nào'} về sau trúc cơ thành công, chậm hơn người ta bốn mươi năm, và chưa bỏ một buổi tu nào.`);
+  else if (f.tre === 'sach') L.push('Đứa trẻ nhận quyển Dẫn Khí Quyết năm nào về sau cũng tới được Trúc Cơ, và cũng tự hỏi người trao sách cho mình vội đi đâu.');
+  else if (f.tre === 'viec') L.push('Đứa trẻ cuốc linh điền năm nào về sau thành một dược nông có tiếng, và không bao giờ ngẩng nhìn trời.');
+  if (R0 && f.rival === 'minh') L.push(`${R0.name} vẫn giữ quyển sách thứ hai, và thỉnh thoảng vẫn pha hai chén trà.`);
+  else if (R0 && f.rival === 'dau') L.push(R0.rel >= 60 ? `${R0.name} về sau thành tri kỷ của ngươi, và là người cười to nhất mỗi khi có ai nhắc lại trận tranh sách năm nào.` : `${R0.name} bế quan trăm năm sau trận ấy. Việc đầu tiên lúc xuất quan là hỏi tin ngươi.`);
+  else if (R0 && f.rival === 'rieng') L.push(`${R0.name} về sau vẫn đi con đường của riêng mình, không nhờ ai, cũng không nợ ai.`);
+  if (S.tm.on) L.push(`${S.tm.name} còn đứng đó nhiều đời sau. Trên cổng núi khắc ${f.ton ? 'mấy chữ «' + {ho: 'Che cho kẻ đi sau', cau: 'Hỏi trời đất cho ra lẽ', cuong: 'Không ai định đoạt được ta'}[f.ton] + '»' : 'tên người khai sơn'}.`);
+  if (f.sach === 'giu') L.push('Hiệu sách dưới chân núi vẫn mở. Đứa trẻ nào mang sách tới hỏi cũng được mời một chén trà.');
+  else if (f.sach === 'dot') L.push('Chỗ hiệu sách cũ nay là bãi đất trống. Đứa trẻ nào mang sách xuống núi hỏi cũng không còn ai để hỏi.');
+  else if (f.sach === 'mang') L.push('Cả giá Dẫn Khí Quyết chép tay nằm lại trong động phủ, chờ người tới sau.');
+  if (U && f.doi === 'ngan') L.push(`${U.name}, kẻ cuối bảng năm nào, về sau lên tới giữa bảng. Mỗi tháng vẫn để dành một buổi, dù chẳng còn ai tới luyện cùng.`);
+  else if (U && f.doi === 'mac') L.push(`${U.name} tu lại từ đầu sau lần tẩu hỏa, chậm rãi, và không bao giờ hỏi đường tắt nữa.`);
+  else if (U && f.doi === 'xem') L.push(`${U.name} không bao giờ nhắc lại môn cấm thuật ấy. Ngươi cũng vậy.`);
+  if (H && f.hac3 === 'lang') L.push(f.lang === 'khong' ? `${H} mỗi năm vẫn bay qua bên kia núi một lần, đậu trên nóc đình của một ngôi làng không còn nhớ tên ngươi.` : `${H} vẫn về đậu trên nóc đình làng cũ, mỗi năm một lần.`);
+  else if (H && f.hac3 === 'canh') L.push(`${H} đứng trên cành tùng trước cổng núi thêm ba trăm năm nữa.`);
+  else if (H && f.hac3 === 'tudo') L.push(`${H} bay khắp bốn biển, gặp tu sĩ nào cũng hỏi có biết tin ngươi không.`);
+  else if (H) L.push(`${H} vẫn đặt một chùm linh quả trước cửa động mỗi đầu tháng.`);
+  else if (f.hac === 'xua') L.push('Con hạc trắng năm nào thỉnh thoảng vẫn lượn một vòng trên động phủ, rất cao.');
+  if (thOpen() && S.th.order.length && thRank() === 1) L.push(`Thiên Kiêu Bảng lứa ấy, cái tên trên cùng là ${S.name}.`);
+  return L;
+}
+function endBuild(id) {
+  const tri = stTri().map(n => n.name), P = [];
+  if (id === 'den') P.push('Quai đèn lạnh, rồi ấm dần trong tay. Ánh lửa bừng lên, chạy dọc con đường đá, rọi xuống tận những mái nhà dưới phàm giới. Ở đâu đó có một đứa trẻ ngẩng đầu, lần đầu thấy trời đêm có một vì sao không nhấp nháy.',
+    'Ngươi bắt đầu quên. Trước tiên là những con số, rồi tới mặt người, rồi tới tên. ' + stKeep('Thứ quên sau cùng là mấy cái tên khắc trên vách đá. Quên rồi, ngực ngươi vẫn thấy ấm ở đúng chỗ ấy.', 'Thứ quên sau cùng là mấy dòng chữ ở trang đầu. Quên rồi, tay ngươi vẫn giữ thói quen kéo dài nét cuối.', 'Ngươi quên rất nhanh, vì chẳng có gì níu lại.', 'Ngươi quên rất chậm, và cố nhớ từng thứ một trước khi nó đi.'),
+    'Vạn năm sau, khi dầu cạn, sẽ có một tu sĩ vô danh mặc áo xám xuống núi, tay cầm một quyển sách cũ.');
+  else if (id === 've') P.push('Ngươi không chạm vào ngọn đèn. Ngươi cúi chào nó như chào một vị trưởng bối, rồi quay lưng. Con đường đá dốc xuống, vậy mà mỗi bậc đi xuống nặng hơn cả vạn bậc đi lên. Sau lưng ngươi, lửa đèn lụi dần.',
+    'Phàm giới năm ấy mất một vì sao. Kẻ tu hành bảo nhau tiên duyên đã đứt; có người khóc, có người thôi không tu nữa. Còn ngươi về tới nơi vào một buổi chiều có khói bếp. ' + (S.tm.on ? `Chuông ${S.tm.name} gióng chín hồi: tông chủ đã về.` : tri.length ? `${tri[0]} đứng chờ ở cổng núi, mắng ngươi một trận rồi mới chịu cười.` : S.mh.list.length ? 'Đám đệ tử ùa ra, đứa nào cũng tưởng mình hoa mắt.' : 'Dân làng dưới núi vẫn nấu cơm chiều như mọi ngày.'),
+    'Không còn đèn, con đường lên trời tối lại. Nhưng dưới này có một người đã từng lên tới nơi, và còn nhớ hết.');
+  else if (id === 'doat') P.push('Ngươi không cầm quai đèn. Ngươi thò tay vào giữa ngọn lửa, bóp lấy nó, và nuốt. Tu vi của mọi đời giữ đèn, vạn năm chồng lên vạn năm, đổ vào ngươi như biển đổ vào một cái giếng.',
+    'Giếng không vỡ. Ngươi thành thứ mà dưới kia vẫn kể trong truyện: tiên, thật sự, không cần quên một điều gì. Sau lưng ngươi con đường đá tối om, từng bậc từng bậc rụng xuống biển mây.',
+    'Phàm giới từ đó không còn ai phi thăng. Người ta vẫn tu, vẫn ngẩng đầu tìm, và thỉnh thoảng thấy rất cao trên kia có một đốm lửa đi lại một mình.');
+  else if (id === 'dong') P.push(`Ngươi chưa cầm đèn vội. Ngươi quay xuống con đường đá và gọi tên từng người: ${tri.slice(0, 3).join(', ')}${tri.length > 3 ? ' và những người còn lại' : ''}. Tiếng gọi lăn theo từng bậc đá xuống tận phàm giới.`,
+    'Họ lên, kẻ trước người sau; có người vừa tới đã mắng ngươi sao giờ mới gọi. Đèn chỉ bắt một người quên. Vậy thì chia phiên: mỗi người giữ một trăm năm, hết phiên thì những người còn lại ngồi kể cho nghe mọi thứ vừa quên.',
+    'Trí nhớ được kể lại không bằng trí nhớ của chính mình. Nhưng trên đỉnh con đường ấy, từ đó về sau, lúc nào cũng có tiếng người nói chuyện.');
+  else if (id === 'tat') P.push('Ngươi đã thấy tấm bia, đã thấy những cái tên bị gạch. Ngươi cúi xuống ngọn đèn và thổi. Lửa chờn vờn một nhịp, như không tin, rồi tắt.',
+    'Bóng tối trên này hóa ra không đáng sợ. Con đường đá vẫn ở đó, chỉ là không còn mời gọi ai. Dưới phàm giới, người ta mất một vì sao, rồi quen dần. Có kẻ vẫn tu, vì thích; không còn ai tu vì một lời hứa mà chẳng ai kiểm chứng được.',
+    'Ngươi là cái tên cuối cùng trên tấm bia, và là cái tên duy nhất không bị gạch.');
+  else P.push('Ngươi cầm ngọn đèn lên, nhưng không giữ. Ngươi đi ngược xuống con đường đá, tới mỗi bậc thì sẻ lại một hạt lửa. Hạt lửa nhỏ như hạt đậu, bằng đúng hạt lửa trong ngọn đèn tàn mà một tàn ảnh áo xám từng xách tới tìm ngươi.',
+    'Đèn chỉ bắt người ta quên khi một người phải gánh cả con đường. Chia ra thì mỗi hạt lửa chỉ xin một chút: một câu chuyện, một cái tên, một buổi chiều. ' + (tri.length >= 2 ? `${tri[0]} và ${tri[1]} đi sau ngươi, châm lại những bậc lửa bị gió tạt.` : S.tm.on ? `Đệ tử ${S.tm.name} nối nhau đứng dọc đường, mỗi đứa giữ một bậc.` : 'Đám đệ tử của ngươi nối nhau đứng dọc đường, mỗi đứa giữ một bậc.') + ' Ai đi qua thì góp một chút, và nhận lại một chút của người đi trước.',
+    'Tới bậc cuối cùng, ngươi gặp lại tàn ảnh áo xám, lần này đứng chờ. ' + (S.st.f.ve === 'doat' ? 'Ngươi trả lại hạt lửa đã lấy của người ấy năm nào. ' : '') + 'Người ấy nhìn con đường sáng từ dưới lên trên, rồi nhìn ngươi, và nhớ ra. «Chữ của ta xấu thật,» người ấy nói. Hai người cùng cười, bằng cùng một giọng.',
+    'Từ đó, chữ Đăng trong Đăng Tiên Lộ có thêm một nghĩa: đèn.');
+  return {paras: P, epi: epilogue()};
+}
+function endApply(id) {
+  if (!ENDS[id]) id = 'den';
+  const m = S.meta, first = !m.ends[id];
+  S.st.end = id; S.st.endTxt = endBuild(id); m.ends[id] = (m.ends[id] | 0) + 1; if (!m.fruit[id]) m.fruit[id] = m.lives + 1; ck('end', id);
+  log(`Kết cục: ${ENDS[id].title}.`, 'ch');
+  return endingInfo(first);
+}
+function endingInfo(first) {
+  const id = S.st.end; if (!id) return null;
+  const t = S.st.endTxt || endBuild(id), e = ENDS[id];
+  return {id, title: e.title, paras: t.paras, epi: t.epi, fruit: e.fruit, fd: e.fd, first: !!first, seen: END_ORDER.filter(k => S.meta.ends[k]).length, total: END_ORDER.length};
+}
+const legacyText = n => n > 0 ? `tu luyện +${Math.round(100 * Math.min(1.5, 0.5 * n))}%, ngộ tính +${Math.min(2, n)}, thêm ${Math.min(3, n)} lần đổi mệnh` : '';
+function metaInfo() {
+  const m = S.meta, lv = m.lives;
+  return {lives: lv, life: lv + 1, lifeW: thuW(lv + 1), legacy: legacyText(lv), nextLegacy: legacyText(lv + 1), nextW: thuW(lv + 2), clues: [1, 2, 3].filter(clue).map(k => CLUE_NAME[k]),
+    ends: END_ORDER.map(k => ({id: k, seen: m.ends[k] | 0, title: m.ends[k] ? ENDS[k].title : k === 'van' ? 'Kết cục thứ sáu' : 'Chưa thấy', fruit: ENDS[k].fruit, fd: ENDS[k].fd, on: fruit(k), hint: m.ends[k] ? '' : ENDS[k].hint})),
+    fruits: END_ORDER.filter(fruit).map(k => ENDS[k].fruit), nextFruits: END_ORDER.filter(k => m.fruit[k]).map(k => ({name: ENDS[k].fruit, fd: ENDS[k].fd})),
+    seen: END_ORDER.filter(k => m.ends[k]).length, total: END_ORDER.length, canRe: !!S.st.end && !S.kiep && !S.bc.run, past: m.past.length};
+}
+function reincarnate() {   // luân hồi: giữ ký ức và đạo quả, bỏ lại mọi thứ khác
+  if (!S.st.end) return {err: 'Đời này chưa tới hồi kết.'};
+  if (S.kiep || S.bc.run) return {err: 'Lúc này chưa thể luân hồi.'};
+  const old = S, m = old.meta;
+  m.past.push({n: m.lives + 1, name: old.name, g: old.root.g, path: old.path, age: Math.floor(old.age), end: old.st.end, rank: thOpen() && old.th.order.length ? thRank() : 0, sect: old.tm.on ? old.tm.name : ''});
+  if (m.past.length > 12) m.past.shift();
+  m.lives++;
+  S = fresh(); S.meta = m; S.flags = old.flags; S.tut = old.tut; S.autoMinor = old.autoMinor; S.rerolls = 3 + Math.min(3, m.lives); S.last = Date.now();
+  curEv = null; curSt = null;
+  return {ok: true, lives: m.lives, name: old.name};
+}
+const chOk = (k, n, st) => S.st.c[k] === n && S.stage >= st && S.stat.play >= (S.st.c['t' + k] || 0);   // chuỗi kỳ ngộ: bước n của chuỗi k đã tới lúc chưa
+const chNext = (k, n) => { S.st.c[k] = n; S.st.c['t' + k] = S.stat.play + 300; };
+function stStep(dt) { if (S.st.f.hacten) { S.st.hacT = (S.st.hacT || 0) + dt; if (S.st.hacT >= 900) { S.st.hacT -= 900; S.mats.herb += 3; } } }
+function stBackfill() {   // bản lưu từ trước bản 0.6: dựng lại vài dòng đầu của truyện ký và đánh dấu những «lần đầu» đã qua
+  if (!S.created || (Array.isArray(S.ck) && S.ck.length)) return;
+  const f = S.st.f; S.ck = [{a: 16, s: 0, k: 'born', v: [S.root.g, metaLives() + 1]}];
+  if (S.stage >= 2 || S.age >= 20) ck('gap', Math.floor(S.age), stageName(S.stage).full, S.path && PATHS[S.path] ? PATHS[S.path].name : '', S.tm.on ? S.tm.name : '');
+  if (S.th.wins > 0) f.w1 = 1; if (S.mh.seq > 0) f.mh1 = 1; if (S.pt.main) f.pt1 = 1; if (S.bc.runs > 0) f.bcd = 1;
+  for (const n of S.th.npcs) n.ck = (n.rel >= 25 ? 1 : 0) | (n.rel >= 60 ? 2 : 0) | (n.rel <= -25 ? 4 : 0);
+}
+
 /* ----- Kỳ ngộ ----- */
 const tuMin = m => { const g = rate() * 60 * m; addTu(g); return fmt(g); };
 const hurt = f => { S.hpf = Math.max(0.05, S.hpf - f); };
 const luck = () => 0.03 * (S.attr.van - 5);
 const fairZone = () => { let z = 0; for (let i = 0; i <= S.zoneMax; i++) if (ZONES[i].st <= S.stage + 1) z = i; return z; };
 const EVENTS = [
+/* Ba chuỗi kỳ ngộ nhiều bước (bản 0.6): lão chép sách (a), kẻ cuối bảng (b), hạc trắng (c). Mỗi chuỗi nhớ mình đang ở bước nào trong S.st.c; bước kế chỉ hiện khi đã đủ cảnh giới và đã cách bước trước ít nhất 5 phút. Không bước nào hết hạn. */
+{id: 'la0', w: 12, cond: () => chOk('a', 0, 3), title: 'Lão chép sách', text: 'Dưới chân núi có một hiệu sách nhỏ, cả hiệu chỉ có một lão già ngồi chép kinh thuê. Thấy ngươi đi qua, lão gọi giật lại: «Này, tu sĩ. Quyển sách dắt ở lưng ngươi, cho lão xem một chút được không?»', opts: () => [
+  {label: 'Đưa lão xem', run: () => { chNext('a', 1); return `Lão lật tới trang cuối, ${S.st.seen[2] ? 'miết ngón tay lên chỗ từng có lớp sáp' : 'sờ lớp sáp'}, gật gù như gặp người quen. «Giữ cho kỹ. Bao giờ rảnh thì ghé lão uống trà.»`; }},
+  {label: 'Rảo bước đi', run: () => { S.st.c.ta = S.stat.play + 600; return 'Ngươi rảo bước. Sau lưng, lão chép sách lẩm bẩm: «Đứa nào cũng vội.»'; }}]},
+{id: 'la1', w: 18, cond: () => chOk('a', 1, 6), title: 'Mực của lão chép sách', text: 'Lão chép sách nhờ ngươi một việc: tìm cho lão ít linh thảo già để nấu mực. «Mực thường chép kinh thì được, chép thứ này thì không ăn giấy.» Lão không nói «thứ này» là thứ gì.', opts: () => [
+  {label: 'Đưa lão 15 linh thảo', hint: S.mats.herb < 15 ? 'Ngươi chưa có đủ' : 'Lão sẽ nhớ ơn', off: S.mats.herb < 15, run: () => { S.mats.herb -= 15; chNext('a', 2); ins(3); return 'Lão nấu mực ngay trong đêm, mùi thơm như gỗ cháy. Xong, lão chép tặng ngươi một lá bùa tĩnh tâm, nét chữ già mà chắc. Minh ngộ +3%.'; }},
+  {label: 'Lên núi hái giúp lão', hint: 'Mất chừng hai phút tu luyện', run: () => { const lost = Math.min(S.tu, rate() * 120); S.tu -= lost; chNext('a', 2); ins(3); return `Ngươi mất ba ngày lùng khắp sườn núi mới gom đủ thứ linh thảo đủ tuổi. Lão nấu mực ngay trong đêm, mùi thơm như gỗ cháy, rồi chép tặng ngươi một lá bùa tĩnh tâm. Minh ngộ +3%.${lost >= 1 ? ` Tu vi −${fmt(lost)}.` : ''}`; }},
+  {label: 'Hẹn lão dịp khác', run: () => { S.st.c.ta = S.stat.play + 420; return '«Không sao,» lão nói, mắt không rời trang giấy. «Lão chờ được.»'; }}]},
+{id: 'la2', w: 18, cond: () => chOk('a', 2, 9) && S.st.seen[2] != null, title: 'Cái giá sách',
+  text: 'Lão chép sách dẫn ngươi ra gian sau, phất tay một cái, bụi trên giá tự bay sạch. Thủ pháp ấy không phải của phàm nhân. Trên giá xếp thẳng hàng mấy chục quyển Dẫn Khí Quyết, quyển nào trang cuối cũng dày gấp đôi. «Cứ vài năm lại có một đứa trẻ mang một quyển y hệt tới hỏi lão. Lão chép lại hết. Quyển đầu tiên trên giá là của lão.» Lão đọc thuộc lòng, không cần giở: «Lên tới nơi, ngươi sẽ quên. Hãy để lại cho mình một thứ gì để nhớ.»',
+  opts: () => { const got = () => { chNext('a', 3); ck('ch', 'được lão chép sách dưới chân núi cho xem cả một giá Dẫn Khí Quyết giống hệt quyển của mình'); if (clue(1)) return ''; S.meta.clues[1] = 1; return ' Manh mối mới: ' + CLUE_NAME[1] + '.'; }; return [
+  {label: '«Vậy sao lão còn ngồi đây?»', run: () => { const c = got(); ins(3); return '«Đọc xong hai dòng ấy, lão kết đan rồi thôi, không tu thêm ngày nào. Lão sợ quên.» Lão cười, vuốt gáy quyển sách của mình. «Nên lão ngồi chép. Chép thì nhớ.» Minh ngộ +3%.' + c; }},
+  {label: 'Hỏi những đứa trẻ ấy giờ ở đâu', run: () => { const c = got(), g = tuMin(3); return `«Đứa thì chết, đứa thì bỏ, đứa thì lên cao tới mức không xuống đây nữa.» Lão nhìn ngươi. «Ngươi là đứa thứ hai còn quay lại.» Lão không nói đứa thứ nhất là ai, mà quay sang sửa cho ngươi một chỗ ngắt câu sai trong khẩu quyết. Tu vi +${g}.` + c; }}]; }},
+{id: 'la3', w: 18, cond: () => chOk('a', 3, 13), title: 'Giá sách không người coi', text: 'Một đứa bé chạy lên núi báo tin: lão chép sách sắp đi. Kim đan của lão nứt đã lâu, thọ nguyên chỉ còn tính bằng ngày. Lão nằm trên chõng tre, tay vẫn dính mực. «Cái giá sách. Lão không có con cháu. Ngươi tính sao thì tính.»', opts: () => [
+  {label: 'Giữ hiệu sách lại, thuê người trông', hint: 'Để đứa trẻ sau này còn chỗ hỏi', need: Math.round(5 * econ(S.stage)), run: () => { chNext('a', 9); S.st.f.sach = 'giu'; ins(4); ck('ch', 'lão chép sách dưới chân núi qua đời; giữ hiệu sách lại cho những đứa trẻ tới sau'); return 'Ngươi thuê một người trông hiệu, dặn: ai mang sách tới hỏi thì pha trà, đừng đuổi. Lão chép sách nhắm mắt lúc gà gáy, miệng còn cười. Minh ngộ +4%.'; }},
+  {label: 'Đốt hết', hint: 'Để không đứa trẻ nào bị dụ lên nữa', run: () => { chNext('a', 9); S.st.f.sach = 'dot'; S.buffs = S.buffs.filter(b => b.name !== 'Dứt khoát'); S.buffs.push({name: 'Dứt khoát', mult: 1.1, left: 600}); ck('ch', 'lão chép sách dưới chân núi qua đời; đốt cả giá Dẫn Khí Quyết của lão'); return 'Cả giá sách cháy thành một đống lửa xanh. Riêng những trang cuối thì không cháy: chúng bay lên như một đàn chim giấy, khuất vào mây. Trong 10 phút, tu luyện +10%.'; }},
+  {label: 'Mang cả giá sách về động phủ', hint: 'Mấy chục bản chép tay của cùng một bài khẩu quyết', run: () => { chNext('a', 9); S.st.f.sach = 'mang'; const g = tuMin(10); ck('ch', 'lão chép sách dưới chân núi qua đời; mang cả giá Dẫn Khí Quyết của lão về động phủ'); return `Mấy chục bản chép tay, mấy chục cách ngắt câu khác nhau của cùng một bài khẩu quyết. Đọc hết, ngươi hiểu Dẫn Khí Quyết hơn cả người viết ra nó. Tu vi +${g}.`; }}]},
+{id: 'kd1', w: 18, cond: () => thOpen() && S.th.npcs.length > 0 && chOk('b', 0, 10), pre: () => { const o = S.th.order.filter(x => x !== 'me'); return thGet(o[o.length - 1]); }, title: 'Kẻ cuối bảng',
+  text: n => S.th.order[S.th.order.length - 1] === 'me' ? `${n.name}, kẻ chỉ đứng trên mỗi mình ngươi ở cuối Thiên Kiêu Bảng, chặn ngươi ở cổng phường thị. Không phải để gây sự. «Hai ta đứng cuối bảng. Ta hỏi thật: làm thế nào mà ngươi chưa bỏ?»` : `${n.name}, kẻ đang xếp chót Thiên Kiêu Bảng, chặn ngươi ở cổng phường thị. Không phải để gây sự. «Nghe nói ngươi cũng bắt đầu từ chỗ đứng sau tất cả. Làm thế nào mà ngươi leo lên được?»`, opts: n => [
+  {label: 'Chỉ cho vài chỗ sai trong cách vận khí', run: () => { S.st.c.bid = n.id; chNext('b', 1); thRelSet(n, n.rel + 12); n.d = clamp((n.d || 0) + 0.6, -1.2, 1.2); return `Ngươi sửa cho ${n.name} ba chỗ. Chỗ nào cũng là lỗi chính ngươi từng mắc. ${n.name} tập tới khi trời tối, cúi đầu chào rồi mới đi.`; }},
+  {label: 'Tặng một viên Tụ Khí Đan', hint: S.pills.tk < 1 ? 'Ngươi không còn viên nào' : 'Mất 1 viên đan', off: S.pills.tk < 1, run: () => { S.pills.tk--; S.st.c.bid = n.id; chNext('b', 1); thRelSet(n, n.rel + 18); return `«Ta sẽ trả,» ${n.name} nói, giọng rất nghiêm. Ngươi không nghĩ nhiều. Nhưng ${n.name} thì ghi vào sổ thật.`; }},
+  {label: '«Tự mà tìm.»', run: () => { S.st.c.bid = n.id; chNext('b', 8); thRelSet(n, n.rel - 6); return `${n.name} gật đầu, không giận. «Cũng phải.» Cái bóng gầy gò khuất sau dãy sạp hàng.`; }}]},
+{id: 'kd2', w: 18, cond: () => chOk('b', 1, 17) && !!thGet(S.st.c.bid), pre: () => thGet(S.st.c.bid), title: 'Cấm thuật',
+  text: n => `${n.name} lại tìm ngươi, lần này mắt trũng sâu. «Ta kiếm được một môn cấm thuật. Đốt thọ nguyên đổi lấy tu vi: ba trăm năm thọ, đổi một lần đột phá.» ${n.name} cười nhạt. «Đứng dưới mãi, ta chịu hết nổi rồi.»`, opts: n => [
+  {label: 'Bóp nát ngọc giản, hứa mỗi tháng cùng luyện một buổi', hint: 'Tốn công của ngươi', run: () => { chNext('b', 2); S.st.f.doi = 'ngan'; thRelSet(n, n.rel + 15); n.d = clamp((n.d || 0) + 0.8, -1.2, 1.2); const lost = Math.min(S.tu, rate() * 180); S.tu -= lost; ck('ch', `ngăn ${n.name} luyện cấm thuật đốt thọ nguyên, nhận mỗi tháng cùng luyện một buổi`); return `${n.name} sững người, rồi ngồi thụp xuống. Từ đó mỗi tháng một buổi, hai người luyện tới khi một trong hai gục. Thường là ${n.name}. Nhưng mỗi tháng lại gục muộn hơn một chút.${lost >= 1 ? ` Tu vi −${fmt(lost)}.` : ''}`; }},
+  {label: '«Đường của ngươi, ngươi tự chọn.»', run: () => { chNext('b', 2); S.st.f.doi = 'mac'; n.x += 2; thNews(`${n.name} bất ngờ nhảy liền hai tiểu cảnh giới. Không ai rõ vì sao.`, 1); ck('ch', `biết ${n.name} định luyện cấm thuật đốt thọ nguyên, không ngăn`); return `${n.name} nhìn ngươi, gật đầu, rồi đi. Nửa năm sau Thiên Kiêu Bảng rúng động: ${n.name} nhảy liền hai tiểu cảnh giới. Không ai biết cái giá, trừ ngươi.`; }},
+  {label: 'Xin xem môn cấm thuật ấy', hint: 'Thọ nguyên đổi tu vi', run: () => { chNext('b', 2); S.st.f.doi = 'xem'; S.lifeBonus -= 30; const g = tuMin(12); thRelSet(n, n.rel - 5); ck('ch', `xem môn cấm thuật của ${n.name}, tự đốt ba mươi năm thọ nguyên đổi tu vi`); return `Ngươi đọc một lượt là thuộc. Cấm thuật thật, và hiệu nghiệm thật: ngươi thử một lần nhỏ, mất ba mươi năm thọ nguyên. ${n.name} đứng nhìn ngươi thử, rồi lặng lẽ cất ngọc giản đi. Tu vi +${g}, thọ nguyên −30 năm.`; }}]},
+{id: 'kd3', w: 18, cond: () => chOk('b', 2, 25) && !!thGet(S.st.c.bid), pre: () => thGet(S.st.c.bid), title: 'Tin từ kẻ cuối bảng',
+  text: n => S.st.f.doi === 'ngan' ? `${n.name} gõ cửa động phủ, lần đầu tiên đứng thẳng lưng. «Ta vừa thắng một trận. Thắng thật.» Trên bàn đá xuất hiện một bình đan niêm phong cẩn thận. «Trả ngươi. Cả vốn lẫn lời.»`
+    : S.st.f.doi === 'mac' ? `Tin tới vào một buổi sáng mưa: ${n.name} tẩu hỏa giữa lúc đột phá, tu vi tán đi quá nửa, thọ nguyên chẳng còn bao nhiêu. Người mang tin đưa ngươi một phong thư. Chỉ có một dòng: «Không trách ngươi. Lần sau nếu có ai hỏi, hãy ngăn thử một lần.»`
+    : `${n.name} tìm ngươi lần cuối về chuyện ấy. «Ngươi còn dùng nó không?» Ngươi không đáp. ${n.name} gật đầu, như đã biết trước. «Ta đốt ngọc giản rồi. Thấy ngươi thử xong, ta mới biết là mình sợ.»`,
+  opts: n => S.st.f.doi === 'ngan' ? [
+    {label: 'Nhận', run: () => { chNext('b', 9); S.pills.pc++; S.pills.tk += 3; thRelSet(n, n.rel + 10); return `Trong bình có một viên Phá Cảnh Đan và ba viên Tụ Khí Đan. ${n.name} đi rồi ngươi mới thấy dưới đáy bình khắc hai chữ: «Đa tạ».`; }},
+    {label: '«Giữ lấy mà dùng.»', run: () => { chNext('b', 9); thRelSet(n, n.rel + 18); return `${n.name} đứng im một lúc, rồi cất bình đan đi, cúi đầu thật sâu. Có những món nợ người ta thích được nợ mãi.`; }}]
+  : S.st.f.doi === 'mac' ? [
+    {label: 'Mang đan dược tới thăm', hint: S.pills.hx < 2 ? 'Cần 2 viên Hồi Xuân Đan' : 'Tốn 2 viên Hồi Xuân Đan', off: S.pills.hx < 2, run: () => { chNext('b', 9); S.pills.hx -= 2; n.x = Math.max(0, n.x - 3); n.d = -1.2; thRelSet(n, n.rel + 12); return `${n.name} gầy rộc, nhưng mắt còn sáng. «Ta làm lại từ đầu. Lần này đi đường dài.» Hai người ngồi tới tối, không ai nhắc chuyện cũ.`; }},
+    {label: 'Cất phong thư đi', run: () => { chNext('b', 9); n.x = Math.max(0, n.x - 3); n.d = -1.2; ins(-2); return 'Ngươi gấp phong thư làm tư, cất vào chỗ sâu nhất của túi trữ vật. Đêm ấy nhập định, tâm không tĩnh được. Minh ngộ −2%.'; }}]
+  : [
+    {label: '«Ngươi làm đúng.»', run: () => { chNext('b', 9); thRelSet(n, n.rel + 8); return `${n.name} cười, lần đầu tiên từ lâu lắm. «Còn ngươi thì sao?» Câu ấy ngươi mang về động phủ, nghĩ suốt một đêm.`; }},
+    {label: 'Im lặng', run: () => { chNext('b', 9); return `${n.name} chờ một lúc, rồi đi. Ngọc giản đã thành tro, nhưng khẩu quyết thì ngươi vẫn thuộc.`; }}]},
+{id: 'hac1', w: 18, cond: () => chOk('c', 0, 6), title: 'Hạc trắng gãy cánh', text: 'Trên bãi đá sau động phủ có một con hạc trắng non, cánh trái gãy gập, quanh mình vương mấy sợi lông đen của chim cắt. Nó không kêu. Nó chỉ nhìn ngươi, và giấu cái cánh gãy ra sau lưng.', opts: () => [
+  {label: 'Chữa cho nó bằng một viên Hồi Xuân Đan', hint: S.pills.hx < 1 ? 'Ngươi không còn viên nào' : 'Mất 1 viên đan', off: S.pills.hx < 1, run: () => { S.pills.hx--; chNext('c', 1); S.st.f.hac = 'chua'; return 'Viên đan tan trong mỏ nó. Ba hôm sau nó đứng được, mười hôm sau nó bay, lượn trên động phủ ba vòng rồi mới đi. Trên bãi đá còn lại một sợi lông vũ trắng.'; }},
+  {label: 'Nẹp cánh cho nó bằng cành trúc', run: () => { chNext('c', 1); S.st.f.hac = 'nep'; return 'Ngươi không giỏi việc này. Cái nẹp xấu, nhưng chắc. Con hạc ở lì trên bãi đá gần một tháng, ăn hết chỗ cá ngươi mang cho, rồi một sáng bay đi lúc ngươi đang nhập định.'; }},
+  {label: 'Nhổ lấy mấy sợi lông vũ', hint: 'Lông hạc non luyện khí được', run: () => { chNext('c', 8); S.st.f.hac = 'nho'; S.mats.core += 2; return 'Lông hạc non mang linh khí thuần, đáng giá hai viên yêu đan. Ngươi nhổ ba sợi; nó không giãy, chỉ nhìn. Hôm sau quay lại, bãi đá trống trơn, không rõ nó tự đi hay bị con gì tha mất. Yêu đan +2.'; }}]},
+{id: 'hac2', w: 18, cond: () => chOk('c', 1, 14), title: 'Hạc về', text: 'Một con hạc trắng lớn đáp xuống trước cửa động, sải cánh che kín nửa sân. Cánh trái của nó hơi lệch. Nó thả xuống chân ngươi một chùm linh quả còn đẫm sương, rồi đứng im chờ.', opts: () => [
+  {label: 'Đặt cho nó một cái tên', run: () => { chNext('c', 2); const nm = pick(['Tuyết Y', 'Vân Ly', 'Bạch Lộ']); S.st.f.hacten = nm; S.mats.herb += 20; ck('ch', `con hạc trắng từng được cứu quay lại; đặt tên cho nó là ${nm}`); return `Ngươi gọi nó là ${nm}. Nó nghiêng đầu như nếm thử cái tên, rồi kêu một tiếng dài. Từ đó, thỉnh thoảng lại có một chùm linh quả đặt trước cửa động. Linh thảo +20.`; }},
+  {label: 'Nhận quả rồi xua nó đi', hint: 'Thú hoang không nên quen người', run: () => { chNext('c', 9); S.st.f.hac = 'xua'; S.mats.herb += 20; return 'Nó đi, ngoái lại hai lần. Ngươi tự nhủ thế là tốt cho nó. Chùm linh quả ngọt hơn mọi thứ ngươi từng mua ở phường thị. Linh thảo +20.'; }}]},
+{id: 'hac3', w: 18, cond: () => chOk('c', 2, 26) && !!S.st.f.hacten, title: 'Hạc khai linh trí', text: () => `${S.st.f.hacten} đã cao hơn đầu người, lông vũ ánh bạc, và một hôm nó mở miệng: «Ta bay được tới những chỗ ngươi không tiện tới. Muốn nhờ gì thì nói.» Giọng nó khàn, như người lâu ngày không nói.`, opts: () => { const H = S.st.f.hacten; return [
+  {label: 'Nhờ nó thỉnh thoảng bay về thăm làng cũ', run: () => { chNext('c', 9); S.st.f.hac3 = 'lang'; ins(4); ck('ch', `${H} khai linh trí; nhờ nó mỗi năm bay về thăm làng cũ`); return S.st.f.lang === 'khong' ? `Nó đi ba tháng mới về. «Làng dời rồi. Ta lần theo dấu, tìm được họ ở bên kia núi. Không ai ở đó biết ngươi là ai.» Nó ngừng một lúc. «Ta vẫn sẽ ghé.» Minh ngộ +4%.` : 'Mỗi năm một lần, dân làng thấy một con hạc trắng đậu trên nóc đình, đứng tới chiều mới đi. Lũ trẻ bảo nhau đó là tiên hạc. Chúng không sai. Minh ngộ +4%.'; }},
+  {label: 'Nhờ nó canh giữ sơn môn', run: () => { chNext('c', 9); S.st.f.hac3 = 'canh'; S.mats.herb += 40; if (S.tm.on) tmRep(40); ck('ch', `${H} khai linh trí; nhận canh giữ sơn môn`); return `${H} chọn cành tùng cao nhất trước cổng núi. Từ đó kẻ trộm linh điền tuyệt tích, còn đám đệ tử thì tranh nhau mang cá tới biếu. Linh thảo +40.${S.tm.on ? ' Danh vọng tông môn +40.' : ''}`; }},
+  {label: 'Bảo nó cứ tự do mà bay', run: () => { chNext('c', 9); S.st.f.hac3 = 'tudo'; const g = tuMin(6); ck('ch', `${H} khai linh trí; bảo nó cứ tự do mà bay`); return `«Ta vẫn tự do đấy chứ,» ${H} nói. «Ta chỉ thích ở đây.» Nó ở lại. Nhưng từ hôm ấy nó hay bay xa hơn, có khi cả tháng mới về, kể cho ngươi nghe về những vùng biển ngươi chưa tới. Tu vi +${g}.`; }}]; }},
 {id: 'th1', w: 6, cond: () => thOpen() && S.th.npcs.some(n => n.rel >= 25), pre: () => pick(S.th.npcs.filter(n => n.rel >= 25)), title: 'Đạo hữu ghé thăm', text: n => `${n.name} ghé qua động phủ, đặt lên bàn một bọc vải: «Tiện đường, mang cho đạo hữu ít đồ.»`, opts: n => [
   {label: 'Nhận và mời trà', run: () => { const st = Math.round(8 * econ(S.stage)); S.stones += st; S.pills.tk += 1; thRel(n, 2); return `Trong bọc có ${fmt(st)} linh thạch và một viên Tụ Khí Đan. Hai người ngồi tới khuya.`; }},
   {label: 'Đáp lễ gấp đôi', hint: 'Tình thân thêm sâu', need: Math.round(12 * econ(S.stage)), run: () => { thRel(n, 10); return `${n.name} cười lớn: «Đạo hữu khách khí quá.» Nhưng rõ là rất vui.`; }}]},
@@ -1150,7 +1560,7 @@ const EVENTS = [
 {id: 'th3', w: 7, cond: () => thOpen() && S.th.npcs.some(n => n.rel <= -25 || (n.tr === 'tram' && n.rel < 0)), pre: () => pick(S.th.npcs.filter(n => n.rel <= -25 || (n.tr === 'tram' && n.rel < 0))), title: 'Bị phục kích',
   text: n => `Trên đường về, một bóng người chặn giữa lối: ${n.name}. «Món nợ cũ, hôm nay tính cho xong.»`, opts: n => { const c = Math.round(12 * econ(S.stage)); return [
   {label: 'Nghênh chiến', hint: 'Thắng thì lấy được đồ của đối phương', run: () => {
-    const r = duel(thFoe(n));
+    const r = duel(thFoe(n)); if ((S.st.f.amb = (S.st.f.amb | 0) + 1) <= 2) ck('thamb', n.name, r.win ? 1 : 0);
     if (r.win) { const st = Math.round(15 * econ(S.stage)); S.stones += st; thRel(n, -5); n.l++; n.pw++; return `Ngươi đánh lui ${n.name}, nhặt được túi trữ vật rơi lại: ${fmt(st)} linh thạch.`; }
     const lost = Math.min(S.stones, c); S.stones -= lost; n.w++; n.pl++; S.hpf = Math.max(S.hpf, 0.1); S.resting = true; return `Ngươi thua. ${n.name} lấy đi ${fmt(lost)} linh thạch rồi bỏ đi, không buồn ngoảnh lại.`; }},
   {label: `Ném ${fmt(c)} linh thạch rồi đi`, hint: 'Mất tiền, giữ thân', need: c, run: () => `${n.name} nhặt túi linh thạch, cười khẩy. Hôm nay thế là xong.`},
@@ -1282,6 +1692,8 @@ const QUESTS = [
     how: 'Mỗi tầng cần nhiều tu vi gấp rưỡi tầng trước. Muốn nhanh: nâng Tụ Linh Trận, tham ngộ công pháp, đeo linh bội, uống Tụ Khí Đan và thổ nạp đúng nhịp.'},
   {id: 'tc', t: 'Trúc Cơ', goal: 'Đột phá Trúc Cơ', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 9 ? 1 : 0, rw: {e: 3},
     how: 'Đại cảnh giới đầu tiên, tỷ lệ gốc 60%. Uống Phá Cảnh Đan trước khi bấm để thêm 20%. Thành công thì thọ nguyên lên 200 năm và linh khí hấp thu nhanh gấp 4.'},
+  {id: 'ck', t: 'Truyện ký', goal: 'Mở Truyện ký', tab: 'tu', sel: '[data-act="ckOpen"]', need: 9, n: 1, cur: () => S.flags.ck ? 1 : 0, rw: {e: 3},
+    how: 'Mọi việc lớn của đời tu được tự chép vào Truyện ký: đột phá, độ kiếp, thu đồ, kết giao, và lựa chọn của ngươi trong từng hồi truyện. Mở Truyện ký ở mục Tu luyện, ngay trên Nhật ký tu hành. Chép ra được để gửi cho người khác đọc.'},
   {id: 'path', t: 'Đạo lộ', goal: 'Chọn đạo lộ', tab: 'me', sel: '[data-act="pathPick"]', need: 9, n: 1, cur: () => S.path ? 1 : 0, rw: {e: 3},
     how: 'Trúc Cơ xong, ngươi chọn con đường của riêng mình. Kiếm tu lấy chiến dưỡng đạo, Đan tu lấy đan nhập đạo, Thể tu lấy thân chứng đạo, Trận tu lấy trận dưỡng đạo. Mỗi đạo có cách tu, tâm pháp và hình tướng riêng. Về sau đổi đạo được nhưng tốn linh thạch.'},
   {id: 'skill', t: 'Tâm pháp', goal: 'Học 3 bậc tâm pháp', tab: 'me', sel: '[data-act="learn"]', need: 9, n: 3, cur: () => pathSpent(), rw: {pills: {pc: 1}},
@@ -1303,7 +1715,9 @@ const QUESTS = [
   {id: 'tm', t: 'Tông môn', goal: 'Khai tông lập phái', tab: 'cave', sel: '[data-act="tmFound"]', need: 29, n: 1, cur: () => S.tm.on ? 1 : 0, rw: {e: 6},
     how: 'Hợp Thể rồi, ở mục Động phủ có thêm Tông môn. Khai tông tốn linh thạch và ngươi tự đặt tên. Môn nhân tự tìm tới và cống nạp linh thạch, linh thảo. Điện đường xây bằng linh thạch và khoáng thạch. Bảng nhiệm vụ có ba việc dễ, vừa, khó: phái đệ tử đi, việc thành thì được danh vọng và đồ. Danh vọng đủ thì tông môn lên hạng.'},
   {id: 'tm2', t: 'Nhiệm vụ tông môn', goal: 'Hoàn thành 3 nhiệm vụ tông môn', tab: 'cave', sel: '[data-act="tmPick"]', need: 29, n: 3, cur: () => S.tm.done, rw: {pills: {dt: 1}},
-    how: 'Mỗi nhiệm vụ ghi sẵn cần đệ tử cỡ cấp bao nhiêu. Đệ tử cao hơn mức ấy thì dễ thành, thấp hơn thì dễ hỏng và bị thương. Đi làm nhiệm vụ thì đệ tử nghỉ việc đang làm. Bảng nhiệm vụ 10 phút đổi một lần. Diễn Võ Trường làm mọi nhiệm vụ dễ thành hơn.'}];
+    how: 'Mỗi nhiệm vụ ghi sẵn cần đệ tử cỡ cấp bao nhiêu. Đệ tử cao hơn mức ấy thì dễ thành, thấp hơn thì dễ hỏng và bị thương. Đi làm nhiệm vụ thì đệ tử nghỉ việc đang làm. Bảng nhiệm vụ 10 phút đổi một lần. Diễn Võ Trường làm mọi nhiệm vụ dễ thành hơn.'},
+  {id: 'end', t: 'Tận cùng con đường', goal: 'Phi thăng và đi tới một kết cục', tab: 'tu', n: 1, cur: () => S.st.end ? 1 : 0, rw: {e: 10},
+    how: 'Cốt truyện có mười hồi, mỗi đại cảnh giới một hồi. Lựa chọn của ngươi cộng dần vào ba hướng Tình, Đạo, Chấp, và cùng với những người ngươi kết giao quyết định kết cục nào mở ra lúc phi thăng. Có sáu kết cục; mỗi kết cục để lại một đạo quả cho các đời sau. Xem tiến độ trong Truyện ký.'}];
 const MAT_NAME = {herb: 'linh thảo', core: 'yêu đan', ore: 'khoáng thạch'};
 function rewardText(rw) {
   const a = []; if (rw.e) a.push(fmt(Math.round(rw.e * econ(S.stage))) + ' linh thạch');
@@ -1357,6 +1771,7 @@ function step(dt, off, sum) {
   if (ptOpen()) ptStep(dt);
   if (S.tm.on) tmStep(dt, off, sum);
   if (thOpen()) thStep(dt, off, sum);
+  stStep(dt);
   if (!S.kiep && !S.bc.run) {
     if (ktOn() && !off) { S.hpf -= 0.01 * dt; if (S.hpf < 0.3) S.ktRest = true; }   // khổ tu: không hồi phục, hao dần; cạn sức thì nghỉ
     else {
@@ -1407,5 +1822,6 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   mhInfo, mhRecruit, mhTake, mhPass, mhAssign, mhDismiss, mhTeach, mhHeal, mhSetPt, mhSetAlch,
   PT_LAWS, ptInfo, ptStart, ptFinish, ptSetMain, surgeBonus,
   tmInfo, tmFound, tmHallUp, tmSend,
-  thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power};
+  thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power,
+  storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER};
 })();

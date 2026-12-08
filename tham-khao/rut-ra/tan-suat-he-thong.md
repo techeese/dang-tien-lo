@@ -21,28 +21,28 @@ Cách đo: dò từ khóa tiếng Trung, Anh, Việt trong tài liệu, dữ li�
 | Trận pháp, phù lục | 60% (433) | 57% | một phần (đạo lộ Trận tu) |
 | Đệ tử | 60% (432) | 64% | có (0.4) |
 | Linh căn | 58% (423) | 64% | có |
-| Tỷ thí, lôi đài, PvP | 55% (397) | 49% | đang làm (0.5) |
-| Luân hồi, chuyển sinh | 54% (391) | 49% | CHƯA có, chưa có trong lộ trình |
+| Tỷ thí, lôi đài, PvP | 55% (397) | 49% | có (0.5), chưa có người thật |
+| Luân hồi, chuyển sinh | 54% (391) | 49% | có (0.6) |
 | Thể chất, thiên phú | 53% (384) | 46% | một phần (ngộ tính, khí vận, căn cốt) |
-| Cốt truyện | 51% (370) | 36% | lộ trình 0.6 |
+| Cốt truyện | 51% (370) | 36% | có (0.6) |
 | Nhân quả, công đức, khí vận | 50% (361) | 39% | một phần (khí vận) |
-| Linh thú, linh sủng | 49% (357) | 55% | CHƯA có, chưa có trong lộ trình |
+| Linh thú, linh sủng | 49% (357) | 55% | CHƯA có (0.6 mới có một con hạc trong chuỗi kỳ ngộ) |
 | Động phủ | 49% (356) | 42% | có |
 | Đạo lộ (kiếm tu, thể tu...) | 48% (348) | 45% | có (0.3) |
 | Tâm ma | 47% (344) | 42% | một phần (đạo tâm, kỳ ngộ tâm ma) |
 | Thọ nguyên, tuổi thọ | 46% (333) | 42% | có (hết thọ thì tu luyện chậm lại) |
-| Quan hệ, hảo cảm với NPC | 45% (326) | 42% | đang làm (0.5) |
+| Quan hệ, hảo cảm với NPC | 45% (326) | 42% | có (0.5) |
 | Thành tựu | 43% (314) | 43% | lộ trình 0.8 |
 | Linh điền, dược viên | 38% (277) | 46% | một phần (việc của đệ tử) |
 | Đạo lữ, song tu | 35% (251) | 46% | CHƯA có |
 | NPC già chết, tọa hóa | 31% (226) | 36% | CHƯA có |
-| Bảng xếp hạng | 31% (226) | 36% | đang làm (0.5) |
-| Cướp, phục kích | 27% (193) | 30% | đang làm (0.5) |
+| Bảng xếp hạng | 31% (226) | 36% | có (0.5) |
+| Cướp, phục kích | 27% (193) | 30% | có (0.5), là kỳ ngộ |
 | Gia tộc, hậu duệ | 25% (182) | 27% | CHƯA có |
 | Dùng mô hình ngôn ngữ | 21% (154) | 27% | không dùng |
 | Điểm danh, việc hằng ngày | 18% (131) | 27% | không dùng |
 | Thu nhập khi vắng mặt | 18% (127) | 12% | có |
-| NPC tự tu, tự quyết | 17% (125) | 10% | đang làm (0.5) |
+| NPC tự tu, tự quyết | 17% (125) | 10% | có (0.5) |
 | Quay thưởng (gacha) | 14% (104) | 15% | không dùng |
 | Boss thế giới | 6% (46) | 12% | CHƯA có |
 

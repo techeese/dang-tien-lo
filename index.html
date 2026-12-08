@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1720">
 <title>Đăng Tiên Lộ</title>
-<meta name="description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái.">
+<meta name="description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, và một cốt truyện mười hồi với sáu kết cục.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đăng Tiên Lộ">
-<meta property="og:description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái.">
+<meta property="og:description" content="Game tu tiên chạy trên trình duyệt: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, và một cốt truyện mười hồi với sáu kết cục.">
 <meta property="og:image" content="https://techeese.github.io/dang-tien-lo/og.jpg">
 <meta property="og:url" content="https://techeese.github.io/dang-tien-lo/">
 <meta name="twitter:card" content="summary_large_image">
@@ -88,7 +88,8 @@ h1,h2,h3{text-wrap:balance}
   <div class="cr-art" aria-hidden="true"><i class="moon"></i><i class="m m1"><b></b></i><i class="m m2"><b></b></i><i class="m m3"><b></b></i><canvas id="cv0"></canvas></div>
   <div class="cr-body">
     <h1 class="cr-title">Đăng Tiên Lộ <span class="stamp" aria-hidden="true">仙</span></h1>
-    <p class="cr-lead">Năm ngươi mười sáu tuổi, một tu sĩ vân du ghé qua thôn nhỏ dưới chân núi. Ông đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, hôm nay sẽ rõ.»</p>
+    <p class="cr-lead" id="cr-lead">Năm ngươi mười sáu tuổi, một tu sĩ vân du ghé qua thôn nhỏ dưới chân núi. Người ấy đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, hôm nay sẽ rõ.»</p>
+    <p class="d" id="cr-meta" hidden></p>
     <div class="field"><label for="in-name">Đạo hiệu</label><input id="in-name" type="text" maxlength="16" placeholder="Vô Danh" autocomplete="off"></div>
     <div id="cr-roll" class="cr-roll"><p class="d">Trắc linh thạch còn lạnh. Hãy đặt tay lên.</p></div>
     <div class="cr-acts"><button id="btn-roll" class="line c" data-act="roll">Trắc linh căn</button><button id="btn-go" class="seal" data-act="go" disabled><b>Nhập đạo</b></button></div>
@@ -183,6 +184,10 @@ h1,h2,h3{text-wrap:balance}
   .log time{font-size:11.5px;padding-top:2px;color:#6f8790;font-variant-numeric:tabular-nums}
   .log .up{color:var(--silk)}.log .ch{color:var(--gold);font-style:italic}.log .bad{color:var(--bad)}.log .loot{color:#bfd8c8}.log .tip{color:#9cc7e6}
   .logbox{display:flex;flex-direction:column;gap:8px}
+  .lb-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .sm.hot{border-color:var(--gold);color:var(--gold)}
+  .ck{font-size:14px;line-height:1.65;color:#d9d1ba}
+  .sheet-box textarea{font-size:12px}
   h4{font-size:12px;font-weight:600;color:var(--gold);margin-top:8px}
   .nx{display:block;color:#7f958f;margin-top:2px}
   .two{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

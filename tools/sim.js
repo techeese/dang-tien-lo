@@ -1,6 +1,7 @@
 // Mô phỏng cân bằng: người chơi giả lập theo từng đạo lộ, có xung quan, đỡ lôi, bí cảnh, môn hạ, pháp tắc, tông môn, Thiên Kiêu Bảng.
 // Dùng: node tools/sim.js <core.js> [stage đích] [số lần chạy] [danh sách cấu hình, vd none,kiem,dan,the,tran]
-// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:bare|nobc|nomh|nopt|notm|noth]]]]
+// Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:all|bare|nobc|nomh|nopt|notm|noth[:cốt truyện]]]]]
+// Cốt truyện: mix (chọn ngẫu nhiên), t, d hoặc c (luôn theo tình, đạo, chấp), kèm một chữ số là số đời đã qua. Ví dụ kiem:casual:active:2:all:t1 = đời thứ hai, thiên về tình.
 // Đặt TH_CAL=1 để in hệ số sức chiến đấu của người chơi theo từng tiểu cảnh giới (dùng cho hai bảng TH_CL, TH_CH trong core.js)
 const fs = require('fs'), vm = require('vm');
 const core = fs.readFileSync(process.argv[2], 'utf8');
@@ -18,14 +19,16 @@ const pick = p => { const x = Math.random(); return x < p[0] ? 0 : x < p[0] + p[
 function run(cfg) {
   const TD = mk(); TD.load(null);
   let S = TD.S; S.rerolls = 9999;
+  if (cfg.lives) { S.meta.lives = cfg.lives; S.meta.fruit = {den: 1}; S.meta.ends = {den: 1}; S.meta.clues = {1: 1, 2: 1}; }   // đời trước: giữ đèn, đã tìm được hai manh mối
   do { TD.rollChar(); } while (S.root.g !== cfg.grade);
-  S.attr = {ngo: 5, van: 5, cot: 5}; S.rerolls = 0; TD.begin('Sim'); S = TD.S;
+  S.attr = {ngo: 5 + Math.min(2, cfg.lives || 0), van: 5, cot: 5}; S.rerolls = 0; TD.begin('Sim'); S = TD.S;
   const sk = SKILL[cfg.skill], active = cfg.mode === 'active';
-  const reached = {0: 0}, snap = {}, info = {fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0, thD: 0, thW: 0, thGift: 0, thTalk: 0};
+  const reached = {0: 0}, snap = {}, info = {fails: 0, kiep: [], kiepFails: 0, kiSum: 0, kiN: 0, ktOn: 0, ktN: 0, tk: 0, bn: 0, bcRuns: 0, bcDead: 0, bcClear: 0, bcFloors: 0, thD: 0, thW: 0, thGift: 0, thTalk: 0, endOpen: [], end: '', hoi: {}};
   let t = 0; const maxT = 70 * 3600; let oi = 0;
   while (t < maxT && S.stage < TARGET) {
     TD.tick(1, false); t++;
     if (S.evPending) { const ev = TD.nextEvent(); const i = ev.opts.findIndex(o => !o.off); TD.chooseEvent(i < 0 ? ev.opts.length - 1 : i); }
+    if (TD.storyInfo().due) story(TD, S, cfg, info, t);   // cốt truyện: hồi nào tới lượt thì đọc và chọn
     if (active && t % 3 === 0 && Math.random() < 0.7) TD.tap(true, 6);
     // đạo lộ
     if (cfg.path && S.stage >= 9) {
@@ -112,7 +115,17 @@ function run(cfg) {
     }
     if (cfg.th !== false && S.stage >= 6 && snap[S.stage] && snap[S.stage].th == null) { const hi = TD.thInfo(), L = hi.list.filter(n => !n.me); snap[S.stage].th = {rank: hi.rank, easy: L.filter(n => n.odds === 'chắc thắng' || n.odds === 'nhỉnh hơn').length, even: L.filter(n => n.odds === 'ngang ngửa').length, hard: L.filter(n => n.odds === 'lép vế' || n.odds === 'quá sức').length, list: L.map(n => n.lead + ':' + n.odds).join(', ')}; }
   }
+  if (S.stage > TD.LAST) for (let i = 0; i < 600 && !S.st.end; i++) { TD.tick(1, false); t++; if (TD.storyInfo().due) story(TD, S, cfg, info, t); }   // phi thăng rồi: chờ hồi cuối và chọn kết cục
+  info.tEnd = t;
   return {reached, snap, info, TD};
+}
+const END_PREF = ['van', 'dong', 'tat', 've', 'doat', 'den'];   // kết cục nào mở thì ưu tiên cái khó hơn
+function story(TD, S, cfg, info, t) {
+  const h = TD.storyOpen(); if (!h) return; let i;
+  if (h.id === 10) { info.endOpen = h.opts.filter(o => !o.off).map(o => o.end); const want = END_PREF.find(e => info.endOpen.includes(e)); i = h.opts.findIndex(o => o.end === want); }
+  else { const ok = h.opts.map((o, j) => o.off ? -1 : j).filter(j => j >= 0), pref = cfg.story === 'mix' ? null : ok.find(j => h.opts[j].ax === cfg.story); i = pref != null ? pref : ok[Math.floor(Math.random() * ok.length)]; }
+  info.hoi[h.id] = Math.round(t / 60);
+  const r = TD.storyChoose(i); if (r && r.end) info.end = r.end.id;
 }
 function runBc(TD, S, sk, info) {
   const th = TD.bcInfo().offer[0].id; if (TD.bcEnter(th).err) return;
@@ -174,8 +187,8 @@ const med = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s
 const MARK = [5, 9, 13, 17, 21, 25, 29, 33, 37, 38].filter(s => s <= TARGET);
 const rows = [];
 for (const w of WHICH) {
-  const [p, skill = 'casual', mode = 'active', grade = '2', bc = 'bc'] = w.split(':');
-  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare'};
+  const [p, skill = 'casual', mode = 'active', grade = '2', bc = 'bc', st = 'mix'] = w.split(':');
+  const cfg = {path: p === 'none' ? null : p, skill, mode, grade: +grade, bc: bc !== 'nobc' && bc !== 'bare', mh: bc !== 'nomh' && bc !== 'bare', pt: bc !== 'nopt' && bc !== 'bare', tm: bc !== 'notm' && bc !== 'bare', th: bc !== 'noth' && bc !== 'bare', story: st.replace(/\d/g, '') || 'mix', lives: +(st.match(/\d/) || [0])[0]};
   const runs = []; for (let i = 0; i < RUNS; i++) runs.push(run(cfg));
   const TD = runs[0].TD, r0 = runs[0];
   const times = MARK.map(s => { const ts = runs.map(r => r.reached[s]).filter(x => x != null); return ts.length === RUNS ? (med(ts) / 60).toFixed(0) : ts.length ? '(' + (med(ts) / 60).toFixed(0) + ')' : '—'; });
@@ -191,6 +204,10 @@ for (const w of WHICH) {
   }
   if (process.env.TH_CAL && cfg.th) for (const st of [6, 7, 9, 13, 21, 29, 33, 36, 37, 38]) if (r0.snap[st] && r0.snap[st].th) console.log(`BẢNG lúc tới ${TD.stageName(st).full} (hạng ${r0.snap[st].th.rank}; chênh tiểu cảnh giới:cửa thắng): ${r0.snap[st].th.list}`);
   if (process.env.TH_CAL) console.log('CAL ' + w + ' ' + Array.from({length: TARGET + 1}, (_, st) => { const xs = runs.map(r => r.snap[st] && r.snap[st].ce).filter(Boolean); return xs.length ? med(xs).toFixed(2) : '-'; }).join(' '));
+  { const S0 = r0.TD.S, cnt = {}; for (const r of runs) for (const e of r.info.endOpen) cnt[e] = (cnt[e] || 0) + 1;
+    ex.push(`\n    cốt truyện${cfg.lives ? ' (đời thứ ' + (cfg.lives + 1) + ')' : ''}: hồi ${Object.keys(S0.st.seen).length}/10 lúc phút ${Object.keys(r0.info.hoi).map(k => r0.info.hoi[k]).join(',')} · tình/đạo/chấp ${S0.st.ax.t}/${S0.st.ax.d}/${S0.st.ax.c} · manh mối ${Object.keys(S0.meta.clues).join('')} · chuỗi ${S0.st.c.a}/${S0.st.c.b}/${S0.st.c.c} · truyện ký ${S0.ck.length} việc, ${r0.TD.chronicle().plain.length} ký tự`
+      + ` · kết cục mở trong ${runs.length} lần: ${END_PREF.filter(e => cnt[e]).map(e => e + ' ' + cnt[e]).join(', ') || 'chưa tới'} · đã chọn ${runs.map(r => r.info.end || '-').join(',')}`); }
+  if (process.env.CK_DUMP) console.log('\n===== TRUYỆN KÝ ' + w + ' =====\n' + r0.TD.chronicle().plain + '\n');
   if (r0.TD.S.pt.n) ex.push('pháp tắc ' + JSON.stringify(r0.TD.S.pt.lv) + ' sau ' + r0.TD.S.pt.n + ' buổi');
   if (r0.TD.S.mh.list.length) ex.push('đệ tử ' + r0.TD.S.mh.list.map(d => d.lv + ':' + d.job).join(','));
   if (r0.info.bcRuns) ex.push(`bí cảnh ${r0.info.bcRuns} chuyến, tầng TB ${(r0.info.bcFloors / r0.info.bcRuns).toFixed(1)}, gục ${r0.info.bcDead}, thông ${r0.info.bcClear}, sâu nhất ${r0.TD.S.bc.best}, cổ ngọc còn ${r0.TD.S.bc.jade}, bí thuật ${JSON.stringify(r0.TD.S.bc.perks)}`);

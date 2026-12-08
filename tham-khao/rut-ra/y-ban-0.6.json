@@ -1,0 +1,558 @@
+{
+ "nguong": 3,
+ "so_game": 725,
+ "y": [
+  {
+   "ma": "nhieu_ket_cuc",
+   "ten": "Nhiều kết cục",
+   "mau": "多结局|多重结局|结局分支|不同结局|真结局|隐藏结局|nhiều kết cục|nhiều kết thúc|đa kết cục|kết cục ẩn|multiple endings|true ending|hidden ending",
+   "so": 54,
+   "phan_tram": 7,
+   "kho_nhieu_nhat": [
+    [
+     "AnQi03__lingxu-traveler",
+     52,
+     "灵墟旅商-完整设定整合.md"
+    ],
+    [
+     "loker66fan__fanren-xiuxian-daoyin",
+     45,
+     "剧情/design/段3-灵界篇下终局.md"
+    ],
+    [
+     "whouare-dot__xiantu",
+     42,
+     "docs/版本规划.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     32,
+     "docs/gdd/一念仙途_世界观设定集_v1.0.md"
+    ],
+    [
+     "alstonpeng-cloud__hongchen-changsheng",
+     28,
+     ".trae/skills/story-to-game/references/step4-system.md"
+    ],
+    [
+     "saudademjj__changsheng-jin",
+     24,
+     "src/engine/__tests__/engine.test.ts"
+    ],
+    [
+     "rockbenben__thousand-lives",
+     21,
+     "src/scenarios/xian.test.ts"
+    ],
+    [
+     "rainlotus97__woyuxiuxian",
+     19,
+     "src/assets/story/data/dictionary.md"
+    ],
+    [
+     "tompsen99__saibo-xiuxian",
+     17,
+     "src/server.js"
+    ],
+    [
+     "xiemingxin1145__wobuxian",
+     15,
+     "docs/research_v22.md"
+    ],
+    [
+     "qwer10008__shijie-zhe-zhutianji",
+     14,
+     "docs/story-v13/base_events.js"
+    ],
+    [
+     "helays__ember-cultivation",
+     13,
+     "doc/03-主线任务.md"
+    ]
+   ]
+  },
+  {
+   "ma": "truyen_ky",
+   "ten": "Truyện ký, tiểu sử, biên niên tự chép",
+   "mau": "传记|生平|年谱|编年史|大事记|修仙录|人生记录|truyện ký|tiểu sử|biên niên|niên biểu|chronicle|biography|life log|life story",
+   "so": 154,
+   "phan_tram": 21,
+   "kho_nhieu_nhat": [
+    [
+     "janperolino__cultivationgame",
+     939,
+     "src/content/cards/seclusion.ts"
+    ],
+    [
+     "tray11415-cloud__fanren-xiuxian-chronicle",
+     679,
+     "fanren/data/canonNpcs.ts"
+    ],
+    [
+     "chenxuan520__qinglan-xiuxian",
+     628,
+     "tests/content/chronicle.test.ts"
+    ],
+    [
+     "MinhNQ03__Game_2D_Tu_Tien",
+     556,
+     "tests/unit/presentation/test_chronicle.gd"
+    ],
+    [
+     "asdsa15__Game",
+     530,
+     "docs/03_玩法设计/修仙传记系统方案_20261202.md"
+    ],
+    [
+     "saudademjj__changsheng-jin",
+     449,
+     "src/engine/__tests__/engine.test.ts"
+    ],
+    [
+     "pplmx__xian",
+     343,
+     "src/views/LegacyView.vue"
+    ],
+    [
+     "loker66fan__fanren-xiuxian-daoyin",
+     307,
+     "src/engine/ending.ts"
+    ],
+    [
+     "Kizunad__Bong",
+     298,
+     "docs/finished_plans/plan-cultivation-v1.md"
+    ],
+    [
+     "qq601359558__xiuxian",
+     281,
+     "cli/main.py"
+    ],
+    [
+     "ztkedou__moyuwang-xiuxian",
+     266,
+     "srv/index_v28.ts"
+    ],
+    [
+     "ZerDarOn__TaoSim",
+     261,
+     "packages/engine/src/data/npc-registry.ts"
+    ]
+   ]
+  },
+  {
+   "ma": "cot_truyen_chuong",
+   "ten": "Cốt truyện chia chương, hồi",
+   "mau": "主线剧情|主线任务|剧情章节|第[一二三四五六七八九十]章|cốt truyện chính|chương truyện|hồi truyện|main story|story chapter|main quest",
+   "so": 144,
+   "phan_tram": 20,
+   "kho_nhieu_nhat": [
+    [
+     "1656970772__CultivationWorld",
+     532,
+     "docs/世界观参考/神墓/神墓.storygraph/intermediate/reviewed-bundles/chunk-0011.json"
+    ],
+    [
+     "deppinthesky128__wdcs-guaji",
+     307,
+     "docs/reports/Development Record/规划第十一卷世界观 (1).md"
+    ],
+    [
+     "sjh328__fanren-wendao",
+     295,
+     "releases/v33/game.js"
+    ],
+    [
+     "hyxCoding__Cultivator-Simulator-Drifting-Path",
+     281,
+     "js/Main.js"
+    ],
+    [
+     "zhishouhuameiwan__fanren",
+     177,
+     "fanren/tests/UiStyleTests.cpp"
+    ],
+    [
+     "PointDp__fanren-wendao",
+     172,
+     "tests/acceptance-realm.test.mjs"
+    ],
+    [
+     "zhaolei1458__shanhe-wenjian-lu",
+     132,
+     "wendao/game.js"
+    ],
+    [
+     "54007239__wendao-changsheng",
+     132,
+     "js/story_ch4.js"
+    ],
+    [
+     "BrysonShi__xuan-yan-xian-tu",
+     128,
+     "内容/NPC设定.md"
+    ],
+    [
+     "159qazws__guixu-ji",
+     110,
+     "src/data/regionLore.ts"
+    ],
+    [
+     "Crystalpiny__fanren-xiuxian-simulator",
+     95,
+     "凡人修仙传-人生模拟器-规则总纲-补全版.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     93,
+     "docs/worldview/一念仙途_世界观剧情梳理与卡牌联动总报告.md"
+    ]
+   ]
+  },
+  {
+   "ma": "lua_chon_nhanh",
+   "ten": "Lựa chọn rẽ nhánh, thiện ác, chính tà",
+   "mau": "善恶值|善恶|正邪|剧情选择|分支选择|剧情分支|道心选择|thiện ác|chính tà|lựa chọn cốt truyện|rẽ nhánh cốt truyện|moral choice|story choice|story branch",
+   "so": 120,
+   "phan_tram": 17,
+   "kho_nhieu_nhat": [
+    [
+     "skykhans__SoloRxjh",
+     1072,
+     "docs/contracts/世界图谱.v1.json"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     170,
+     "docs/世界观参考/一念永恒/邪修分析.md"
+    ],
+    [
+     "Mac-XK__telegram-xiuxian",
+     112,
+     "docs/xiuxian-design.md"
+    ],
+    [
+     "tancau__shushan-game",
+     112,
+     "docs/LORE/story_outline.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     89,
+     "docs/optimization_plan/一念仙途_游戏优化方案_v1.0.md"
+    ],
+    [
+     "szylover__xiuxian-game",
+     86,
+     "docs/specs/198-karma-alignment.md"
+    ],
+    [
+     "xiemingxin1145__wobuxian",
+     66,
+     "docs/research_v22.md"
+    ],
+    [
+     "tp321546__eleckoi-card-studio",
+     53,
+     "tools/普通剧情配置.mjs"
+    ],
+    [
+     "mmppoo__wendao-changsheng",
+     52,
+     "src/engine/game.js"
+    ],
+    [
+     "kjrocker__cultivation",
+     51,
+     "ACS/Settings/MapStories/MapStory_FillingLv1.xml"
+    ],
+    [
+     "junfei1016-source__xianxia-game",
+     47,
+     "public/game.js"
+    ],
+    [
+     "Crystalpiny__fanren-xiuxian-simulator",
+     46,
+     "凡人修仙传-人生模拟器-规则补遗.md"
+    ]
+   ]
+  },
+  {
+   "ma": "di_san_qua_doi",
+   "ten": "Di sản mang qua các đời",
+   "mau": "轮回点|前世记忆|转世继承|继承前世|传承点|轮回加成|转生加成|轮回天赋|di sản tiền kiếp|kế thừa kiếp trước|ký ức tiền kiếp|điểm luân hồi|new game\\+|new game plus|prestige bonus|legacy point",
+   "so": 71,
+   "phan_tram": 10,
+   "kho_nhieu_nhat": [
+    [
+     "lxy0714__bu-he-meng-po-tang",
+     512,
+     "server/src/state.ts"
+    ],
+    [
+     "mmppoo__wendao-changsheng",
+     135,
+     "src/main.js"
+    ],
+    [
+     "aswaw000__changshengdao",
+     76,
+     "长生道.html"
+    ],
+    [
+     "Issac0205__xiuxian-family",
+     59,
+     "game.html"
+    ],
+    [
+     "sjh328__fanren-wendao",
+     41,
+     "releases/v31/game.js"
+    ],
+    [
+     "yuumideng__xiuxian",
+     39,
+     "docs/NEW_BATTLE_SYSTEM_V2.md"
+    ],
+    [
+     "qq601359558__xiuxian",
+     38,
+     "requirements_v3.md"
+    ],
+    [
+     "zhaolei1458__shanhe-wenjian-lu",
+     34,
+     "wendao/game.js"
+    ],
+    [
+     "Tera-Dark__hundred-lives-to-ascend",
+     30,
+     "docs/12-ERA-STAGES.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     29,
+     "data/cards/rebirth.json"
+    ],
+    [
+     "KIFresh__cultivation-simulator",
+     26,
+     "docs/docs/superpowers/已完成/2026-07-12-寿命系统与轮回转世【已完成】.md"
+    ],
+    [
+     "hdthanh05__tien-dao-chi-lo",
+     24,
+     "index.html"
+    ]
+   ]
+  },
+  {
+   "ma": "tan_hon_khi_linh",
+   "ten": "Tàn hồn, khí linh (phần lớn chỉ là chi tiết trong lời văn)",
+   "mau": "残魂|老爷爷|戒指里的|器灵|tàn hồn|lão gia gia|khí linh|remnant soul|ring grandpa",
+   "so": 178,
+   "phan_tram": 25,
+   "kho_nhieu_nhat": [
+    [
+     "xxxxYxxxYxxY__FanRenXiuXianZhuan",
+     539,
+     "data/仙界/第四百六十四章.txt"
+    ],
+    [
+     "pilipala5__fanren-webreader",
+     498,
+     "凡人修仙传/1707_第一千八百章万森法盘与擎天巨舟.txt"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     488,
+     "docs/世界观参考/模板/炼器师模板.md"
+    ],
+    [
+     "qq601359558__xiuxian",
+     470,
+     "docs/compose/spec/gallery-gameplay.md"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     227,
+     "server/game/spirit_system.js"
+    ],
+    [
+     "pplmx__xian",
+     226,
+     "src/core/uiLayering.spec.ts"
+    ],
+    [
+     "xinjinshao__XianXiaMod",
+     198,
+     "Docs/PROJECT_REMAINING_TODO_2026-10-05.md"
+    ],
+    [
+     "setube__yunyin-xiuxian",
+     197,
+     "scripts/layout-check.mjs"
+    ],
+    [
+     "c2ang__wanjie-xianlu",
+     157,
+     "tools/build_knowledge.py"
+    ],
+    [
+     "zhishouhuameiwan__fanren",
+     155,
+     "fanren/docs/ch12-design.md"
+    ],
+    [
+     "Kizunad__Bong",
+     125,
+     "docs/finished_plans/plan-spirit-treasure-v1.md"
+    ],
+    [
+     "666lame__project",
+     120,
+     "终末道劫_游戏设计案.md"
+    ]
+   ]
+  },
+  {
+   "ma": "chuoi_su_kien",
+   "ten": "Chuỗi sự kiện nhiều bước",
+   "mau": "连锁事件|事件链|后续事件|连续事件|奇遇链|chuỗi sự kiện|chuỗi kỳ ngộ|sự kiện nối tiếp|event chain|follow-up event|chained event",
+   "so": 60,
+   "phan_tram": 8,
+   "kho_nhieu_nhat": [
+    [
+     "xiemingxin1145__wobuxian",
+     137,
+     "PROGRESS.md"
+    ],
+    [
+     "ctgjtyc__longlife-mud",
+     93,
+     "story-lib/scenarios/xiuxian/kimi-feed-batches.md"
+    ],
+    [
+     "qq601359558__xiuxian",
+     66,
+     "docs/compose/spec/world-channel-b1.md"
+    ],
+    [
+     "qwer10008__shijie-zhe-zhutianji",
+     57,
+     "archive/legacy-versions/噬界者诸天纪7.html"
+    ],
+    [
+     "1656970772__CultivationWorld",
+     47,
+     "docs/世界观参考/神墓/神墓.storygraph/intermediate/template-requirements-raw.json"
+    ],
+    [
+     "HerSophia__xianxia-farmstead",
+     37,
+     ".limcode/design/意外事件系统第一阶段设计草案.md"
+    ],
+    [
+     "Codesoulme__wo-kao-mo-ni-cheng-xian",
+     33,
+     "docs/baseline/technical-design-v1.0-2026-06-17.txt"
+    ],
+    [
+     "Kizunad__Bong",
+     32,
+     "docs/finished_plans/plan-world-heartbeat-v1.md"
+    ],
+    [
+     "nbxuhk__GameXiuxian",
+     29,
+     "docs/GDD-文字修仙v2.md"
+    ],
+    [
+     "beatswitch0731__xiuxiancardgame",
+     27,
+     "docs/gdd/修仙卡牌决策游戏GDD_v0.5.md"
+    ],
+    [
+     "Hometer__qingyun-idle-game",
+     26,
+     "docs/阶段文档/阶段3-前端/v1.7开发文档.md"
+    ],
+    [
+     "alstonpeng-cloud__hongchen-changsheng",
+     23,
+     ".trae/skills/story-to-game/references/step1-ingestion.md"
+    ]
+   ]
+  },
+  {
+   "ma": "nhiem_vu_han_gio",
+   "ten": "Nhiệm vụ, sự kiện có hạn giờ",
+   "mau": "限时任务|任务期限|任务过期|过期失效|限时事件|nhiệm vụ giới hạn thời gian|nhiệm vụ hết hạn|có thời hạn|timed quest|quest expire|time-limited",
+   "so": 16,
+   "phan_tram": 2,
+   "kho_nhieu_nhat": [
+    [
+     "lxy0714__bu-he-meng-po-tang",
+     20,
+     "server/src/state.ts"
+    ],
+    [
+     "Flamesnake__xiuxian-tui",
+     15,
+     "game/actions/explore.py"
+    ],
+    [
+     "iitimii__immortal-gaming",
+     11,
+     "docs/specs/opportunity-system.md"
+    ],
+    [
+     "collrest-a11y__idle-cultivation-game",
+     9,
+     ".claude/epics/Tower-Climbing-System/005.md"
+    ],
+    [
+     "pin705__xiuxian-rok",
+     6,
+     "docs/rok/4-lien-minh-xa-hoi.md"
+    ],
+    [
+     "ductoan0305__game-tu-tien",
+     5,
+     "idle-game/js/core/phap-dia.js"
+    ],
+    [
+     "nguyencong1227__tien-gioi",
+     5,
+     "docs/NGHE_NHO_NGUON.md"
+    ],
+    [
+     "cowphuc123__reality-cultivation",
+     4,
+     "Reality Cultivation/docs/KIEN_TRUC_DU_LIEU_NOI_DUNG_SINH_THE_GIOI_K3.md"
+    ],
+    [
+     "xiuN1ng__project-xundao",
+     4,
+     "archive/backend_legacy/server/src/team-task/team-task-system.ts"
+    ],
+    [
+     "gaoxiaoduan__zhenyao-shike",
+     3,
+     "docs/adr/0002-continuous-battlefield.md"
+    ],
+    [
+     "liyw0205__nonebot_plugin_xiuxian_3",
+     3,
+     "docs/gameplay/events/content-v0.2.md"
+    ],
+    [
+     "phongnamtran041008-oss__khu-vuon-tu-tien",
+     3,
+     "docs/SPEC.md"
+    ]
+   ]
+  }
+ ]
+}

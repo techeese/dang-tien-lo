@@ -28,6 +28,7 @@ const out = path.resolve(process.argv[3] || '.');
     if (await page.locator('#creator.on').count()) throw new Error('creator còn hiện');
     if ((await page.locator('#h-name').innerHTML()).includes('<b>')) throw new Error('tên chưa được escape');
   });
+  await page.evaluate(() => { TD.S.st.cd = 1e12; });   // các bước cũ không muốn hồi truyện chen vào; cốt truyện có bước riêng ở dưới
   await step('hướng dẫn bước 1: chờ chạm trúng nhịp', async () => {
     if (await page.locator('#coach[hidden]').count()) throw new Error('không hiện hướng dẫn'); await shot('1-coach');
     if (!(await page.locator('#coach-next[hidden]').count())) throw new Error('bước 1 lẽ ra phải chờ chạm');
@@ -276,6 +277,44 @@ const out = path.resolve(process.argv[3] || '.');
     if (ev < 3) throw new Error('kỳ ngộ với đồng đạo không xuất hiện đủ: ' + ev);
     await page.evaluate(() => { TD.S.stage = 14; TD.S.hpf = 1; }); await page.tap('#tab-tu'); await page.waitForTimeout(300);
   });
+  await step('cốt truyện: hồi một tự mở, chọn xong có kết quả, Truyện ký chép lại và chép ra được', async () => {
+    await page.tap('#tab-tu'); await page.waitForTimeout(300); await closeSheet();
+    await page.evaluate(() => { const S = TD.S; S.stage = 2; S.tu = 0; S.evPending = false; S.evT = 999; S.autoHunt = false; S.ck = S.ck.slice(0, 1); S.st = {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}; });
+    await page.waitForTimeout(2400); if (!(await sheetOpen())) throw new Error('hồi một không tự mở');
+    const kick = (await page.locator('#sheet .kick').innerText()).toLowerCase(); if (!kick.includes('hồi một')) throw new Error('sai hồi: ' + kick);
+    if ((await page.locator('#sheet .opt').count()) !== 3) throw new Error('hồi một phải có ba lựa chọn'); if (await page.locator('#sheet [data-act="close"]').count()) throw new Error('bảng hồi truyện không được có nút đóng'); await shot('30-story');
+    await page.waitForTimeout(380); await page.locator('#sheet .opt').nth(2).tap(); await page.waitForTimeout(450);
+    const res = await page.locator('#sheet-box').innerText(); if (!/Tình \+1/.test(res) || !/Lão chép sách/.test(res)) throw new Error('thiếu kết quả lựa chọn: ' + res.slice(0, 80)); await shot('30b-story-result'); await closeSheet();
+    const st = await page.evaluate(() => [TD.S.st.seen[1], TD.S.st.ax.t, TD.S.st.c.a, TD.S.ck.filter(e => e.k === 'st').length, TD.storyInfo().id]); if (st.join() !== '3,1,1,1,0') throw new Error('trạng thái sau hồi một sai: ' + st);
+    await page.waitForTimeout(2200); if (await sheetOpen()) throw new Error('hồi hai mở khi chưa tới Trúc Cơ');
+    if ((await page.locator('#b-ck').innerText()).trim() !== 'Truyện ký') throw new Error('nhãn nút Truyện ký sai');
+    await page.tap('#b-ck'); await page.waitForTimeout(450); const ck = await page.locator('#sheet-box').innerText();
+    if (!/Quyển một · Luyện Khí/.test(ck) || !/mang quyển Dẫn Khí Quyết xuống núi/.test(ck) || !/1\/10 hồi/.test(ck) || !/Tình 1/.test(ck)) throw new Error('truyện ký thiếu nội dung'); await shot('31-chronicle');
+    await page.locator('#sheet [data-act="ckCopy"]').tap(); await page.waitForTimeout(500);
+    const cp = await page.evaluate(() => [document.querySelector('#toast').textContent, document.querySelector('#ck-io').hidden, document.querySelector('#ck-io').value.length]);
+    if (!/chép/i.test(cp[0]) || (cp[1] && !/Đã chép/.test(cp[0])) || (!cp[1] && cp[2] < 100)) throw new Error('chép truyện ký không chạy: ' + cp);
+    console.log('      chép truyện ký:', cp[1] ? 'vào bộ nhớ tạm' : 'hiện ô chữ để chép tay (' + cp[2] + ' ký tự)');
+    if ((await page.evaluate(() => TD.S.flags.ck)) !== 1) throw new Error('chưa ghi cờ đã mở truyện ký'); await closeSheet();
+  });
+  await step('cốt truyện: hồi kể bù đọc được ngay từ Truyện ký; kỳ ngộ theo chuỗi chạy qua giao diện', async () => {
+    await page.evaluate(() => { const S = TD.S; S.stage = 14; S.tu = 0; S.st.cd = 1e12; }); await page.waitForTimeout(2200);
+    if (await sheetOpen()) throw new Error('hồi truyện mở dù đang chờ');
+    if (!(await page.locator('#b-ck').innerText()).includes('có hồi mới')) throw new Error('nút Truyện ký không báo hồi mới');
+    await page.tap('#b-ck'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="stRead"]').tap(); await page.waitForTimeout(450);
+    const kick = (await page.locator('#sheet .kick').innerText()).toLowerCase(); if (!kick.includes('hồi hai') || !kick.includes('chuyện cũ')) throw new Error('sai hồi kể bù: ' + kick);
+    await page.waitForTimeout(380); await page.locator('#sheet [data-act="stLater"]').tap(); await page.waitForTimeout(400);
+    const lt = await page.evaluate(() => [document.querySelector('#sheet').classList.contains('on'), TD.storyInfo().id, TD.storyInfo().due, TD.S.st.seen[2] == null]); if (lt.join() !== 'false,2,false,true') throw new Error('đọc sau không hoãn đúng: ' + lt);
+    await page.tap('#b-ck'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="stRead"]').tap(); await page.waitForTimeout(450);
+    await page.waitForTimeout(380); await page.locator('#sheet .opt:not([disabled])').first().tap(); await page.waitForTimeout(450); await closeSheet();
+    const r = await page.evaluate(() => { const S = TD.S, out = [S.st.seen[2] != null, !!S.meta.clues[1], S.st.cd - S.stat.play > 60]; S.st.cd = 1e12; return out; });
+    if (r.join() !== 'true,true,true') throw new Error('sau hồi hai: ' + r);
+    const ev = await page.evaluate(() => { const S = TD.S, seen = {}; S.mats.herb = 500; S.pills.hx = 50; S.pills.tk = 50; S.stones = 1e12; S.stage = 30;
+      for (let i = 0; i < 1500; i++) { for (const k of ['ta', 'tb', 'tc']) S.st.c[k] = 0; S.evPending = true; const e = TD.nextEvent(); const j = e.opts.findIndex(o => !o.off); const t = TD.chooseEvent(j < 0 ? 0 : j); if (/chép sách|cuối bảng|Cấm thuật|Hạc|giá sách/i.test(e.title)) seen[e.title] = t.length; }
+      S.stage = 14; S.evPending = false; S.evT = 999; return [Object.keys(seen).length, S.st.c.a, S.st.c.b, S.st.c.c, TD.chronicle().plain.length]; });
+    console.log('      chuỗi kỳ ngộ: gặp', ev[0], 'bước; lão chép sách', ev[1], '· kẻ cuối bảng', ev[2], '· hạc trắng', ev[3], '· truyện ký', ev[4], 'ký tự');
+    if (ev[0] < 8 || ev[1] !== 9 || ev[2] !== 9 || ev[3] !== 9) throw new Error('chuỗi kỳ ngộ không đi hết: ' + ev);
+    await page.tap('#b-ck'); await page.waitForTimeout(450); await shot('31b-chronicle-long'); await closeSheet();
+  });
   await step('lưu + tải lại + bế quan vắng mặt', async () => {
     await page.evaluate(() => { const S = TD.dump(); S.last -= 3600 * 1000; TD.dump = () => TD.S; localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); });
     await page.goto(file); await page.waitForTimeout(800);
@@ -283,18 +322,25 @@ const out = path.resolve(process.argv[3] || '.');
     if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại với bản lưu cũ'); await closeSheet();
   });
   await step('bản lưu v0.1 cũ: tải được, báo có gì mới, nhận thưởng dồn', async () => {
-    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.flags.v8; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.th; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
+    await page.evaluate(() => { const S = JSON.parse(JSON.stringify(TD.S)); delete S.quest; delete S.qd; delete S.loiSeen; delete S.path; delete S.sk; delete S.tut; delete S.flags.v2; delete S.flags.v3; delete S.flags.v4; delete S.flags.v5; delete S.flags.v6; delete S.flags.v7; delete S.flags.v8; delete S.flags.v9; delete S.ck; delete S.st; delete S.meta; delete S.bc; delete S.mh; delete S.pt; delete S.tm; delete S.th; delete S.flags.auto; for (const k of ['tk', 'events', 'crafted', 'bought']) delete S.stat[k]; S.stat.play = 4000; S.last = Date.now();
       localStorage.setItem('dang-tien-lo.save.v1', JSON.stringify(S)); Storage.prototype.setItem = () => {}; });
-    await page.reload(); await page.waitForTimeout(900);
+    await page.reload(); await page.waitForTimeout(900); await page.evaluate(() => { TD.S.st.cd = 1e12; });
     if (await page.locator('#creator.on').count()) throw new Error('không tải được bản lưu cũ');
     if (!(await page.locator('#sheet h2').innerText()).includes('Có gì mới')) throw new Error('không báo bản mới');
-    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw) || !/thiên kiêu/i.test(nw)) throw new Error('bảng có gì mới thiếu mục'); await shot('29-news');
+    const nw = await page.locator('#sheet-box').innerText(); if (!/đạo lộ/i.test(nw) || !/bí cảnh/i.test(nw) || !/môn hạ/i.test(nw) || !/pháp tắc/i.test(nw) || !/tông môn/i.test(nw) || !/thiên kiêu/i.test(nw) || !/truyện ký/i.test(nw)) throw new Error('bảng có gì mới thiếu mục'); await shot('29-news');
     const seen = []; for (let i = 0; i < 4 && await sheetOpen(); i++) { seen.push((await page.locator('#sheet h2').innerText()).trim()); await page.waitForTimeout(380); await page.locator('#sheet [data-act="close"]').first().tap(); await page.waitForTimeout(300); }
     console.log('      các bảng khi mở bản lưu cũ:', seen.join(' → ')); if (seen.length !== 2 || !seen[1].includes('Đường nào')) throw new Error('thiếu bảng có gì mới hoặc bảng chọn đạo');
     if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn chen vào bản lưu cũ');
     const lv = await page.evaluate(() => [TD.loiVan(), TD.S.path]); if (lv[0] !== 3 || lv[1] !== null) throw new Error('bản lưu cũ: lôi văn/đạo lộ sai ' + lv);
     const q0 = await qn(); await page.tap('#quest'); await page.waitForTimeout(450); await page.locator('#sheet [data-act="qclaim"]').tap(); await page.waitForTimeout(450);
     console.log('      mục tiêu của bản lưu cũ:', q0, '→', await qn(), '(' + await page.evaluate(() => TD.questInfo() ? TD.questInfo().goal : 'xong') + ')'); await closeSheet();
+  });
+  await step('bản lưu cũ: truyện ký có dòng nối, hồi một được kể bù', async () => {
+    const c = await page.evaluate(() => { const S = TD.S; return [S.ck.length, S.ck[0].k, S.ck[1] && S.ck[1].k, TD.chronicle().plain.includes('không ai chép lại'), S.meta.lives]; });
+    if (c.join() !== '2,born,gap,true,0') throw new Error('truyện ký bản lưu cũ sai: ' + c);
+    await page.evaluate(() => { TD.S.st.cd = 0; TD.S.evPending = false; TD.S.evT = 999; }); await page.waitForTimeout(2400); if (!(await sheetOpen())) throw new Error('hồi kể bù không tự mở');
+    const kick = (await page.locator('#sheet .kick').innerText()).toLowerCase(); if (!kick.includes('hồi một') || !kick.includes('chuyện cũ')) throw new Error('sai hồi kể bù: ' + kick);
+    await page.waitForTimeout(380); await page.locator('#sheet .opt').first().tap(); await page.waitForTimeout(450); await closeSheet(); await page.evaluate(() => { TD.S.st.cd = 1e12; });
   });
   await step('các hình tướng cao: không lỗi khi vẽ', async () => {
     for (const s of [17, 21, 25, 29, 33, 37, 38]) { await page.evaluate(st => { TD.S.stage = st; TD.S.tu = 0; }, s); await page.goto(file + '#' + s); await page.evaluate(st => { TD.S.stage = st; }, s); await ff(0.3); await page.waitForTimeout(100); }
@@ -306,6 +352,25 @@ const out = path.resolve(process.argv[3] || '.');
     const o2 = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o2[0] > o2[1] || o2[2] > o2[3]) throw new Error('thẻ đạo lộ tràn ngang ở màn hẹp ' + o2.join('/'));
     await page.tap('#tab-tu'); await page.waitForTimeout(400); await shot('12b2-narrow-ready'); await page.tap('#b-break'); await page.waitForTimeout(1150); await shot('12c-narrow-surge'); await page.waitForTimeout(3600); await page.tap('#tab-hunt'); await page.waitForTimeout(300); await page.tap('#b-hunt'); await page.waitForTimeout(250); await shot('13-narrow-hunt');
     const o = await page.evaluate(() => { const v = document.querySelector('#view'); return [document.documentElement.scrollWidth, innerWidth, v.scrollWidth, v.clientWidth]; }); if (o[0] > o[1] || o[2] > o[3]) throw new Error('tràn ngang ' + o.join('/'));
+  });
+  await step('kết cục và luân hồi: hồi mười, đoạn kết, xác nhận hai lần, đời thứ hai có di sản', async () => {
+    await page.setViewportSize({ width: 390, height: 740 }); await page.waitForTimeout(400); await closeSheet(); await page.tap('#tab-tu'); await page.waitForTimeout(300);
+    const name = await page.evaluate(() => { const S = TD.S; S.stage = TD.LAST + 1; S.tu = 0; S.kiep = null; S.evPending = false; S.evT = 999; S.autoHunt = false; S.autoMinor = false; for (let i = 1; i <= 9; i++) S.st.seen[i] = 1; S.st.ax.t = 3; S.st.end = null; S.st.cd = 0; return S.name; });
+    await page.waitForTimeout(2400); if (!(await sheetOpen())) throw new Error('hồi mười không tự mở');
+    const kick = (await page.locator('#sheet .kick').innerText()).toLowerCase(); if (!kick.includes('hồi mười')) throw new Error('sai hồi: ' + kick);
+    const n = await page.locator('#sheet .opt').count(), off = await page.locator('#sheet .opt[disabled]').count(); if (n !== 5 || off < 1) throw new Error(`hồi mười: ${n} lựa chọn, ${off} khóa`); await shot('32-final');
+    await page.waitForTimeout(380); await page.locator('#sheet .opt').first().tap(); await page.waitForTimeout(500);
+    const end = await page.locator('#sheet-box').innerText(); if (!/1\/6/.test(end) || !/Người giữ đèn/.test(end) || !/Tĩnh tâm/.test(end)) throw new Error('bảng kết cục thiếu nội dung'); await shot('33-ending');
+    await page.waitForTimeout(380); await page.locator('#sheet [data-act="reAsk"]').tap(); await page.waitForTimeout(450);
+    const ask = await page.locator('#sheet-box').innerText(); if (!/đời thứ hai/i.test(ask) || !/tu luyện \+50%/.test(ask) || !/Bỏ lại/i.test(ask)) throw new Error('bảng luân hồi thiếu nội dung'); await shot('34-reincarnate');
+    await page.waitForTimeout(380); await page.locator('#sheet [data-act="reDo"]').tap(); await page.waitForTimeout(300); if (await page.locator('#creator.on').count()) throw new Error('luân hồi ngay từ lần bấm đầu');
+    await page.locator('#sheet [data-act="reDo"]').tap(); await page.waitForTimeout(600); if (!(await page.locator('#creator.on').count())) throw new Error('không về màn tạo nhân vật');
+    const cr = await page.evaluate(() => [document.querySelector('#in-name').value, document.querySelector('#cr-meta').hidden, document.querySelector('#cr-meta').textContent, document.querySelector('#cr-lead').textContent.startsWith('Lại năm'), TD.S.meta.lives, TD.S.created, TD.S.rerolls]);
+    if (cr[0] !== name || cr[1] || !/Đời thứ hai/.test(cr[2]) || !/Tĩnh tâm/.test(cr[2]) || !cr[3] || cr[4] !== 1 || cr[5] || cr[6] !== 4) throw new Error('màn tạo nhân vật đời hai sai: ' + cr); await shot('35-creator2');
+    await page.tap('#btn-roll'); await page.waitForTimeout(150); await page.tap('#btn-go'); await page.waitForTimeout(900);
+    if (await page.locator('#creator.on').count()) throw new Error('không vào được đời hai'); if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại ở đời hai');
+    const s2 = await page.evaluate(() => { const S = TD.S; return [S.stage, S.meta.lives, S.meta.past.length, S.ck[0].v[1], TD.storyInfo().legacy, Object.keys(S.qd).length, document.querySelector('#chips').textContent.includes('Di sản 1 đời')]; });
+    if (s2.join() !== '0,1,1,2,50,0,true') throw new Error('đời hai sai: ' + s2); await shot('36-life2');
   });
   console.log(errs.length ? 'LỖI:\n' + errs.join('\n') : 'Không có lỗi console.');
   await browser.close();

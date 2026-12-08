@@ -12,9 +12,10 @@ Dựng ngày 2026-12-08 cho dự án Đăng Tiên Lộ. Mục đích: mỗi khi 
 | `rut-ra/thang-canh-gioi.md` | Thang cảnh giới phổ biến trong game tiếng Trung và tiếng Việt | Đặt tên, xếp thứ tự cảnh giới |
 | `rut-ra/tra-cuu-he-thong.json` | Với mỗi hệ thống: 40 kho có nó, và tệp nào nhắc nhiều nhất | Tìm nhanh chỗ để đọc |
 | `rut-ra/npc-va-bang.md` | Ghi chép đã đọc về NPC, quan hệ, bảng xếp hạng | Bản 0.5 |
+| `rut-ra/y-ban-0.6.json` | Tám ý của bản 0.6 (truyện ký, cốt truyện chia hồi, nhiều kết cục, di sản qua các đời...): mỗi ý có ở bao nhiêu game, mẫu tìm đã dùng, 12 kho nhắc nhiều nhất | Bản 0.6; làm mẫu khi cần đếm một ý mới |
 | `game/game-thuong-mai.md` | Ghi chép về các game thương mại lớn, có link nguồn | Xem người chơi khen chê gì |
 | `doi-chieu/` | Mỗi bản một tệp: từng ý tưởng, bằng chứng, kết luận | Xem vì sao một quyết định được đưa ra |
-| `cong-cu/` | Các tệp lệnh đã dùng để tìm, tải và quét | Dựng lại kho |
+| `cong-cu/` | Các tệp lệnh đã dùng để tìm, tải và quét. `dem_y.py` đếm nhanh một ý bất kỳ theo từ khóa | Dựng lại kho, đếm ý mới |
 
 Số liệu gốc: `rut-ra/so-lieu.json`. Kết quả quét từng kho: `rut-ra/quet.json`.
 
@@ -59,6 +60,7 @@ python3 cong-cu/gh_select.py github           # chọn kho
 python3 cong-cu/gh_fetch.py . all 6 540       # tải phần chữ, mỗi kho một thư mục
 python3 -I cong-cu/corpus_rg.py .             # quét bằng ripgrep
 python3 -I cong-cu/corpus_derive.py .         # dựng các bảng
+python3 -I cong-cu/dem_y.py . rut-ra/y-ban-0.6.json   # đếm các ý của bản 0.6 (sửa danh sách Y trong tệp để đếm ý khác)
 ```
 
 `github/sha.tsv` ghi mã phiên bản của từng kho tại lúc tải, để biết các con số ở đây ứng với phiên bản nào.
@@ -66,6 +68,6 @@ python3 -I cong-cu/corpus_derive.py .         # dựng các bảng
 ## Việc còn mở
 
 - Đọc sâu các kho có NPC tự tu nhiều nhất (danh sách cuối `rut-ra/npc-va-bang.md`).
-- Đọc bộ tài liệu thiết kế của `szylover/xiuxian-game` cho bản 0.6 (biên niên, sự kiện, chuỗi nhiệm vụ, luân hồi).
+- Bộ tài liệu thiết kế của `szylover/xiuxian-game`: đã đọc phần biên niên và luân hồi cho bản 0.6 (xem `doi-chieu/ban-0.6.md`). Chưa đọc phần sự kiện kiểu tiểu thuyết, chuỗi nhiệm vụ và hệ thống tử vong.
 - Game thương mại: mới đọc lượt đầu. Còn thiếu Tưởng Bất Tưởng Tu Chân (想不想修真), Tầm Đạo Đại Thiên (寻道大千), Immortality Idle, Ascend from Nine Mountains.
 - So số liệu nhịp độ (bao lâu lên một cảnh giới) giữa các game nhàn rỗi trong kho với Đăng Tiên Lộ.

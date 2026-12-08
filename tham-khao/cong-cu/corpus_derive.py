@@ -25,15 +25,15 @@ NAMES = [  # mã, tên, tình trạng trong Đăng Tiên Lộ
     ('bi_canh', 'Bí cảnh, phó bản', 'có (0.4)'), ('cho_bua', 'Chợ, đấu giá, cửa hàng', 'có cửa hàng; đấu giá chỉ là một kỳ ngộ'),
     ('ky_ngo', 'Kỳ ngộ, sự kiện ngẫu nhiên', 'có'), ('nhiem_vu', 'Nhiệm vụ', 'có'), ('ngo_dao', 'Ngộ đạo, pháp tắc', 'có (0.4)'),
     ('tran_phu', 'Trận pháp, phù lục', 'một phần (đạo lộ Trận tu)'), ('de_tu', 'Đệ tử', 'có (0.4)'), ('linh_can', 'Linh căn', 'có'),
-    ('ty_thi', 'Tỷ thí, lôi đài, PvP', 'đang làm (0.5)'), ('luan_hoi', 'Luân hồi, chuyển sinh', 'CHƯA có, chưa có trong lộ trình'),
-    ('the_chat', 'Thể chất, thiên phú', 'một phần (ngộ tính, khí vận, căn cốt)'), ('cot_truyen', 'Cốt truyện', 'lộ trình 0.6'),
-    ('nhan_qua', 'Nhân quả, công đức, khí vận', 'một phần (khí vận)'), ('linh_thu', 'Linh thú, linh sủng', 'CHƯA có, chưa có trong lộ trình'),
+    ('ty_thi', 'Tỷ thí, lôi đài, PvP', 'có (0.5), chưa có người thật'), ('luan_hoi', 'Luân hồi, chuyển sinh', 'có (0.6)'),
+    ('the_chat', 'Thể chất, thiên phú', 'một phần (ngộ tính, khí vận, căn cốt)'), ('cot_truyen', 'Cốt truyện', 'có (0.6)'),
+    ('nhan_qua', 'Nhân quả, công đức, khí vận', 'một phần (khí vận)'), ('linh_thu', 'Linh thú, linh sủng', 'CHƯA có (0.6 mới có một con hạc trong chuỗi kỳ ngộ)'),
     ('dong_phu', 'Động phủ', 'có'), ('dao_lo', 'Đạo lộ (kiếm tu, thể tu...)', 'có (0.3)'), ('tam_ma', 'Tâm ma', 'một phần (đạo tâm, kỳ ngộ tâm ma)'),
-    ('tho_nguyen', 'Thọ nguyên, tuổi thọ', 'có (hết thọ thì tu luyện chậm lại)'), ('quan_he_npc', 'Quan hệ, hảo cảm với NPC', 'đang làm (0.5)'),
+    ('tho_nguyen', 'Thọ nguyên, tuổi thọ', 'có (hết thọ thì tu luyện chậm lại)'), ('quan_he_npc', 'Quan hệ, hảo cảm với NPC', 'có (0.5)'),
     ('thanh_tuu', 'Thành tựu', 'lộ trình 0.8'), ('linh_dien', 'Linh điền, dược viên', 'một phần (việc của đệ tử)'),
-    ('dao_lu', 'Đạo lữ, song tu', 'CHƯA có'), ('tuoi_gia_chet', 'NPC già chết, tọa hóa', 'CHƯA có'), ('bang_xep_hang', 'Bảng xếp hạng', 'đang làm (0.5)'),
-    ('cuop_boc', 'Cướp, phục kích', 'đang làm (0.5)'), ('gia_toc', 'Gia tộc, hậu duệ', 'CHƯA có'), ('ai_llm', 'Dùng mô hình ngôn ngữ', 'không dùng'),
-    ('diem_danh', 'Điểm danh, việc hằng ngày', 'không dùng'), ('offline', 'Thu nhập khi vắng mặt', 'có'), ('npc_tu_song', 'NPC tự tu, tự quyết', 'đang làm (0.5)'),
+    ('dao_lu', 'Đạo lữ, song tu', 'CHƯA có'), ('tuoi_gia_chet', 'NPC già chết, tọa hóa', 'CHƯA có'), ('bang_xep_hang', 'Bảng xếp hạng', 'có (0.5)'),
+    ('cuop_boc', 'Cướp, phục kích', 'có (0.5), là kỳ ngộ'), ('gia_toc', 'Gia tộc, hậu duệ', 'CHƯA có'), ('ai_llm', 'Dùng mô hình ngôn ngữ', 'không dùng'),
+    ('diem_danh', 'Điểm danh, việc hằng ngày', 'không dùng'), ('offline', 'Thu nhập khi vắng mặt', 'có'), ('npc_tu_song', 'NPC tự tu, tự quyết', 'có (0.5)'),
     ('gacha', 'Quay thưởng (gacha)', 'không dùng'), ('boss_the_gioi', 'Boss thế giới', 'CHƯA có')]
 top = [r for r in ver if st(r) >= 5]
 rows = sorted(((sum(1 for r in ver if r['feat'].get(k, 0) >= T), sum(1 for r in top if r['feat'].get(k, 0) >= T), k, n, s) for k, n, s in NAMES), reverse=True)
