@@ -57,6 +57,7 @@ Không chép mã, hình hay tiếng của game nào. Ba loài và các hình th�
 - Trên cảnh: ngồi bên trái nhân vật, ở cả cảnh 3D lẫn cảnh Cổ điển. Mỗi lần hóa hình nó lớn thêm một chút. Nó nhún theo mỗi nhịp thổ nạp hoàn mỹ, nhảy lên đỡ lôi, lao ra lúc giao chiến (Hồ), có băng khi bị thương, ngủ gà khi no. Quả trứng nằm trong ổ rơm, sáng dần khi ấm, lắc và nứt khi sắp nở.
 - Một bộ vẽ dùng chung: `beast.js` vẽ bằng nét và mảng màu, viền mực như nhân vật. Cảnh Cổ điển vẽ thẳng. Cảnh 3D vẽ lên một canvas 320×256 rồi dán lên tấm phẳng quay mặt về máy quay, vẽ lại chừng 12 lần mỗi giây lúc yên. Thẻ trong Động phủ và các bảng cũng dùng bộ vẽ ấy, nên ở đâu cũng là cùng một con.
 - Ở cảnh Cổ điển mỏm đá rộng thêm về bên trái cho nó ngồi. Đan tu có đan lô lơ lửng bên trái, nên thú của Đan tu ngồi lùi ra.
+- Ở mục Tu luyện, tên cảnh giới nằm góc dưới bên trái, đúng chỗ con thú ngồi. Vì vậy khi có thú (hoặc trứng), tên cảnh giới xếp thành hai dòng, mỗi chữ một dòng, cho gọn về mép trái.
 - Chỗ khác: chiến báo ghi nó giúp gì, bảng thiên kiếp báo trước nó sẽ đỡ, bảng xuất quan ghi quà tha về, bảng luân hồi ghi nó sẽ tìm lại, Truyện ký chép sáu việc về nó, mỗi kết cục thêm một câu về nó ở đoạn "Về sau", bóng trên Lôi Đài mang theo tên và hình thái của nó, ba kỳ ngộ mới chỉ gặp khi có thú, năm thành tựu mới (một mốc ẩn), hai tiếng mới.
 
 ## Số đo sau khi làm
@@ -104,7 +105,7 @@ Trong lúc thử, bộ chạy giao diện bắt được một chỗ sai: luân 
 
 ## Những gì chưa kiểm được
 
-- Chưa ai chơi bản này trên điện thoại thật. Hình con thú, cỡ của nó cạnh nhân vật, và việc tên cảnh giới ở góc dưới bên trái chờm lên chân nó vài điểm ảnh trên màn hình thấp, mình chỉ xem qua ảnh chụp từ máy thử.
+- Chưa ai chơi bản này trên điện thoại thật. Hình con thú, cỡ của nó cạnh nhân vật, và việc tên cảnh giới xếp hai dòng có còn chạm vào chóp đuôi nó trên màn hình hẹp hay không, mình chỉ xem qua ảnh chụp từ máy thử ở vài cỡ màn hình.
 - Hai tiếng mới (tiếng kêu của thú, tiếng vỏ trứng nứt) chưa ai nghe. Bộ thử chỉ xác nhận chúng dựng và phát được mà không lỗi.
 - Nhịp riêng của ba loài (nhất là nhịp dồn từng đôi của Hồ) chưa có người thật bắt thử. Bộ thử chạm đúng từng khung hình nên không nói được nhịp ấy dễ hay khó với tay người.
 - Chưa mở trong khung artifact của ứng dụng Claude.

@@ -501,7 +501,7 @@ let petLoopOn = false, petLast = 0, petN = 0;
 const petState = () => { const L = S && S.created ? S.lt : null; return !L ? null : L.b ? {k: L.b.k, st: L.b.st, hurt: L.b.hurt > 0, sleep: L.b.full >= 90} : L.egg ? {k: L.egg.k, st: 0, egg: true, warm: Math.min(1, L.egg.w / 100)} : null; };
 function petSync() {   // đưa trạng thái thú lên cảnh và lên hình ở thẻ; chỉ gọi khi có gì đổi
   const ps = petState(), k = JSON.stringify(ps);
-  if (Scene._pk !== k) { Scene._pk = k; Scene.pet = ps; }
+  if (Scene._pk !== k) { Scene._pk = k; Scene.pet = ps; $('#realm').classList.toggle('pet', !!ps); }   // có thú ngồi bên trái thì tên cảnh giới xếp thành hai dòng cho khỏi chờm lên nó
   if (petCardA && petCardA._k !== k) { petCardA._k = k; petCardA.set(ps); }
 }
 function petFx(name) { if (Scene.petFx) Scene.petFx(name); if (petCardA) petCardA.fx(name); if (name === 'love' || name === 'eat' || name === 'gift') Sfx.play('pet', S.lt.b ? S.lt.b.k : ''); }

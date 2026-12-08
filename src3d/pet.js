@@ -21,8 +21,8 @@ export function makePet(scene, quality) {
     P.busy = A.on && A.busy; if (!A.on) return;
     A.step(dt); acc += dt;
     const o = A.state; bh = o.egg ? 0.44 : 0.58 + 0.07 * o.st;
-    /* Đan tu có đan lô lơ lửng bên trái, nên thú ngồi nhích ra phía trước */
-    const x0 = path === 'dan' ? -0.9 : -0.94, z0 = path === 'dan' ? 0.78 : 0.16, h = SPAN * bh;   // ngồi sát bên trái bồ đoàn, hơi lùi về sau để khỏi chờm lên tên cảnh giới ở góc dưới
+    /* Đan tu có đan lô lơ lửng bên trái, nên thú ngồi nhích thêm ra phía trước */
+    const x0 = -0.9, z0 = path === 'dan' ? 0.78 : 0.62, h = SPAN * bh;   // ngồi phía trước bên trái, ngoài vành đài sen để cánh sen khỏi che chân nó
     mesh.scale.set(h * 1.25, h, 1); mesh.position.set(x0 + A.dx * bh, 0.012 + h * (GROUND - 0.5), z0); mesh.quaternion.copy(st.camQ);
     mat.color.copy(tint).multiplyScalar(1 - 0.4 * (st.storm || 0));
     if (A.busy || A.key !== lastKey || acc >= (quality.low ? 0.125 : 0.08)) { acc = 0; lastKey = A.key; paint(T); }   // lúc yên chỉ vẽ lại chừng 12 lần mỗi giây
