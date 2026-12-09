@@ -44,6 +44,10 @@ const Sfx = (() => {
     /* linh thú: mỗi loài một tiếng (hồ kêu hai tiếng cao, quy ậm ừ trầm, lộc ngân như chuông nhỏ); và tiếng vỏ trứng nứt */
     pet: (t, k) => { if (k === 'quy') { tone(196, t, 0.16, 0.14, 'triangle', null, 150); tone(165, t + 0.15, 0.22, 0.12, 'triangle', null, 128); } else if (k === 'loc') { bell(hz(24), t, 0.1, 0.4); bell(hz(28), t + 0.11, 0.08, 0.55); } else { tone(740, t, 0.07, 0.11, 'triangle', null, 1040); tone(880, t + 0.1, 0.09, 0.11, 'triangle', null, 1320); } },
     hatch: t => { noise(t, 0.04, 0.24, 'highpass', 2500, 0, 0.7); noise(t + 0.13, 0.05, 0.28, 'highpass', 2000, 0, 0.7); noise(t + 0.3, 0.09, 0.3, 'bandpass', 1500, 600, 1); [0, 2, 4].forEach((k, i) => bell(hz(12 + PENTA[k]), t + 0.44 + 0.1 * i, 0.11, 0.9)); },
+    /* bản 0.10: nhập định (ba tiếng chuông dâng lên trên một nốt nền), lật trang truyện, và tiếng trống trầm cho hai chỗ bất ngờ của truyện mở đầu */
+    zen: t => { tone(hz(0), t, 1.5, 0.07, 'sine'); [0, 2, 4].forEach((k, i) => bell(hz(12 + PENTA[k]), t + 0.09 * i, 0.13, 1.1)); bell(hz(24 + PENTA[0]), t + 0.3, 0.09, 1.4); },
+    page: t => { noise(t, 0.2, 0.05, 'bandpass', 1500, 3400, 0.8); noise(t + 0.06, 0.1, 0.03, 'highpass', 4200, 0, 0.7); },
+    twist: t => { tone(72, t, 0.9, 0.34, 'sine', null, 40); noise(t, 0.12, 0.16, 'lowpass', 420, 110, 0.8); bell(hz(15), t + 0.2, 0.07, 2.2); bell(hz(16), t + 0.2, 0.045, 1.8); },
     ach: t => { [0, 2, 4, 5].forEach((k, i) => bell(hz(12 + PENTA[k % 5] + (k >= 5 ? 12 : 0)), t + 0.09 * i, 0.12, 0.8)); },
     end: t => { [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => pluck(hz(PENTA[k % 5] + 12 * Math.floor(k / 5)), t + 0.34 * i, 0.12, fxG)); gong(hz(-12), t + 2.4, 0.25, 3); }
   };
@@ -58,6 +62,14 @@ const Sfx = (() => {
   function wind() { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); s.buffer = nbuf; s.loop = true; fl.type = 'lowpass'; fl.frequency.value = 420; g.gain.value = 0.035; lfo.frequency.value = 0.09; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain); s.connect(fl); fl.connect(g); g.connect(muG); s.start(); lfo.start(); }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); } else if (started) ctx.resume(); });   // rời trang thì im
   const begin = () => { if (!started && ctx && ctx.state === 'running') { started = true; wind(); timer = setTimeout(music, 1200); } };   // nhạc nền chỉ bắt đầu khi trình duyệt đã cho phát tiếng
+  /* mưa đêm cho mấy trang đầu của truyện: tiếng ồn lọc lấy dải cao, vào ra từ từ */
+  let rainS = null, rainG = null;
+  function rain(v) {
+    if (!ctx || ctx.state !== 'running') return;
+    if (v && !rainS) { const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); rainS = ctx.createBufferSource(); rainG = ctx.createGain(); rainS.buffer = nbuf; rainS.loop = true; hp.type = 'highpass'; hp.frequency.value = 1500; lp.type = 'lowpass'; lp.frequency.value = 7000; rainG.gain.value = 0.0001; rainS.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(fxG); rainS.start(0, Math.random()); }
+    if (rainG) rainG.gain.setTargetAtTime(v ? 0.085 : 0.0001, ctx.currentTime, v ? 0.5 : 0.35);
+    if (!v && rainS) { const s0 = rainS; rainS = null; rainG = null; setTimeout(() => { try { s0.stop(); } catch (e) { /* đã dừng rồi */ } }, 1600); }
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* không lưu được thì chỉ giữ trong phiên này */ } }
   return {
     on,
@@ -67,6 +79,8 @@ const Sfx = (() => {
     set(kind, v) { on[kind] = !!v; save(); if (!ctx) return; const g = kind === 'fx' ? fxG : muG; g.gain.setTargetAtTime(v ? (kind === 'fx' ? FX_VOL : MU_VOL) : 0, ctx.currentTime, 0.08); if (kind === 'music' && v && started) { clearTimeout(timer); timer = setTimeout(music, 400); } },
     realm(r) { root = [0, 0, 2, 5, 7, 0, 3, 5, 7, 12][r | 0] || 0; },
     hush(v) { calm = v ? 1 : 0; },
+    rain(v) { try { rain(!!v && on.fx); } catch (e) { /* tiếng mưa hỏng thì thôi */ } },
+    get running() { return !!ctx && ctx.state === 'running'; },
     names: Object.keys(SND),
     /* cho bộ chạy thử: phát thử từng tiếng, trả về tên những tiếng bị lỗi */
     check() { if (!ctx) return ['chưa có AudioContext']; return Object.keys(SND).filter(n => { try { SND[n](ctx.currentTime + 0.01, 3); return false; } catch (e) { return true; } }); }

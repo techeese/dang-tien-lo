@@ -17,8 +17,11 @@ function fmt(x) {
 
 /* Cảnh giới: life = thọ nguyên (năm), ypm = số năm trôi qua mỗi phút đang chơi (lúc vắng mặt tuổi không tăng), base/g = tu vi cần cho từng tiểu cảnh giới */
 const REALMS = [
-  {name: 'Luyện Khí', subs: 9, life: 100, ypm: 2.5, base: 40, g: 1.5},
-  {name: 'Trúc Cơ', subs: 4, life: 200, ypm: 2.5, base: 7300, g: 1.6},
+  /* Bản 0.10: chín thanh của Luyện Khí ngắn lại và dài dần (trước là 40 rồi mỗi tầng gấp rưỡi, tầng 9 cần 1.025); bốn thanh của Trúc Cơ thấp đi từ một nửa (sơ kỳ, trước là 7.300)
+     tới một phần ba (viên mãn, trước là 29.901) để nối liền mạch từ Luyện Khí sang Kim Đan; từ Kim Đan trở đi giữ nguyên. Số đo ở tools/first5.js và tham-khao/doi-chieu/ban-0.10.md.
+     Mấy phút đầu vì thế tầng nào cũng tới nhanh, mỗi tầng mở một thứ mới, và không có bức tường nào ngay sau Luyện Khí. Tuổi ở Luyện Khí trôi nhanh hơn cho khớp: người chơi trung bình vẫn Trúc Cơ quanh tuổi bốn mươi. */
+  {name: 'Luyện Khí', subs: 9, life: 100, ypm: 4, base: 40, g: 1.5, needs: [18, 40, 52, 68, 92, 120, 158, 200, 250]},
+  {name: 'Trúc Cơ', subs: 4, life: 200, ypm: 2.5, base: 7300, g: 1.6, needs: [3600, 6500, 11500, 20000]},
   {name: 'Kim Đan', subs: 4, life: 500, ypm: 3, base: 150e3, g: 1.6},
   {name: 'Nguyên Anh', subs: 4, life: 1000, ypm: 4, base: 2.2e6, g: 1.6},
   {name: 'Hóa Thần', subs: 4, life: 2000, ypm: 5, base: 20e6, g: 1.6},
@@ -29,7 +32,7 @@ const REALMS = [
   {name: 'Chân Tiên', subs: Infinity, life: Infinity, ypm: 5, base: 3.4e12, g: 1.7}];
 const SUB4 = ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
 const STAGES = [];
-for (let r = 0; r < 9; r++) for (let k = 0; k < REALMS[r].subs; k++) STAGES.push({r, k, need: Math.round(REALMS[r].base * Math.pow(REALMS[r].g, k))});
+for (let r = 0; r < 9; r++) for (let k = 0; k < REALMS[r].subs; k++) STAGES.push({r, k, need: REALMS[r].needs ? REALMS[r].needs[k] : Math.round(REALMS[r].base * Math.pow(REALMS[r].g, k))});
 const LAST = STAGES.length - 1;
 const stageInfo = s => s <= LAST ? STAGES[s] : {r: 9, k: s - LAST - 1, need: Math.round(REALMS[9].base * Math.pow(REALMS[9].g, s - LAST - 1))};
 function stageName(s) {
@@ -149,7 +152,7 @@ function fresh() {
     gear: {w: null, a: null, c: null}, glv: {w: 0, a: 0, c: 0}, tech: {tier: 0, lvl: 1, name: 'Dẫn Khí Quyết'},
     cave: {tl: 0, ld: 0, lm: 0, dl: 0}, caveOpen: false, tox: 0, pcReady: false, pity: 0, insight: 0, buffs: [],
     zone: 0, zoneMax: 0, kills: {}, bossDone: {}, bossCd: 0, autoHunt: false, huntT: 0, resting: false,
-    market: {t: 0, stock: {}, gear: [], tech: null}, evT: 45, evPending: false, lastEv: '', autoMinor: false, kiep: null,
+    market: {t: 0, stock: {}, gear: [], tech: null}, evT: 30, evPending: false, lastEv: '', autoMinor: false, kiep: null,
     log: [], logN: 0, stat: {taps: 0, perfect: 0, fights: 0, wins: 0, fails: 0, play: 0, tk: 0, events: 0, crafted: 0, bought: 0}, flags: {}, quest: 0, qd: {}, tut: 0, path: null, sk: {}, ki: 0, kiT: 0, khotu: false, ktRest: false, loiSeen: {}, boiNguyen: 0, pupT: 0, dlT: 0, bc: {tok: 2, tokT: 0, best: 0, jade: 0, perks: {}, runs: 0, clears: 0, got: {}, offer: null, run: null}, mh: {pt: 'tu', ptT: 0, list: [], cand: null, candT: 0, seq: 0, alch: 'tk'}, pt: {ch: 3, cT: 0, main: null, lv: {}, pp: {}, sw: 0, pas: 0, n: 0, cur: null}, th: {npcs: [], order: [], news: [], t: 0, pay: 0, best: 99, got: {}, wins: 0, losses: 0, debts: [], first: false, tk: 2, tkT: 0, asc: false}, tm: {on: false, name: '', rep: 0, mem: 0, memT: 0, halls: {kinh: 0, vo: 0, dan: 0, tran: 0}, board: [], boardT: 0, log: [], done: 0}, ld: {ch: 3, cT: 0}, lt: {egg: null, b: null, ch: 3, cT: 0, cur: null, gT: 0, re: 0, asked: 0, n: 0, fed: 0, res: 0}, ck: [], st: {seen: {}, ax: {t: 0, d: 0, c: 0}, f: {}, end: null, endTxt: null, cd: 0, hacT: 0, c: {a: 0, b: 0, c: 0, bid: null, ta: 0, tb: 0, tc: 0}}, meta: {lives: 0, ends: {}, fruit: {}, clues: {}, past: [], ld: {pid: '', list: [], msg: '', w: 0, l: 0}, ach: {}, title: '', lt: null}, ascended: false, savedAt: 0, last: 0};
 }
 const QUEST_V02 = ['tap', 'break', 'pill', 'tech', 'hunt', 'auto', 'event', 'cave', 'field', 'boss', 'enh', 'furnace', 'market', 'lk9', 'tc', 'tech2', 'kiep'];
@@ -209,8 +212,9 @@ function rollChar() {
 function begin(name) {
   if (!S.root) rollChar();
   S.created = true; S.name = name || 'Vô Danh'; S.stones = 20; S.pills.hx = 2; S.last = Date.now();
+  S.th.names = thNames();
   log(`Trắc linh thạch sáng lên: ${ROOTS[S.root.g].name}. Vị tu sĩ để lại một quyển Dẫn Khí Quyết rồi rời đi. Đường tu tiên của ${S.name} bắt đầu từ đây.`, 'ch');
-  S.ck = []; ck('born', S.root.g, metaLives() + 1);
+  S.ck = []; ck('born', S.root.g, metaLives() + 1, 1);
   if (metaLives()) log(`Đời thứ ${thuW(metaLives() + 1)}. Ký ức tiền kiếp không còn, nhưng tay ngươi cầm quyển Dẫn Khí Quyết quen như cầm vật cũ: ${legacyText(metaLives())}.`, 'ch');
   log('Chạm vào bức tranh đúng lúc vòng sáng nở tới vòng ngoài để thổ nạp. Trúng nhịp liên tiếp thì tu vi tăng càng nhanh.', 'tip');
 }
@@ -272,17 +276,35 @@ function stats() {
   return {hp, atk, crit, critMul, taken, boss, first, dodge: 0.04 + (v === 'phong' ? 0.12 : 0)};
 }
 function addTu(g) { S.tu = Math.min(stageInfo(S.stage).need * 2, S.tu + g); }
-function tap(perfect, streak) {
-  let g = perfect ? rate() * 1.5 * (1 + 0.1 * Math.min(streak, 10)) * (1 + 0.03 * ptL('hoa')) : rate() * 0.15;
+/* Bản 0.10: ở hai cảnh giới đầu, một nhịp chạm phải thấy được trên thanh tu vi. Một nhịp hoàn mỹ bằng 3 giây tu luyện ở Luyện Khí, 2,25 giây ở Trúc Cơ,
+   từ Kim Đan trở đi 1,5 giây như các bản trước (đều nhân thêm theo chuỗi hoàn mỹ, tối đa gấp đôi). Thanh của Luyện Khí ngắn, nên ở đó mỗi nhịp trúng là vài phần trăm thanh.
+   Chạm sớm hoặc trễ một chút được một phần ba chỗ ấy. Mỗi hơi thở chỉ tính một lần chạm, chạm dồn không lợi gì.
+   Giữ nhịp: mỗi hơi thở có một lần chạm trúng hoặc lệch chút ít thì chuỗi giữ nhịp tăng một; bỏ lỡ một hơi hoặc chạm sai hẳn thì về không.
+   Cứ đủ năm hơi liền là một lần «nhập định»: được thêm ngay hai nhịp hoàn mỹ (ở Luyện Khí và Trúc Cơ; về sau còn một nhịp). Giao diện vẽ năm chấm đếm chuỗi này. */
+const TAP_SEC = [3, 2.25], TAP_BASE = 1.5, TAP_GAP = 5.2;
+let tapZen = false;
+function tap(kind, streak) {
+  const perfect = kind === true || kind === 'perfect', near = kind === 'near', r = stageInfo(S.stage).r, M = TAP_SEC[r] || TAP_BASE;
+  const now = S.stat.play, last = S.tapT == null ? -99 : S.tapT, kept = (perfect || near) && now - last >= 1.5, sb = 1 + 0.1 * Math.min(streak | 0, 10);
+  let g = perfect ? rate() * M * sb * (1 + 0.03 * ptL('hoa')) : rate() * (kept ? M / 3 : 0.15);
   if (perfect && isP('kiem') && sk('k8')) { g *= 1 + 0.15 * sk('k8'); S.ki = Math.min(kiCap(), S.ki + 1); S.kiT = 0; }
-  addTu(g); S.stat.taps++; if (perfect) { S.stat.perfect++; S.stat.streak = Math.max(S.stat.streak || 0, (streak | 0) + 1); if (S.lt.egg) S.lt.egg.w = Math.min(100, S.lt.egg.w + 2); }
+  tapZen = false;
+  if (kept) {
+    S.combo = (now - last > TAP_GAP ? 0 : S.combo | 0) + 1; S.tapT = now;
+    if (S.combo % 5 === 0) { tapZen = true; g += rate() * (TAP_SEC[r] ? M * 2 : TAP_BASE); S.stat.zen = (S.stat.zen | 0) + 1; }
+    if (S.lt.egg) S.lt.egg.w = Math.min(100, S.lt.egg.w + (perfect ? 4 : 1));
+  } else if (kind === 'off') S.combo = 0;
+  addTu(g); S.stat.taps++;
+  if (perfect) { S.stat.perfect++; S.stat.streak = Math.max(S.stat.streak || 0, (streak | 0) + 1); }
   return g;
 }
+/* cho giao diện: chuỗi giữ nhịp đang ở đâu (0 tới 4 chấm), nhịp vừa rồi có phải nhập định không, đã nhập định mấy lần liền */
+function tapState() { const live = S.tapT != null && S.stat.play - S.tapT <= TAP_GAP, c = live ? S.combo | 0 : 0; return {combo: c, pips: c % 5, zen: tapZen, zens: Math.floor(c / 5), sec: TAP_SEC[stageInfo(S.stage).r] || TAP_BASE}; }
 
 /* ----- Đột phá và thiên kiếp ----- */
 function kiepDmg() {
   const cur = stageInfo(S.stage), n = Math.min(9, cur.r + 2);
-  const q = cur.r === 8 ? 0.24 : {3: 0.33, 4: 0.3, 5: 0.28, 6: 0.27, 7: 0.26, 8: 0.25, 9: 0.24}[n];
+  const q = cur.r === 8 ? 0.24 : {3: 0.3, 4: 0.3, 5: 0.28, 6: 0.27, 7: 0.26, 8: 0.25, 9: 0.24}[n];   // bản 0.10: kiếp Kim Đan nhẹ đi một phần mười (trước là 0,33). Luyện Khí và Trúc Cơ ngắn lại nên người chơi tới kiếp đầu sớm hơn chừng mười phút, hộ giáp mỏng hơn; không bù thì số đời có độ kiếp hỏng của người không đỡ được nhịp nào tăng từ 32 lên 59 trên 150. Bù ở mức này thì về 24, ngang bản 0.9
   let m = (S.root.v === 'loi' ? 0.7 : 1) * (1 - Math.min(0.3, S.pity * 0.06)) * (1 - clamp(S.insight, -20, 20) / 100);
   if (S.pcReady) m *= 0.8 - (isP('dan') ? 0.05 * sk('d7') : 0);
   if (isP('the')) m *= 1 - 0.08 * sk('t5');
@@ -307,6 +329,7 @@ function breakInfo(auto) {
   if (!auto) o.chance += (S.pcReady ? 0.2 + (isP('dan') ? 0.08 * sk('d7') : 0) : 0) + S.insight / 100;
   else if (isP('tran') && sk('r6') >= 2) o.chance += 0.05 * (sk('r6') - 1);
   o.chance = clamp(o.chance, 0.05, 1);
+  if (S.stage <= 2 && !major) o.chance = 1;   // bản 0.10: ba lần đột phá đầu đời không bao giờ hỏng, người mới cần thấy vòng lặp chạy trọn trước đã
   return o;
 }
 function advance() {
@@ -325,7 +348,7 @@ function advance() {
   if (S.stage === 1) log('Đã có sức tự vệ. Mục Lịch luyện mở: xuống núi săn yêu thú lấy linh thạch và nguyên liệu.', 'tip');
   if (S.stage === 3) { S.caveOpen = true; log('Sau thác nước có một hang đá kín gió, ngươi dọn vào làm động phủ. Mục Động phủ mở.', 'tip'); }
   if (S.stage === 5) { restock(); log('Dưới chân núi có phường thị của tán tu, họp quanh năm. Mục Phường thị mở.', 'tip'); }
-  if (S.stage === 6) log('Tên ngươi đã được khắc vào cuối Thiên Kiêu Bảng, bên dưới mười hai người cùng lứa. Mục Nhân vật có thêm Thiên Kiêu Bảng.', 'tip');
+  if (S.stage === 6) log(Array.isArray(S.th.names) ? 'Mười hai cái tên khắc trên bậc đá đầu tiên, ngươi gặp lại đủ cả trên một tấm bảng dựng giữa lưng núi: Thiên Kiêu Bảng. Tên ngươi nằm cuối bảng. Mục Nhân vật có thêm Thiên Kiêu Bảng.' : 'Tên ngươi đã được khắc vào cuối Thiên Kiêu Bảng, bên dưới mười hai người cùng lứa. Mục Nhân vật có thêm Thiên Kiêu Bảng.', 'tip');
   if (S.stage === 29) log('Hợp Thể rồi, danh ngươi đủ vang để khai tông lập phái. Mục Động phủ có thêm Tông môn.', 'tip');
   if (S.stage === 21) log('Hóa Thần rồi, thần thức ngươi chạm được vào pháp tắc của thiên địa. Mục Nhân vật có thêm Pháp tắc.', 'tip');
   if (S.stage === 17) log('Nguyên Anh đã thành, có thể xuất khiếu làm phân thân. Danh tiếng ngươi cũng đủ để người ta tìm tới bái sư. Mục Động phủ có thêm Môn hạ.', 'tip');
@@ -1028,16 +1051,27 @@ const thNear = n => !!n && Math.abs(n.rel) >= 25;   // bạn hoặc kẻ thù: t
 const thPX = () => S.stage + clamp(S.tu / stageInfo(S.stage).need, 0, 1);   // vị trí của ngươi trên thang cảnh giới, tính cả phần lẻ
 const thBias = px => clamp(2.6 * (1 - (px - 6) / 27), 0, 2.6);   // lúc mới lên bảng cả lứa đi trước ngươi chừng 2 đến 3 tiểu cảnh giới; tới Đại Thừa thì ngươi đã ở giữa đám đông
 function thNews(x, hot) { const t = S.th; t.news.unshift({x, h: hot ? 1 : 0}); if (t.news.length > 16) t.news.length = 16; }
+function thNames() {   // mười hai cái tên, không trùng chữ cuối, không trùng tên ngươi
+  const used = [], out = [];
+  for (let i = 0; i < TH_TAL.length; i++) { let name; do { name = pick(MH_HO) + ' ' + pick(MH_TEN); } while (used.includes(name.split(' ').pop()) || name === S.name); used.push(name.split(' ').pop()); out.push(name); }
+  return out;
+}
 function thInit() {
-  const t = S.th, used = [], pers = Object.keys(TH_PERS), paths = Object.keys(TH_PATH), k = S.stage < 9 ? 5 : 8;
+  const t = S.th, pers = Object.keys(TH_PERS), paths = Object.keys(TH_PATH), k = S.stage < 9 ? 5 : 8;
+  const names = Array.isArray(t.names) && t.names.length === TH_TAL.length ? t.names : thNames(), seed = t.seed || null;   // đời bắt đầu từ bản 0.10 thì tên đã có sẵn từ lúc nhập đạo
   t.npcs = TH_TAL.map((tal, i) => {
-    let name; do { name = pick(MH_HO) + ' ' + pick(MH_TEN); } while (used.includes(name.split(' ').pop()) || name === S.name);
-    used.push(name.split(' ').pop());
+    const name = names[i];
     const off = (tal - 0.8) * 8;   // khoảng cách tự nhiên với ngươi, tính bằng tiểu cảnh giới: thiên tư cao thì đi trước
-    return {id: 'n' + (i + 1), name, g: clamp(Math.round(4.6 - i * 0.4 + rf(-0.6, 0.6)), 0, 5), tr: pick(pers), path: i < 3 ? pick(['kiem', 'the', 'kiem', 'the', 'tran']) : pick(paths), tal, off, d: rf(-0.4, 0.4), x: Math.max(0, thPX() + off * k / 8 + thBias(thPX()) + rf(-0.4, 0.4)), rel: fruit('ve') ? 15 : 0, cdG: 0, cdT: 0, cdD: 0, w: 0, l: 0, pw: 0, pl: 0};
+    return {id: 'n' + (i + 1), name, g: clamp(Math.round(4.6 - i * 0.4 + rf(-0.6, 0.6)), 0, 5), tr: pick(pers), path: i < 3 ? pick(['kiem', 'the', 'kiem', 'the', 'tran']) : pick(paths), tal, off, d: rf(-0.4, 0.4), x: Math.max(0, thPX() + off * k / 8 + thBias(thPX()) + rf(-0.4, 0.4)), rel: (fruit('ve') ? 15 : 0) + (seed && seed.i === i ? seed.rel : 0), cdG: 0, cdT: 0, cdD: 0, w: 0, l: 0, pw: 0, pl: 0};
   });
   t.order = t.npcs.slice().sort((a, b) => b.x - a.x).map(n => n.id).concat(['me']); t.best = t.order.length; t.news = [];
   thNews('Thiên Kiêu Bảng đã khắc tên mười hai người cùng lứa. Tên ngươi được thêm vào cuối bảng.', 1);
+  if (seed && t.npcs[seed.i]) { const n = t.npcs[seed.i]; n.ck = (n.rel >= 25 ? 1 : 0) | (n.rel <= -25 ? 4 : 0); }
+}
+/* Cho truyện mở đầu: tên ngươi, tên mười hai người cùng lứa theo thứ tự khắc trên bậc đá, và tên các đời trước */
+function introInfo() {
+  if (S.created && !S.th.npcs.length && !(Array.isArray(S.th.names) && S.th.names.length >= 12)) S.th.names = thNames();   // bản lưu cũ xem lại truyện: đặt tên luôn từ bây giờ, Thiên Kiêu Bảng về sau dùng đúng những tên này
+  return {name: S.name, lives: metaLives(), names: (S.th.npcs.length ? S.th.npcs.map(n => n.name) : S.th.names || []).slice(0, 12), past: S.meta.past.map(p => p.name).filter(Boolean)};
 }
 function thFoe(n) {   // một đồng đạo lúc ra tay: sức theo tiểu cảnh giới, đạo lộ và thiên tư
   const st = Math.floor(n.x), pm = st >= 9 ? TH_PATH[n.path] : {hp: 1, atk: 1, w: 0.5};
@@ -1169,7 +1203,7 @@ function thInfo() {
       const n = thGet(id), st = Math.floor(n.x);
       return {id, name: n.name, rank: i + 1, stage: st, realm: stageName(st).full, path: st >= 9 ? TH_PATH[n.path].name : '', pers: TH_PERS[n.tr].name, persd: TH_PERS[n.tr].d, root: ROOTS[n.g].name, g: n.g,
         rel: n.rel, tier: thTier(n.rel), pw: n.pw, pl: n.pl, odds: thOdds(n), cdD: wait(n.cdD), cdG: wait(n.cdG), cdT: wait(n.cdT), takes: i + 1 < rank && rank - (i + 1) <= 3, above: i + 1 < rank,
-        giftMax: n.rel >= 40, canTalk: n.rel >= 25, owes: t.debts.some(d => d.id === id), lead: Math.floor(n.x) - S.stage};
+        giftMax: n.rel >= 40, canTalk: n.rel >= 25, met: !!(t.seed && id === 'n' + (t.seed.i + 1)), owes: t.debts.some(d => d.id === id), lead: Math.floor(n.x) - S.stage};
     })};
 }
 
@@ -1202,7 +1236,7 @@ const CK_REALM = [null, 'trúc cơ thành công, chân khí hóa lỏng', 'kết
 function ckLine(e) {   // một việc đã ghi thành một vế câu, chưa có năm tháng; {raw} là câu đứng riêng
   const v = e.v || [];
   switch (e.k) {
-    case 'born': return {raw: `${v[1] > 1 ? `Đời thứ ${thuW(v[1])}. ` : ''}${S.name} mang ${ROOTS[v[0]].name.toLowerCase()}. Năm mười sáu tuổi, một tu sĩ vân du ghé qua thôn, trắc linh căn cho, để lại quyển Dẫn Khí Quyết rồi đi.${v[1] > 1 ? ' Lúc đặt tay lên trắc linh thạch, có cảm giác như đã từng làm việc này.' : ''}`};
+    case 'born': return {raw: `${v[1] > 1 ? `Đời thứ ${thuW(v[1])}. ` : ''}${S.name} mang ${ROOTS[v[0]].name.toLowerCase()}. Năm mười sáu tuổi, ${v[2] ? 'một đêm mưa, có người áo xám xách đèn đồng ghé trú dưới hiên' : 'một tu sĩ vân du ghé qua thôn'}, trắc linh căn cho, để lại quyển Dẫn Khí Quyết rồi đi.${v[1] > 1 ? ' Lúc đặt tay lên trắc linh thạch, có cảm giác như đã từng làm việc này.' : ''}${v[2] ? ' Hết mùa đông thì lên núi, và thấy tên mình đã khắc sẵn trên bậc đá đầu tiên, dưới mười hai cái tên khác.' : ''}`};
     case 'gap': return {raw: `Quãng đời từ đó tới năm ${nYear(v[0])} tuổi không ai chép lại. Khi truyện ký này bắt đầu, ${S.name} đã ở ${v[1]}${v[2] ? ', theo đường ' + v[2] : ''}${v[3] ? ', là tông chủ ' + v[3] : ''}.`};
     case 'realm': return CK_REALM[v[0]] + (v[2] >= 2 ? ` sau ${v[2]} lần thất bại` : '') + (v[1] === 1 ? ', sớm hơn người thường cả một đời' : v[1] === 2 ? ', khi thọ nguyên đã gần cạn' : '');
     case 'kfail': return v[1] ? `độ kiếp ${v[0]} thất bại, trọng thương` : `xung kích ${v[0]} thất bại, chân khí phản phệ`;
@@ -1662,10 +1696,10 @@ function ldDuel(id, same, hits) {   // hits: ba nhịp chạm tụ khí thế, n
 const ldProbe = () => ({c: ldCoef(), ref: ldRef(S.stage), k: ldK()});   // cho công cụ mô phỏng: sức của ngươi so với mặt bằng cùng cảnh giới
 function ldStep(dt) { const d = S.ld; if (d.ch < LD_CH) { d.cT += dt; if (d.cT >= LD_CHT) { d.cT -= LD_CHT; d.ch++; } } else d.cT = 0; }
 
-/* ----- Linh thú (bản 0.9, mở ở Trúc Cơ trung kỳ): một con thú theo ngươi cả đời. Ấp bằng hơi thở, nuôi bằng linh vật, cộng minh bằng nhịp.
+/* ----- Linh thú (bản 0.9; từ bản 0.10 mở ở Luyện Khí tầng 5, ngay sau khi có động phủ): một con thú theo ngươi cả đời. Ấp bằng hơi thở, nuôi bằng linh vật, cộng minh bằng nhịp.
    Nó trợ chiến, đỡ lôi thay lúc độ kiếp, tha quà về, và đời sau còn nhận ra ngươi. Chỉ nuôi một con: đây là bạn đồng hành, không phải bộ sưu tập.
    Sức của nó gói trong một số ltPow() từ 0 tới 1 (cấp, hình thái, tư chất, độ thân); mọi phần cộng cho chủ đều nhân với số ấy và đều hiện ra bằng con số ở thẻ Linh thú. ----- */
-const LT_AT = 10, LT_RE = 3, LT_CH = 600, LT_MAX = 60;
+const LT_AT = 4, LT_RE = 3, LT_CH = 600, LT_MAX = 60;
 const LT_EVO = [{lv: 10, r: 2, core: 6, e: 10}, {lv: 25, r: 4, core: 20, e: 15}, {lv: 45, r: 7, core: 60, e: 20}];
 const LT_Q = ['Phàm', 'Linh', 'Huyền', 'Địa', 'Thiên'], LT_STN = ['ấu thú', 'thành thú', 'linh thú', 'thần thú'], LT_STW = [0.1, 0.25, 0.4, 0.5];
 const LT_BOND = [[0, 'còn lạ hơi'], [10, 'quen hơi'], [30, 'quấn chủ'], [60, 'hộ chủ'], [100, 'bản mệnh']];
@@ -1797,7 +1831,7 @@ function ltGift(off, sum) {
 function ltStep(dt, off, sum) {
   const L = S.lt, e = L.egg, b = L.b; ltOff = !!off;
   if (L.ch < 3) { L.cT += dt; while (L.cT >= LT_CH && L.ch < 3) { L.cT -= LT_CH; L.ch++; } if (L.ch >= 3) L.cT = 0; }
-  if (e) { if (e.w < 100) e.w = Math.min(100, e.w + dt * (off ? 0.2 : 0.4)); if (e.w >= 100 && !e.rdy) { e.rdy = 1; log(`${LT_KINDS[e.k].egg} rung lên từng hồi: sắp nở. Vào Động phủ truyền linh khí cho nó.`, 'tip'); if (!off && hook.lt) hook.lt('ready'); } }
+  if (e) { if (e.w < 100) e.w = Math.min(100, e.w + dt * (off ? 0.3 : 0.6)); if (e.w >= 100 && !e.rdy) { e.rdy = 1; log(`${LT_KINDS[e.k].egg} rung lên từng hồi: sắp nở. Vào Động phủ truyền linh khí cho nó.`, 'tip'); if (!off && hook.lt) hook.lt('ready'); } }
   if (!b) { ltOff = false; return; }
   if (b.hurt > 0) { b.hurt -= dt; if (b.hurt <= 0) { b.hurt = 0; if (!off) log(`${b.name} đã lành.`, 'ev'); } }
   b.full = Math.max(0, b.full - dt / 6);
@@ -2048,12 +2082,22 @@ EVENTS.push(
 {id: 'lt_mua', w: 7, cond: () => !!S.lt.b && S.stage >= 13, title: 'Kẻ lạ hỏi mua', text: () => { const b = S.lt.b; return `Một tu sĩ áo gấm chặn ngươi giữa phường thị, mắt không rời ${b.name}. «Con ${LT_KINDS[b.k].forms[b.st]} này tư chất không tệ. Đạo hữu ra giá đi, bao nhiêu linh thạch ta cũng trả.»`; }, opts: () => { const b = S.lt.b; return [
   {label: 'Không bán', run: () => { ltBond(4); return `Ngươi gọi ${b.name} một tiếng rồi đi thẳng. Nó không hiểu tiếng người, nhưng từ hôm ấy bám ngươi hơn hẳn.`; }},
   {label: 'Hỏi lại: đạo lữ của ngươi thì bán bao nhiêu?', run: () => { ins(2); ltBond(2); return `Gã áo gấm đỏ mặt bỏ đi. Mấy tán tu bán hàng gần đó cười ồ. ${b.name} ngẩng đầu rất cao suốt đoạn đường về. Minh ngộ +2%.`; }}]; }});
+/* Kỳ ngộ dựng sẵn (bản 0.10), nối truyện mở đầu vào game: người có tên khắc ngay trên tên ngươi. Cách ngươi đáp thành thiện cảm ban đầu của người ấy trên Thiên Kiêu Bảng. */
+const EV13 = {id: 'ten13', w: 0, title: 'Người rửa kiếm bên suối',
+  text: () => { const n = S.th.names[11]; return `Dưới chân bậc đá có một khe suối. Một kẻ trạc tuổi ngươi đang ngồi rửa kiếm, không ngẩng lên: «${S.name}, phải không? Tên ngươi khắc ngay dưới tên ta. Ta là ${n}.» Ngươi chưa kịp đáp, kẻ ấy nói thêm: «Ta lên núi trước ngươi ba ngày. Hôm ta tới, tên ngươi đã nằm sẵn ở đó rồi.»` + (metaLives() ? ' Ngươi nhìn bàn tay cầm kiếm kia và thấy quen, như đã từng thấy nó ở một đời nào khác.' : ''); },
+  opts: () => { const n = S.th.names[11], seed = rel => { S.st.f.t13 = 1; S.th.seed = {i: 11, rel}; };
+    return [
+    {label: '«Vậy ai khắc?»', hint: 'Hỏi cho ra lẽ', run: () => { seed(8); ins(2); ck('ch', `gặp ${n}, kẻ có tên khắc ngay trên tên mình ở bậc đá đầu tiên; hai người cùng không biết ai đã khắc`); return `${n} tra kiếm vào vỏ. «Ta cũng đang muốn biết. Mười ba cái tên, cùng một nét đục, mà hỏi quanh núi không ai thấy kẻ cầm đục.» Kẻ ấy nhìn ngươi một lúc rồi gật đầu, như vừa ghi nhớ một khuôn mặt. Minh ngộ +2%.`; }},
+    {label: 'Rủ đi chung một đoạn', hint: 'Đường núi dài', run: () => { seed(15); S.pills.tk++; ck('ch', `gặp ${n}, kẻ có tên khắc ngay trên tên mình ở bậc đá đầu tiên; hai người leo chung một đoạn đường núi`); return `Hai người leo chung tới chỗ đường rẽ. ${n} ít lời, nhưng lúc chia tay dúi cho ngươi một viên Tụ Khí Đan: «Lên tới Thiên Kiêu Bảng thì tìm ta.» Ngươi chưa nghe tên tấm bảng ấy bao giờ.`; }},
+    {label: '«Khắc dưới chưa chắc đã lên sau.»', hint: 'Không chịu kém', run: () => { seed(-8); ck('ch', `gặp ${n}, kẻ có tên khắc ngay trên tên mình ở bậc đá đầu tiên, và buông một câu không chịu kém`); return `${n} bật cười, lần đầu ngẩng lên nhìn ngươi. «Được. Ta chờ xem.» Ngươi leo một mạch tới tối, không nghỉ. Tu vi +${tuMin(1.5)}.`; }}]; }};
+const ev13 = () => !S.st.f.t13 && S.stage < 6 && !S.th.npcs.length && Array.isArray(S.th.names) && S.th.names.length >= 12;
 function nextEvent() {
   const pool = EVENTS.filter(e => e.id !== S.lastEv && (!e.cond || e.cond()));
   let x = R() * pool.reduce((a, e) => a + e.w, 0), ev = pool[0];
   for (const e of pool) { x -= e.w; if (x < 0) { ev = e; break; } }
+  if (ev13()) ev = EV13;   // kỳ ngộ đầu tiên của một đời: cái tên khắc ngay trên tên ngươi
   const who = ev.pre ? ev.pre() : null;
-  curEv = {ev, opts: ev.opts(who)}; S.lastEv = ev.id; S.evPending = false; S.evT = rf(80, 160) * (ltIs('loc') ? 1 - 0.25 * ltPow() : 1);
+  curEv = {ev, opts: ev.opts(who)}; S.lastEv = ev.id; S.evPending = false; S.evT = (S.stage < 9 ? rf(50, 90) : rf(80, 160)) * (ltIs('loc') ? 1 - 0.25 * ltPow() : 1);
   return {title: ev.title, text: typeof ev.text === 'function' ? ev.text(who) : ev.text, opts: curEv.opts.map(o => ({label: o.label, hint: o.hint || '', off: !!o.off || (o.need != null && S.stones < o.need)}))};
 }
 function chooseEvent(i) {
@@ -2069,7 +2113,7 @@ const QUESTS = [
   {id: 'tap', t: 'Thổ nạp', goal: 'Chạm trúng nhịp 3 lần', tab: 'tu', n: 3, cur: () => S.stat.perfect, rw: {e: 3},
     how: 'Quanh nhân vật có một vòng sáng nở ra rồi thu vào theo hơi thở. Chạm vào tranh đúng lúc vòng sáng chạm vòng vàng bên ngoài. Trúng nhịp liên tiếp thì mỗi lần được thêm 10% tu vi, tối đa gấp đôi.'},
   {id: 'break', t: 'Đột phá', goal: 'Lên Luyện Khí tầng 2', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 1 ? 1 : 0, rw: {pills: {tk: 1}},
-    how: 'Tu vi tự tăng theo thời gian, kể cả khi ngươi không chạm. Thanh tu vi đầy thì bấm Đột phá. Khi ấy ba vòng sáng lần lượt thu về: chạm đúng lúc mỗi vòng chạm vòng vàng để xung quan, mỗi lần trúng thêm 4% tỷ lệ, hoàn mỹ thêm 6%. Tiểu cảnh giới gốc 90%; thất bại thì hao một phần tu vi nhưng lần sau dễ hơn 8%.'},
+    how: 'Tu vi tự tăng theo thời gian, kể cả khi ngươi không chạm. Thanh tu vi đầy thì bấm Đột phá. Khi ấy ba vòng sáng lần lượt thu về: chạm đúng lúc mỗi vòng chạm vòng vàng để xung quan, mỗi lần trúng thêm 4% tỷ lệ, hoàn mỹ thêm 6%. Ba lần đột phá đầu tiên của một đời chắc chắn thành. Về sau tiểu cảnh giới gốc 90%; thất bại thì hao một phần tu vi nhưng lần sau dễ hơn 8%.'},
   {id: 'pill', t: 'Đan dược', goal: 'Uống 1 viên Tụ Khí Đan', tab: 'tu', sel: '#b-tk', n: 1, cur: () => S.stat.tk, rw: {e: 4},
     how: 'Tụ Khí Đan cho ngay lượng tu vi bằng 1 phút tu luyện. Mỗi viên thêm 12% đan độc. Đan độc càng cao thì viên sau càng kém hiệu lực, và tự tan dần theo thời gian.'},
   {id: 'tech', t: 'Công pháp', goal: 'Tham ngộ công pháp lên tầng 2', tab: 'tu', sel: '[data-act="tech"]', n: 1, cur: () => S.tech.lvl >= 2 || S.tech.tier > 0 ? 1 : 0, rw: {pills: {hx: 1}},
@@ -2084,10 +2128,14 @@ const QUESTS = [
     how: 'Động phủ là nơi ngươi bế quan. Tụ Linh Trận: mỗi cấp thêm 12% tốc độ tu luyện. Các công trình khác tự sinh linh thảo và linh thạch, kể cả lúc ngươi vắng mặt.'},
   {id: 'field', t: 'Linh điền, linh mạch', goal: 'Dựng Linh Điền và Linh Mạch', tab: 'cave', sel: '[data-act="up"][data-id="ld"]', need: 3, n: 2, cur: () => (S.cave.ld ? 1 : 0) + (S.cave.lm ? 1 : 0), rw: {mats: {herb: 3, core: 1}},
     how: 'Linh Điền mỗi cấp sinh 0,4 linh thảo một phút. Linh Mạch sinh linh thạch, lên cảnh giới càng cao càng nhiều. Cả hai vẫn chạy khi ngươi vắng mặt, tối đa 8 giờ một lần.'},
+  {id: 'egg', t: 'Trứng linh thú', goal: 'Nhận một quả trứng linh thú', tab: 'cave', sel: '#lt-box', need: 4, n: 1, cur: () => (S.lt.egg || S.lt.b ? 1 : 0), rw: {e: 3},
+    how: 'Từ Luyện Khí tầng 5, ở mục Động phủ có thêm Linh thú. Chọn một trong ba quả trứng: Hồ thiên về công, Quy thiên về thủ, Lộc giúp tu luyện. Chỉ nhận được một quả, và con thú nở ra sẽ theo ngươi cả đời.'},
   {id: 'boss', t: 'Thủ lĩnh', goal: 'Hạ Lang Vương Một Mắt', tab: 'hunt', sel: '#b-boss', n: 1, cur: () => S.bossDone[0] ? 1 : 0, rw: {mats: {ore: 3}},
     how: 'Hạ đủ 8 yêu thú trong vùng thì thủ lĩnh lộ diện. Thủ lĩnh mạnh hơn hẳn: xem dòng Mức độ trước khi đánh, nếu ghi quá sức thì tu thêm vài tầng hoặc kiếm pháp bảo đã. Hạ lần đầu chắc chắn rơi pháp bảo và mở vùng kế tiếp.'},
   {id: 'enh', t: 'Pháp bảo', goal: 'Cường hóa một pháp bảo', tab: 'me', sel: '[data-act="enh"]', n: 1, cur: () => S.glv.w + S.glv.a + S.glv.c > 0 ? 1 : 0, rw: {e: 5},
     how: 'Pháp bảo có ba ô: vũ khí tăng công kích, hộ giáp tăng sinh mệnh, linh bội tăng tốc độ tu luyện. Nhặt được món mạnh hơn thì tự trang bị, món yếu hơn tự bán. Cường hóa ở mục Nhân vật tốn linh thạch và khoáng thạch, mỗi cấp thêm 10%; cấp cường hóa giữ nguyên khi đổi món mới.'},
+  {id: 'lt', t: 'Linh thú', goal: 'Ấp nở một linh thú', tab: 'cave', sel: '#lt-box', need: 4, n: 1, cur: () => (S.lt.b ? 1 : 0), rw: {mats: {herb: 6, core: 2}},
+    how: 'Trứng ấm dần theo thời gian, và ấm nhanh hơn mỗi lần ngươi thổ nạp trúng nhịp. Đủ ấm thì truyền linh khí bằng sáu vòng nhịp: trúng càng nhiều, tư chất lúc nở càng cao.'},
   {id: 'furnace', t: 'Luyện đan', goal: 'Dựng Đan Lô, luyện thành 1 viên đan', tab: 'cave', sel: '[data-act="up"][data-id="dl"]', need: 3, n: 1, cur: () => S.stat.crafted, rw: {mats: {herb: 4, core: 2}},
     how: 'Dựng Đan Lô trong Động phủ rồi luyện đan từ linh thảo và yêu đan. Tỷ lệ thành đan 65% ở cấp 1, mỗi cấp thêm 5%. Luyện hỏng thì mất nguyên liệu. Đan Lô cấp 2 luyện được Phá Cảnh Đan, cấp 4 luyện được Diên Thọ Đan.'},
   {id: 'market', t: 'Phường thị', goal: 'Mua 1 món ở phường thị', tab: 'mk', need: 5, n: 1, cur: () => S.stat.bought, rw: {pills: {tk: 1}},
@@ -2095,7 +2143,7 @@ const QUESTS = [
   {id: 'th', t: 'Thiên Kiêu Bảng', goal: 'Tỷ thí một trận, thắng thua đều được', tab: 'me', sel: '[data-act="thOpen"]', need: 6, n: 1, cur: () => S.th.wins + S.th.losses, rw: {e: 3},
     how: 'Từ Luyện Khí tầng 7, tên ngươi nằm cuối Thiên Kiêu Bảng, dưới mười hai người cùng lứa. Họ cũng tu luyện, cũng đột phá, cũng thách đấu nhau, và lúc này đều đi trước ngươi. Mở bảng ở mục Nhân vật, chạm vào một người để xem cảnh giới, tính nết và ngươi so với họ ra sao. Thắng người đứng trên trong vòng ba hạng thì ngươi lấy hạng của họ. Trước trận có ba vòng nhịp: mỗi nhịp trúng cho thêm công kích trong trận ấy. Thua cũng không mất gì ngoài chút sinh mệnh.'},
   {id: 'lk9', t: 'Luyện Khí tầng 9', goal: 'Đạt Luyện Khí tầng 9', tab: 'tu', n: 1, cur: () => S.stage >= 8 ? 1 : 0, rw: {pills: {pc: 1}},
-    how: 'Mỗi tầng cần nhiều tu vi gấp rưỡi tầng trước. Muốn nhanh: nâng Tụ Linh Trận, tham ngộ công pháp, đeo linh bội, uống Tụ Khí Đan và thổ nạp đúng nhịp.'},
+    how: 'Càng lên cao thanh tu vi càng dài. Muốn nhanh: nâng Tụ Linh Trận, tham ngộ công pháp, đeo linh bội, uống Tụ Khí Đan và thổ nạp đúng nhịp.'},
   {id: 'tc', t: 'Trúc Cơ', goal: 'Đột phá Trúc Cơ', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 9 ? 1 : 0, rw: {e: 3},
     how: 'Đại cảnh giới đầu tiên, tỷ lệ gốc 60%. Uống Phá Cảnh Đan trước khi bấm để thêm 20%. Thành công thì thọ nguyên lên 200 năm và linh khí hấp thu nhanh gấp 4.'},
   {id: 'ck', t: 'Truyện ký', goal: 'Mở Truyện ký', tab: 'tu', sel: '[data-act="ckOpen"]', need: 9, n: 1, cur: () => S.flags.ck ? 1 : 0, rw: {e: 3},
@@ -2106,8 +2154,6 @@ const QUESTS = [
     how: 'Trúc Cơ xong, ngươi chọn con đường của riêng mình. Kiếm tu lấy chiến dưỡng đạo, Đan tu lấy đan nhập đạo, Thể tu lấy thân chứng đạo, Trận tu lấy trận dưỡng đạo. Mỗi đạo có cách tu, tâm pháp và hình tướng riêng. Về sau đổi đạo được nhưng tốn linh thạch.'},
   {id: 'skill', t: 'Tâm pháp', goal: 'Học 3 bậc tâm pháp', tab: 'me', sel: '[data-act="learn"]', need: 9, n: 3, cur: () => pathSpent(), rw: {pills: {pc: 1}},
     how: 'Mỗi tiểu cảnh giới từ Trúc Cơ cho 1 đạo điểm, lên đại cảnh giới được thêm 1. Mỗi tâm pháp có 3 bậc, mỗi bậc tốn 1 điểm. Tâm pháp tầng hai mở ở Kim Đan, tầng ba ở Nguyên Anh. Điểm không đủ học hết sớm, nên thứ tự học là lựa chọn của ngươi.'},
-  {id: 'lt', t: 'Linh thú', goal: 'Ấp nở một linh thú', tab: 'cave', sel: '#lt-box', need: 10, n: 1, cur: () => (S.lt.b ? 1 : 0), rw: {mats: {herb: 6, core: 2}},
-    how: 'Tới Trúc Cơ trung kỳ, ở mục Động phủ có thêm Linh thú. Chọn một trong ba quả trứng: Hồ thiên về công, Quy thiên về thủ, Lộc giúp tu luyện. Trứng ấm dần theo thời gian, và ấm nhanh hơn mỗi lần ngươi thổ nạp trúng nhịp. Đủ ấm thì truyền linh khí bằng sáu vòng nhịp: trúng càng nhiều, tư chất lúc nở càng cao.'},
   {id: 'tech2', t: 'Công pháp Huyền phẩm', goal: 'Hạ Lôi Giao ở Đầm Lôi Trạch', tab: 'hunt', n: 1, cur: () => S.bossDone[2] || S.tech.tier >= 1 ? 1 : 0, rw: {mats: {ore: 4}},
     how: 'Thủ lĩnh Đầm Lôi Trạch giữ ngọc giản công pháp Huyền phẩm, nhanh gấp đôi Hoàng phẩm. Các vùng sau còn có Địa, Thiên và Tiên phẩm.'},
   {id: 'kiep', t: 'Thiên kiếp', goal: 'Vượt thiên kiếp, kết Kim Đan', tab: 'tu', sel: '#b-break', n: 1, cur: () => S.stage >= 13 ? 1 : 0, rw: {pills: {dt: 1}},
@@ -2135,6 +2181,8 @@ function rewardText(rw) {
   for (const k in rw.mats || {}) a.push(rw.mats[k] + ' ' + MAT_NAME[k]);
   return a.join(', ');
 }
+const UNLOCKS = [[1, 'Lịch luyện'], [3, 'Động phủ'], [4, 'Linh thú'], [5, 'Phường thị'], [6, 'Thiên Kiêu Bảng'], [9, 'Đạo lộ'], [13, 'Bí cảnh'], [17, 'Môn hạ'], [21, 'Pháp tắc'], [29, 'Tông môn']];
+function nextUnlock() { const u = UNLOCKS.find(x => x[0] > S.stage); return u ? {at: u[0], name: u[1], where: stageName(u[0]).full, left: u[0] - S.stage} : null; }
 function questInfo() {
   const q = QUESTS.find(x => !S.qd[x.id]); if (!q) return null;
   const cur = Math.min(q.n, Math.floor(+q.cur() || 0));
@@ -2238,6 +2286,7 @@ return {REALMS, STAGES, LAST, ZONES, PILLS, CAVE, RECIPES, TIERS, TIER_MULT, RAR
   tmInfo, tmFound, tmHallUp, tmSend,
   thInfo, thDuelCheck, thDuel, thGift, thTalk, thProbe: (hp, atk) => threatOf(hp, atk, false), power,
   storyInfo, storyOpen, storyChoose, storyDefer, chronicle, endingInfo, metaInfo, reincarnate, ENDS, END_ORDER,
+  introInfo, nextUnlock, tapState,
   ldInfo, ldCode, ldParse, ldAdd, ldRemove, ldSetMsg, ldSample, ldDuelCheck, ldDuel, ldProbe,
   achInfo, achSetTitle, achSeen,
   LT_KINDS, ltInfo, ltPick, ltHatchStart, ltHatchFinish, ltName, ltFeed, ltResStart, ltResFinish, ltEvoStart, ltEvoFinish, ltHeal, ltReunion, ltAsked};

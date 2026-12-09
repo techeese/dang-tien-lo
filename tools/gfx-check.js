@@ -15,15 +15,16 @@ const path = require('path');
   const ride = () => page.evaluate(() => new Promise(ok => { let k = 0; const cv = document.querySelector('#cv'), loop = () => { const p = DTL_DEBUG.Scene.debug.pulse; if (!p) return ok(k); if (p.eta != null && p.eta < 0.03) { cv.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); k++; } requestAnimationFrame(loop); }; loop(); }));
 
   await page.goto(file + '?gfx=' + mode); await page.waitForTimeout(500);
+const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comic.on').count()); i++) await pg.waitForTimeout(50); if (await pg.locator('#comic.on').count()) { await pg.locator('#cm-skip').tap(); await pg.waitForTimeout(350); } };   // bản 0.10: truyện mở đầu hiện trước và sau màn tạo nhân vật; các bài thử cũ bỏ qua nó (tools/intro-flow.js thử riêng)
   await step('màn tạo nhân vật: cảnh 3D hiện trong khung tranh, không vòng nhịp; trắc linh căn thì hào quang đổi theo; vào game thì cảnh về lại chỗ cũ', async () => {
-    await page.waitForTimeout(900);
+    await skipCm(page); await page.waitForTimeout(900);
     const a = await page.evaluate(() => { const art = document.querySelector('.cr-art'), cv3 = document.querySelector('#cv3'), cv = document.querySelector('#cv'), r = cv3.getBoundingClientRect(), ar = art.getBoundingClientRect();
       const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let ink = 0; for (let i = 3; i < px.length; i += 64) if (px[i] > 8) ink++;
       return [art.classList.contains('g3'), cv3.parentNode === art, cv.parentNode === art, Math.round(r.width) === Math.round(ar.width) && Math.round(r.height) === Math.round(ar.height), getComputedStyle(document.querySelector('#cv0')).display, ink]; });
     if (a.slice(0, 5).join() !== 'true,true,true,true,none') throw new Error('cảnh 3D chưa lên khung tranh: ' + a); if (a[5] > 0) throw new Error('màn tạo nhân vật còn vẽ vòng nhịp: ' + a[5]);
     await shot('00-tao-nhan-vat'); await page.fill('#in-name', 'Thử Cảnh'); await page.tap('#btn-roll'); await page.waitForTimeout(700); await shot('00-tao-nhan-vat-2');
     await page.touchscreen.tap(195, 120); await page.waitForTimeout(200); if (await page.evaluate(() => TD.S.stat.taps)) throw new Error('chạm vào khung tranh lúc tạo nhân vật mà vẫn tính điểm');
-    await page.tap('#btn-go'); await page.waitForTimeout(1500);
+    await page.tap('#btn-go'); await skipCm(page); await page.waitForTimeout(1500);
     const b = await page.evaluate(() => { const sc = document.querySelector('#scene'), cv3 = document.querySelector('#cv3'), cv = document.querySelector('#cv'); return [cv3.parentNode === sc, cv.parentNode === sc, sc.firstElementChild === cv3, cv3.nextElementSibling === cv, document.querySelector('.cr-art').classList.contains('g3')]; });
     if (b.join() !== 'true,true,true,true,false') throw new Error('vào game mà cảnh chưa về chỗ cũ: ' + b);
   });
@@ -98,11 +99,11 @@ const path = require('path');
     const c2 = await browser.newContext({ viewport: { width: 390, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), p2 = await c2.newPage();
     p2.on('pageerror', e => errs.push('PAGEERROR(2) ' + e.message));
     await p2.goto(file + '?gfx=' + mode); await p2.waitForTimeout(1200);
-    await p2.evaluate(() => DTL_DEBUG.slow()); await p2.waitForTimeout(500);
+    await skipCm(p2); await p2.evaluate(() => DTL_DEBUG.slow()); await p2.waitForTimeout(500);
     const a = await p2.evaluate(() => { const art = document.querySelector('.cr-art'), sc = document.querySelector('#scene'); return [DTL_DEBUG.Scene.kind, art.classList.contains('g3'), document.querySelector('#cv3').parentNode === sc, document.querySelector('#cv').parentNode === sc, getComputedStyle(document.querySelector('#cv0')).display, getComputedStyle(document.querySelector('#cv3')).display]; });
     if (a.join() !== '2d,false,true,true,block,none') throw new Error('đổi cảnh ở màn tạo nhân vật sai: ' + a);
     await p2.screenshot({ path: path.join(out, 'g-16-tao-nhan-vat-co-dien.png') });
-    await p2.fill('#in-name', 'Máy Chậm'); await p2.tap('#btn-roll'); await p2.waitForTimeout(100); await p2.tap('#btn-go'); await p2.waitForTimeout(1200);
+    await p2.fill('#in-name', 'Máy Chậm'); await p2.tap('#btn-roll'); await p2.waitForTimeout(100); await p2.tap('#btn-go'); await skipCm(p2); await p2.waitForTimeout(1200);
     const t0 = await p2.evaluate(() => TD.S.stat.taps), b = await p2.locator('#cv').boundingBox(); await p2.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.6); await p2.waitForTimeout(300);
     if (!((await p2.evaluate(() => TD.S.stat.taps)) > t0)) throw new Error('vào game bằng cảnh Cổ điển mà chạm không ăn');
     await c2.close();

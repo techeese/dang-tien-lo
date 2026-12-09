@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1720">
 <title>Đăng Tiên Lộ</title>
-<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, nuôi một linh thú đồng hành (hồ, quy hoặc lộc) từ quả trứng cho tới lúc hóa hình thành thần thú, theo một cốt truyện mười hồi có sáu kết cục. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
+<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, nuôi một linh thú đồng hành (hồ, quy hoặc lộc) từ quả trứng cho tới lúc hóa hình thành thần thú, theo một cốt truyện mười hồi có sáu kết cục, mở đầu bằng sáu trang truyện tranh. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
 <meta name="description" content="Game tu tiên chạy trên trình duyệt, cảnh 3D vẽ theo lối tranh thủy mặc: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đăng Tiên Lộ">
@@ -90,7 +90,7 @@ h1,h2,h3{text-wrap:balance}
   <div class="cr-art" aria-hidden="true"><i class="moon"></i><i class="m m1"><b></b></i><i class="m m2"><b></b></i><i class="m m3"><b></b></i><canvas id="cv0"></canvas></div>
   <div class="cr-body">
     <h1 class="cr-title">Đăng Tiên Lộ <span class="stamp" aria-hidden="true">仙</span></h1>
-    <p class="cr-lead" id="cr-lead">Năm ngươi mười sáu tuổi, một tu sĩ vân du ghé qua thôn nhỏ dưới chân núi. Người ấy đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, hôm nay sẽ rõ.»</p>
+    <p class="cr-lead" id="cr-lead">Năm ngươi mười sáu tuổi, một đêm mưa, có người áo xám xách đèn đồng ghé trú dưới hiên. Người ấy đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, đêm nay sẽ rõ.»</p>
     <p class="d" id="cr-meta" hidden></p>
     <p class="d" id="cr-inv" hidden></p>
     <div class="field"><label for="in-name">Đạo hiệu</label><input id="in-name" type="text" maxlength="16" placeholder="Vô Danh" autocomplete="off"></div>
@@ -135,6 +135,7 @@ h1,h2,h3{text-wrap:balance}
       <div class="r"><div class="stones gold" title="Linh thạch"><svg class="ic" aria-hidden="true"><use href="#i-stone"/></svg><span class="num" id="h-stones">0</span></div><button data-act="help" id="btn-help" aria-label="Cẩm nang"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></button><button data-act="set" id="btn-set" aria-label="Thiết lập"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     </div>
     <p class="hint" id="hint"></p>
+    <div id="zen" aria-hidden="true"></div>
     <div class="realm" id="realm"><h1 id="r-name">Luyện Khí</h1><p id="r-sub">Tầng 1</p></div>
   </section>
 
@@ -147,9 +148,29 @@ h1,h2,h3{text-wrap:balance}
   .bar.neg i{background:var(--cin)}
   .bar.hp i{background:linear-gradient(90deg,#8f2a1a,#d5593c)}
   .prog-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:5px;color:var(--dim);white-space:nowrap}
+  /* Bản 0.10: nhịp chạm có sức nặng. Thanh sáng lên mỗi nhịp trúng; năm chấm đếm chuỗi giữ nhịp, đủ năm là nhập định */
+  .prog{overflow:hidden}
+  .prog-meta #tu-num{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .bar-row{display:flex;align-items:center;gap:10px}
+  .bar-row .bar{flex:1 1 auto;min-width:0}
+  .bar.hit{animation:barHit .42s ease-out}
+  .bar.hit i{transition:width .12s ease-out}
+  .bar.zen{animation:barZen 1.1s ease-out}
+  @keyframes barHit{0%{box-shadow:0 0 0 0 rgba(217,180,90,.9);transform:scaleY(1.5)}100%{box-shadow:0 0 0 7px rgba(217,180,90,0);transform:scaleY(1)}}
+  @keyframes barZen{0%{box-shadow:0 0 0 0 rgba(246,222,140,1),0 0 18px 4px rgba(246,222,140,.9);transform:scaleY(2)}100%{box-shadow:0 0 0 12px rgba(246,222,140,0),0 0 0 0 rgba(246,222,140,0);transform:scaleY(1)}}
+  .pips{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+  .pips i{width:7px;height:7px;border-radius:50%;background:#1c2f3a;border:1px solid var(--line);transition:background .15s,transform .15s}
+  .pips i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+  .pips.zen i{background:#f6de8c;border-color:#f6de8c;animation:pipZen .9s ease-out}
+  @keyframes pipZen{0%{transform:scale(2.1);box-shadow:0 0 10px 3px rgba(246,222,140,.9)}100%{transform:scale(1.15);box-shadow:0 0 0 0 rgba(246,222,140,0)}}
+  #zen{position:absolute;left:14px;bottom:12px;z-index:3;pointer-events:none;opacity:0;transform-origin:0 100%;font:700 28px/1 var(--disp);color:#f8e7a6;text-shadow:0 2px 0 rgba(6,12,16,.85),0 0 12px rgba(6,12,16,.9),0 0 24px rgba(246,222,140,.55)}
+  #zen small{display:block;margin-top:5px;font:600 13px/1.2 var(--body);color:#f3e6c0;text-shadow:0 1px 0 rgba(6,12,16,.9),0 0 8px rgba(6,12,16,.9)}
+  #app.big #zen{bottom:88px}
+  #zen.on{animation:zenIn 1.7s ease-out}
+  @keyframes zenIn{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.08)}26%{transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
   </style>
   <div class="prog">
-    <div class="bar" id="tu-bar" role="progressbar" aria-label="Tu vi"><i id="tu-fill"></i></div>
+    <div class="bar-row"><div class="bar" id="tu-bar" role="progressbar" aria-label="Tu vi"><i id="tu-fill"></i></div><span class="pips" id="pips" title="Giữ nhịp: sáng đủ năm chấm là nhập định" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div class="prog-meta"><span class="num" id="tu-num">Tu vi 0 / 30</span><span class="num" id="tu-rate">+1/giây</span></div>
   </div>
 
@@ -282,11 +303,54 @@ canvas.pet{display:block;flex:none;background:radial-gradient(ellipse at 50% 88%
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.8"/><circle cx="12" cy="12" r="6.2"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8"/></symbol>
   <symbol id="i-stone" viewBox="0 0 24 24"><path d="M7 4h10l4 6-9 10L3 10zM3 10h18M9 10l3 10 3-10M7 4l2 6M17 4l-2 6"/></symbol>
 </defs></svg>
+<style>
+/* Truyện mở đầu (bản 0.10): mỗi trang một khung tranh ở trên, lời dẫn ở dưới. Chạm bất cứ đâu để lật trang, lúc nào cũng bỏ qua được. */
+#comic{position:fixed;inset:0;z-index:28;display:none;justify-content:center;background:#04080b;user-select:none;-webkit-user-select:none;cursor:pointer}
+#comic.on{display:flex}
+.cm-col{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;background:#070c11;box-shadow:0 0 0 1px var(--line)}
+.cm-art{position:relative;flex:0 0 61%;min-height:240px;overflow:hidden;background:#05090d}
+.cm-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 55%}
+.cm-art canvas.go{animation:cmZoom 16s ease-out both}
+@keyframes cmZoom{0%{transform:scale(1)}100%{transform:scale(1.075)}}
+.cm-vg,.cm-gr{position:absolute;inset:0;pointer-events:none}
+.cm-vg{background:radial-gradient(ellipse 85% 80% at 50% 52%,rgba(2,6,10,0) 38%,rgba(2,6,10,.3) 100%)}
+.cm-art.night .cm-vg{background:radial-gradient(ellipse 85% 80% at 50% 52%,rgba(2,6,10,0) 34%,rgba(2,6,10,.62) 100%)}
+.cm-gr{background-size:48px 48px;mix-blend-mode:overlay;opacity:.55}
+.cm-fr{position:absolute;inset:8px;border:1px solid rgba(217,180,90,.55);pointer-events:none}
+.cm-skip{position:absolute;right:14px;top:14px;z-index:2;min-height:36px;padding:5px 14px;font-size:13px;color:#dbe3da;background:rgba(7,12,17,.6);border:1px solid rgba(219,227,218,.32);border-radius:999px}
+.cm-body{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:18px 22px 14px}
+.cm-txt{flex:1 1 auto;min-height:0;overflow:hidden}
+.cm-txt p{margin:0 0 9px;font:400 21px/1.36 var(--disp);color:#f0e6cc;opacity:0;animation:cmIn .55s ease-out both;animation-delay:calc(var(--i) * .85s + .25s)}
+.cm-txt p.say{font-style:italic;color:#edc968}
+.cm-txt.all p{animation-delay:0s;animation-duration:.2s}
+@keyframes cmIn{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:none}}
+.cm-foot{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;color:#8fa39d;font-size:13px}
+.cm-dots{display:inline-flex;gap:6px}
+.cm-dots i{width:7px;height:7px;border-radius:50%;background:#2a3840}
+.cm-dots i.on{background:var(--gold)}
+.cm-hint{animation:cmHint 1.6s ease-in-out infinite}
+@keyframes cmHint{50%{opacity:.45}}
+.cm-go{min-width:150px;text-align:center}
+.cm-go[hidden],.cm-hint[hidden]{display:none}
+@media (max-height:600px){.cm-art{flex-basis:54%}.cm-txt p{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.cm-txt p{opacity:1}}
+</style>
+<div id="comic" data-act="cmNext" role="dialog" aria-modal="true" aria-label="Truyện mở đầu">
+  <div class="cm-col">
+    <div class="cm-art" id="cm-art"><canvas id="cm-cv" aria-hidden="true"></canvas><i class="cm-vg"></i><i class="cm-gr" id="cm-gr"></i><i class="cm-fr"></i></div>
+    <button class="cm-skip" id="cm-skip" data-act="cmSkip">Bỏ qua</button>
+    <div class="cm-body">
+      <div class="cm-txt" id="cm-txt" aria-live="polite"></div>
+      <div class="cm-foot"><span class="cm-dots" id="cm-dots"></span><span class="cm-hint" id="cm-hint">Chạm để tiếp ▸</span><button class="seal cm-go" id="cm-go" data-act="cmNext" hidden><b id="cm-go-t">Bước lên</b></button></div>
+    </div>
+  </div>
+</div>
 <div id="sheet" class="ov" role="dialog" aria-modal="true" aria-label="Thông báo"><div class="sheet-box" id="sheet-box"></div></div>
 <div id="toast" role="status"></div>
 
 <script src="core.js"></script>
 <script src="beast.js"></script>
+<script src="comic.js"></script>
 <script src="scene.js"></script>
 <script src="scene3d.js"></script>
 <script src="audio.js"></script>

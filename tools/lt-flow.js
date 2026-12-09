@@ -36,16 +36,18 @@ const file = 'file://' + path.resolve(process.argv[2]) + '?gfx=' + mode, out = p
   const petOnScene = () => page.evaluate(() => DTL_DEBUG.Scene._pk || '');
   const cardDrawn = () => page.evaluate(() => { const cv = document.querySelector('#lt-box canvas[data-pet]'); if (!cv || !cv.width) return 0; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) n++; return n; });
 
+  const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comic.on').count()); i++) await pg.waitForTimeout(50); if (await pg.locator('#comic.on').count()) { await pg.locator('#cm-skip').tap(); await pg.waitForTimeout(350); } };   // bản 0.10: truyện mở đầu hiện trước và sau màn tạo nhân vật; bài thử này bỏ qua nó (tools/intro-flow.js thử riêng)
   await page.goto(file); await page.waitForTimeout(500);
-  await step('tạo nhân vật, tới Trúc Cơ trung kỳ: bảng mở Linh thú', async () => {
-    await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await page.waitForTimeout(900);
+  await step('tạo nhân vật, tới Luyện Khí tầng 5: bảng mở Linh thú', async () => {
+    await skipCm(page); await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await skipCm(page); await page.waitForTimeout(900);
     await page.tap('[data-act="coachSkip"]'); await page.waitForTimeout(300); await quiet();
     must(await page.evaluate(() => typeof Beast === 'object' && typeof Beast.actor === 'function'), 'beast.js chưa nạp');
-    await page.evaluate(() => { const S = TD.S; TD.QUESTS.forEach(q => { S.qd[q.id] = 1; }); delete S.qd.lt; S.path = 'kiem'; S.stage = 9; S.tu = TD.stageInfo(9).need; S.stones = 5e7; S.insight = 60; S.pity = 9; S.hpf = 1; S.pills.hx = 6; S.mats.herb = 200; S.mats.core = 80; S.mats.ore = 60; for (const n of ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12']) S.flags[n] = 1; });
-    must(!(await page.evaluate(() => TD.ltInfo().open)), 'chưa tới Trúc Cơ trung kỳ mà Linh thú đã mở');
+    await page.evaluate(() => { const S = TD.S; TD.QUESTS.forEach(q => { S.qd[q.id] = 1; }); delete S.qd.lt; S.stage = 3; S.caveOpen = true; S.tu = TD.stageInfo(3).need; S.stones = 5e7; S.insight = 60; S.pity = 9; S.hpf = 1; S.pills.hx = 6; S.mats.herb = 200; S.mats.core = 80; S.mats.ore = 60; for (const n of ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13']) S.flags[n] = 1; });
+    must(!(await page.evaluate(() => TD.ltInfo().open)), 'chưa tới Luyện Khí tầng 5 mà Linh thú đã mở');
     await page.tap('#tab-tu'); await page.waitForTimeout(400); await page.tap('#b-break'); await ride(7000); await page.waitForTimeout(1200);
-    must(await page.evaluate(() => TD.S.stage) === 10, 'chưa lên được Trúc Cơ trung kỳ');
+    must(await page.evaluate(() => TD.S.stage) === 4, 'chưa lên được Luyện Khí tầng 5');
     const h = await head(); must(/Linh thú/.test(h), 'không thấy bảng mở Linh thú: ' + h); await shot('lt-1-unlock');
+    await page.evaluate(() => { const S = TD.S; S.stage = 10; S.path = 'kiem'; S.tu = 0; DTL_DEBUG.Scene.setRealm(1); });   // phần còn lại của bài thử chạy ở Trúc Cơ trung kỳ như bản 0.9
     await tap('#sheet [data-act="goTab"]'); must(await page.locator('#tab-cave[aria-selected="true"]').count(), 'không chuyển sang Động phủ');
     must(/ba quả trứng/i.test(await txt('#lt-box')), 'thẻ Linh thú chưa mời chọn trứng');
   });
@@ -135,9 +137,9 @@ const file = 'file://' + path.resolve(process.argv[2]) + '?gfx=' + mode, out = p
     must(/A Hỏa sẽ tìm lại ngươi/.test(await txt('#sheet-box')), 'bảng luân hồi không nhắc tới linh thú'); await shot('lt-20-reincarnate');
     await tap('#sheet [data-act="reDo"]'); await tap('#sheet [data-act="reDo"]'); await page.waitForTimeout(600);
     must(await page.locator('#creator.on').count(), 'không về màn tạo nhân vật'); must(await petOnScene() === 'null' || await petOnScene() === '', 'màn tạo nhân vật mà cảnh còn thú: ' + await petOnScene());
-    await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await page.waitForTimeout(900); await quiet(); await closeAll();
+    await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await skipCm(page); await page.waitForTimeout(900); await quiet(); await closeAll();
     must(await page.evaluate(() => TD.ltInfo().state) === 'none', 'chưa có động phủ mà cố nhân đã tới');
-    await page.evaluate(() => { TD.S.stage = 3; TD.S.flags.v12 = 1; }); await page.waitForTimeout(2600);
+    await page.evaluate(() => { TD.S.stage = 3; TD.S.flags.v12 = 1; TD.S.flags.v13 = 1; }); await page.waitForTimeout(2600);
     must(/A Hỏa/.test(await head()) && /Cố nhân/i.test(await txt('#sheet .kick')), 'bảng cố nhân không tự mở: ' + await head()); await page.waitForTimeout(300); await shot('lt-21-reunion');
     await tap('#sheet [data-act="close"]'); await page.evaluate(() => { document.querySelector('#tab-cave').click(); }); await page.waitForTimeout(500); must(/có kẻ đang chờ/.test(await txt('#lt-box')), 'để sau thì thẻ phải còn mời ra xem');
     await page.waitForTimeout(2200); must(!(await sheetOn()), 'bảng cố nhân tự mở lại lần hai');

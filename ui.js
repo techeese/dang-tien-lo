@@ -15,12 +15,30 @@ const cloud = {ref: null, on: false, busy: false, at: 0, remote: null};
 
 /* ----- Tranh động (scene.js) ----- */
 const coach = {on: false, step: 0};
+/* Bản 0.10: mỗi nhịp trúng phải thấy ngay trên thanh tu vi (thanh nhảy và sáng lên), năm chấm dưới thanh đếm chuỗi giữ nhịp, đủ năm là nhập định. */
+const VIB_KEY = 'dang-tien-lo.vib.v1'; let vibOn = true, zenT = 0, zenAt = -9;
+try { vibOn = localStorage.getItem(VIB_KEY) !== '0'; } catch (e) { /* không đọc được thì để mặc định */ }
+function buzz(pat) { try { if (vibOn && navigator.vibrate) navigator.vibrate(pat); } catch (e) { /* máy không rung được thì thôi */ } }
+function tuBar() { const st = TD.stageInfo(S.stage), p = Math.min(1, S.tu / st.need); $('#tu-fill').style.width = (p * 100).toFixed(1) + '%'; $('#tu-bar').classList.toggle('full', p >= 1); setT('#tu-num', `Tu vi ${fmt(S.tu)} / ${fmt(st.need)}`); }
+function pipsDraw() {
+  const ts = TD.tapState(), flash = performance.now() - zenAt < 1300, el = $('#pips'), n = flash ? 5 : ts.pips;
+  el.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < n)); el.classList.toggle('zen', flash);
+}
+function barHit(zen) { const bar = $('#tu-bar'); bar.classList.remove('hit', 'zen'); void bar.offsetWidth; bar.classList.add(zen ? 'zen' : 'hit'); tuBar(); }
+function zenFx(g) {
+  zenAt = performance.now(); Sfx.play('zen'); buzz([14, 40, 22]);
+  const z = $('#zen'); z.innerHTML = `Nhập định<small>Tu vi +${fmt(g)}</small>`; z.classList.remove('on'); void z.offsetWidth; z.classList.add('on');
+  clearTimeout(zenT); zenT = setTimeout(pipsDraw, 1350);
+}
 function onTap(kind, streak) {
-  if (!S || !S.created || sheetOn) return null;
-  const perfect = kind === 'perfect', g = TD.tap(perfect, Math.max(0, streak - 1));
-  Sfx.play(perfect ? 'perfect' : kind === 'early' || kind === 'late' ? 'good' : kind === 'off' ? 'off' : 'tap', streak);
+  if (!S || !S.created || sheetOn || cm.on) return null;
+  const perfect = kind === 'perfect', near = kind === 'early' || kind === 'late', g = TD.tap(perfect ? 'perfect' : near ? 'near' : kind === 'off' ? 'off' : 'tap', Math.max(0, streak - 1)), ts = TD.tapState();
+  Sfx.play(perfect ? 'perfect' : near ? 'good' : kind === 'off' ? 'off' : 'tap', streak);
+  if (perfect || near) { barHit(ts.zen); if (perfect) buzz(8); }
+  if (ts.zen) zenFx(g);
+  pipsDraw();
   if (perfect && coach.on && coach.step === 0) setTimeout(() => { if (coach.on && coach.step === 0) { coach.step = 1; coachShow(); } }, 800);
-  return perfect ? (streak > 1 ? `Trúng nhịp ×${streak}  +${fmt(g)}` : `Trúng nhịp  +${fmt(g)}`) : kind === 'early' ? `Sớm  +${fmt(g)}` : kind === 'late' ? `Trễ  +${fmt(g)}` : `+${fmt(g)}`;
+  return ts.zen ? `Nhập định  +${fmt(g)}` : perfect ? (streak > 1 ? `Trúng nhịp ×${streak}  +${fmt(g)}` : `Trúng nhịp  +${fmt(g)}`) : kind === 'early' ? `Sớm  +${fmt(g)}` : kind === 'late' ? `Trễ  +${fmt(g)}` : `+${fmt(g)}`;
 }
 /* Đồ họa: mặc định dựng cảnh 3D (three.js). Người chơi chọn Cổ điển, máy không dựng được WebGL, hoặc cảnh 3D bản nhẹ vẫn giật, thì dùng cảnh Canvas cũ.
    Lựa chọn và ghi nhớ «máy này chậm» giữ theo từng máy. ?gfx= là tay nắm cho bộ chạy thử. */
@@ -70,7 +88,7 @@ function toClassic() {
   return true;
 }
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Sfx.resume(), true);   // trình duyệt chỉ cho phát tiếng sau khi người chơi chạm vào trang; với màn cảm ứng, lần nhấc tay mới được tính
-window.DTL_DEBUG = {get Scene() { return Scene; }, toClassic, slow: onSlow};   // tay nắm cho bộ chạy thử tự động, game không dùng tới
+window.DTL_DEBUG = {get Scene() { return Scene; }, toClassic, slow: onSlow, get comic() { return cm; }, tap: (kind, streak) => onTap(kind, streak)};   // tay nắm cho bộ chạy thử tự động, game không dùng tới
 const ELC = {kim: '#f0d98a', moc: '#8fe0a0', thuy: '#8fc8ff', hoa: '#ff9a6b', tho: '#e0b878', loi: '#c9b6ff', bang: '#b6f0ff', phong: '#a8f0d0'};
 const auraOf = () => S && S.root ? ELC[S.root.v || S.root.els[0]] : null;
 
@@ -195,9 +213,7 @@ function refresh() {
   $('#realm').classList.toggle('long', nm.realm.length > 8);
   setT('#h-stones', fmt(Math.floor(S.stones)));
   setT('#r-name', nm.realm); setT('#r-sub', nm.sub);
-  const p = Math.min(1, S.tu / st.need);
-  $('#tu-fill').style.width = (p * 100).toFixed(1) + '%'; $('#tu-bar').classList.toggle('full', p >= 1);
-  setT('#tu-num', `Tu vi ${fmt(S.tu)} / ${fmt(st.need)}`); setT('#tu-rate', `+${fmt(rate)}/giây`);
+  tuBar(); setT('#tu-rate', `+${fmt(rate)}/giây`); pipsDraw();
   const sk = Scene.streak;
   setT('#hint', sk >= 2 ? `Thổ nạp liên hoàn ×${sk}` : '');
   Scene.cue = (coach.on && coach.step === 0) || S.stat.perfect < 5 || (kiepOn && !S.flags.guard);
@@ -215,7 +231,8 @@ function refresh() {
     if (bb) {
       bb.disabled = !b.ready || busy; bb.classList.toggle('ready', b.ready && !busy);
       setT('#b-break-t', b.type === 'kiep' ? (S.stage >= TD.LAST ? 'Phi thăng' : 'Độ thiên kiếp') : b.major ? 'Đột phá đại cảnh giới' : 'Đột phá');
-      setT('#b-break-s', busy ? 'Đang xung quan, chạm theo nhịp' : b.ready ? `${b.next.full} · ${b.type === 'kiep' ? b.strikes + ' đạo lôi kiếp' : 'tỷ lệ ' + pct(b.chance) + (b.chance < 1 ? ', xung quan thêm tới 18%' : '')}` : `Tới ${b.next.full} còn ${dur((st.need - S.tu) / rate)}`);
+      const nu = TD.nextUnlock(), tease = nu && nu.left === 1 ? ` · mở ${nu.name}` : '';   // tầng kế tiếp mở thứ gì thì báo trước
+      setT('#b-break-s', busy ? 'Đang xung quan, chạm theo nhịp' : b.ready ? `${b.next.full}${tease} · ${b.type === 'kiep' ? b.strikes + ' đạo lôi kiếp' : 'tỷ lệ ' + pct(b.chance) + (b.chance < 1 ? ', xung quan thêm tới 18%' : '')}` : `Tới ${b.next.full} còn ${dur((st.need - S.tu) / rate)}${tease}`);
       const tk = $('#b-tk'), pc = $('#b-pc');
       setT(tk, `Tụ Khí Đan ×${S.pills.tk}`); tk.disabled = S.pills.tk < 1;
       setT(pc, S.pcReady ? 'Phá Cảnh Đan: đã uống' : `Phá Cảnh Đan ×${S.pills.pc}`); pc.disabled = S.pills.pc < 1 || S.pcReady;
@@ -287,13 +304,18 @@ const UNLOCK = {
   21: ['me', 'Mở Pháp tắc', ['Ở mục Nhân vật có thêm Pháp tắc: Canh Kim, Sinh Mộc, Nhu Thủy, Liệt Hỏa, Hậu Thổ.', 'Mỗi buổi ngộ đạo tốn một phần đạo tâm và là tám vòng nhịp trên tranh. Mỗi pháp tắc có nhịp riêng: trúng càng nhiều, cảm ngộ càng sâu.', 'Chọn một pháp tắc làm chủ tu: nó phát huy trọn vẹn, các pháp tắc khác chỉ còn một nửa. Đổi chủ tu được, mỗi lần cách nhau 3 phút.']],
   17: ['cave', 'Mở Môn hạ', ['Nguyên Anh xuất khiếu thành phân thân: chọn cho nó song tu, thế thân lịch luyện hoặc canh lò.', 'Mở hội thu đồ ở mục Động phủ: mỗi lần ba người tới cầu đạo, chọn một. Xem linh căn, tính nết và sở trường.', 'Giao cho mỗi đệ tử một việc. Vắng mặt chúng vẫn làm, và lớn dần theo thời gian.']],
   13: ['hunt', 'Mở Bí cảnh', ['Ở mục Lịch luyện có thêm Bí cảnh. Mỗi chuyến tốn một lệnh bài, 15 phút hồi một lệnh, trữ được 3.', 'Chín tầng, mỗi tầng chọn một cửa: kẻ canh giữ, rương báu, cấm chế, linh tuyền hay cổ bia. Xong mỗi tầng chọn xuống tiếp hoặc mang đồ về.', 'Trong bí cảnh sinh mệnh không tự hồi. Gục thì rơi mất nửa đồ đang mang.', 'Cổ ngọc mang về đổi lấy bí thuật: lợi ích vĩnh viễn chỉ bí cảnh mới có.']],
-  10: ['cave', 'Mở Linh thú', ['Sau một trận mưa, hốc đá sau động phủ lộ ra ba quả trứng linh thú. Nhận được một: Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu.', 'Trứng ấm dần nhờ hơi thở lúc ngươi thổ nạp. Đủ ấm thì truyền linh khí theo nhịp cho nó nở; giữ nhịp càng tốt, tư chất càng cao.', 'Thú lớn nhờ ăn, nhờ cộng minh và nhờ ở cạnh ngươi. Đủ cấp thì hóa hình, ba lần tất cả, mỗi lần một dáng mới ngay trên tranh.', 'Càng thân, nó càng giúp nhiều: tha quà về, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp.']],
+  4: ['cave', 'Mở Linh thú', ['Sau một trận mưa, hốc đá sau động phủ lộ ra ba quả trứng linh thú. Nhận được một: Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu.', 'Trứng ấm dần nhờ hơi thở lúc ngươi thổ nạp. Đủ ấm thì truyền linh khí theo nhịp cho nó nở; giữ nhịp càng tốt, tư chất càng cao.', 'Thú lớn nhờ ăn, nhờ cộng minh và nhờ ở cạnh ngươi. Đủ cấp thì hóa hình, ba lần tất cả, mỗi lần một dáng mới ngay trên tranh.', 'Càng thân, nó càng giúp nhiều: tha quà về, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp.']],
   6: ['me', 'Mở Thiên Kiêu Bảng', ['Ở mục Nhân vật có thêm Thiên Kiêu Bảng: mười hai người cùng lứa với ngươi, ai cũng đang tu luyện, đột phá và thách đấu nhau.', 'Tên ngươi nằm cuối bảng. Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ; trước trận có ba vòng nhịp để tụ khí thế.', 'Tặng lễ để kết giao. Thành đạo hữu thì luận đạo được, thành tri kỷ thì có người hộ đạo lúc độ kiếp. Mỗi người một tính: có kẻ thua là ghi hận.', 'Ngay bên dưới là Lôi Đài: đấu với bóng của người chơi thật, bằng cách chép lời mời gửi cho nhau.']],
   5: ['mk', 'Mở mục Phường thị', ['Bán đan dược và pháp bảo, 5 phút đổi hàng một lần.', 'Pháp bảo chỉ mua được khi mạnh hơn món đang dùng.', 'Phá Cảnh Đan thêm 20% tỷ lệ đột phá, nên để dành cho đại cảnh giới.']]};
 function unlockSheet(stage) {
   const u = UNLOCK[stage]; if (!u) return;
-  if (stage === 10 && TD.ltInfo().state !== 'offer') return;   // đã có linh thú (cố nhân từ đời trước) thì khỏi giới thiệu lại
-  queueSheet(`<p class="kick">Tính năng mới</p><h2>${u[1]}</h2><ul class="sum">${u[2].map(x => `<li>${x}</li>`).join('')}</ul><div class="opts"><button class="seal" data-act="goTab" data-id="${u[0]}"><b>Tới xem</b></button><button class="line c" data-act="close">Để sau</button></div>`);
+  if (stage === 4 && TD.ltInfo().state !== 'offer') return;   // đã có linh thú (cố nhân từ đời trước) thì khỏi giới thiệu lại
+  let pts = u[2];
+  if (stage === 6 && Array.isArray(S.th.names)) {   // đời bắt đầu bằng truyện mở đầu: mười hai cái tên trên bậc đá chính là mười hai người này
+    const ti = TD.thInfo(), met = S.th.seed && ti.open ? ti.list.find(x => x.id === 'n' + (S.th.seed.i + 1)) : null;
+    pts = ['Mười hai cái tên khắc trên bậc đá đầu tiên hóa ra là mười hai người cùng lứa với ngươi. Ai cũng đang tu luyện, đột phá và thách đấu nhau.' + (met ? ` ${esc(met.name)}, kẻ ngươi gặp bên suối, đang đứng hạng ${met.rank}.` : '')].concat(u[2].slice(1));
+  }
+  queueSheet(`<p class="kick">Tính năng mới</p><h2>${u[1]}</h2><ul class="sum">${pts.map(x => `<li>${x}</li>`).join('')}</ul><div class="opts"><button class="seal" data-act="goTab" data-id="${u[0]}"><b>Tới xem</b></button><button class="line c" data-act="close">Để sau</button></div>`);
 }
 
 /* ----- Mục tiêu nhập môn, hướng dẫn lúc đầu, cẩm nang ----- */
@@ -311,9 +333,9 @@ ${q.lock ? `<p class="d">Mục ${tabName} mở khi đạt ${q.lock}. Cứ tu luy
 <div class="opts">${q.done ? '<button class="seal" data-act="qclaim"><b>Nhận thưởng</b></button>' : q.lock || (q.tab === tab && !q.sel) ? '' : `<button class="seal" data-act="qgo"><b>${q.tab === tab ? 'Chỉ cho ta' : 'Tới mục ' + tabName}</b></button>`}<button class="line c" data-act="close">Đóng</button></div>`);
 }
 const COACH = [
-  {sel: '#scene', wait: true, txt: 'Đây là ngươi, đang ngồi thổ nạp trên đỉnh núi. Vòng sáng trắng nở ra rồi thu vào theo hơi thở. Hãy chạm vào tranh đúng lúc nó chạm vòng vàng bên ngoài, khi ấy hiện chữ «Chạm!».'},
-  {sel: '.prog', txt: 'Trúng nhịp rồi đó. Thanh tu vi này tự đầy dần theo thời gian, thổ nạp chỉ giúp nhanh hơn. Đầy thanh thì đột phá lên tầng kế tiếp.'},
-  {sel: '#quest', txt: 'Dòng Mục tiêu dẫn ngươi qua từng tính năng và có thưởng. Chạm vào đó để xem cách làm. Nút hình quyển sách ở góc trên là Cẩm nang, giải thích mọi cơ chế.'}];
+  {sel: '#scene', wait: true, txt: 'Vòng sáng nở ra rồi thu vào theo hơi thở của ngươi. Chạm vào tranh đúng lúc nó chạm vòng vàng, khi hiện chữ «Chạm!».'},
+  {sel: '.prog', txt: 'Trúng rồi. Mỗi nhịp trúng đẩy thanh tu vi lên một đoạn; không chạm thì thanh vẫn tự đầy, chỉ chậm hơn. Giữ nhịp năm hơi liền, năm chấm ở cuối thanh sáng đủ, là nhập định: được thêm một khoản tu vi.'},
+  {sel: '#quest', txt: 'Dòng Mục tiêu chỉ việc kế tiếp và có thưởng. Chạm vào đó để xem cách làm.'}];
 function coachShow() {
   const st = COACH[coach.step]; if (!st) return coachEnd();
   const el = $(st.sel); if (!el || el.hidden) { coach.step++; return coachShow(); }
@@ -334,9 +356,11 @@ function helpHtml() {
   sec('Tu luyện và thổ nạp', [
     'Tu vi tự tăng mỗi giây, không cần làm gì. Đầy thanh thì đột phá.',
     'Tốc độ = cảnh giới × linh căn × công pháp × Tụ Linh Trận × linh bội. Mỗi đại cảnh giới hấp thu nhanh gấp 4 lần cảnh giới trước.',
-    'Thổ nạp: vòng sáng nở ra rồi thu vào, mỗi nhịp 3,2 giây. Chạm đúng lúc nó chạm vòng vàng thì được lượng tu vi bằng 1,5 giây tu luyện.',
-    'Trúng nhịp liên tiếp: mỗi lần thêm 10%, tối đa gấp đôi. Bỏ lỡ quá hai nhịp hoặc chạm lệch hẳn thì chuỗi về 0.',
-    'Chạm lúc khác chỉ được 0,15 giây tu luyện.']) +
+    'Thổ nạp: vòng sáng nở ra rồi thu vào, mỗi nhịp 3,2 giây. Chạm đúng lúc nó chạm vòng vàng là một nhịp hoàn mỹ: được lượng tu vi bằng 3 giây tu luyện ở Luyện Khí, 2,25 giây ở Trúc Cơ, 1,5 giây từ Kim Đan trở đi.',
+    'Hoàn mỹ liên tiếp: mỗi lần thêm 10%, tối đa gấp đôi. Bỏ lỡ quá hai nhịp hoặc chạm lệch hẳn thì chuỗi về 0.',
+    'Chạm sớm hoặc trễ một chút được một phần ba nhịp hoàn mỹ. Mỗi hơi thở chỉ tính một lần chạm; chạm thêm hay chạm lúc khác chỉ được 0,15 giây tu luyện.',
+    'Giữ nhịp: năm chấm ở cuối thanh tu vi. Mỗi hơi thở có một lần chạm trúng hoặc lệch chút ít thì sáng thêm một chấm; bỏ lỡ một hơi hoặc chạm sai hẳn thì tắt hết. Sáng đủ năm chấm là nhập định: được thêm ngay hai nhịp hoàn mỹ ở Luyện Khí và Trúc Cơ, một nhịp từ Kim Đan trở đi.',
+    'Thanh tu vi của Luyện Khí ngắn và dài dần: tầng 1 cần 18, tầng 9 cần 250. Ba lần đột phá đầu tiên của một đời không bao giờ hỏng.']) +
   sec('Đột phá và thiên kiếp', [
     'Tiểu cảnh giới: tỷ lệ 90%. Trúc Cơ: 60%. Mỗi điểm ngộ tính trên 5 thêm 2%, dưới 5 bớt 2%.',
     'Xung quan: bấm Đột phá thì ba vòng sáng lần lượt thu về. Chạm đúng lúc mỗi vòng chạm vòng vàng: trúng nhịp thêm 4% tỷ lệ, hoàn mỹ thêm 6%. Mỗi vòng chỉ tính lần chạm đầu, chạm vội là hỏng vòng ấy. Tự đột phá thì không có phần này.',
@@ -408,7 +432,7 @@ function helpHtml() {
     'Chủ tu: pháp tắc được chọn làm chủ tu phát huy trọn vẹn, tự thấm thêm chút cảm ngộ theo thời gian và dùng được ngộ cảnh ở tầng 3, 6, 9. Các pháp tắc khác chỉ còn một nửa và không dùng được ngộ cảnh.',
     'Đổi chủ tu không tốn gì nhưng mỗi lần phải cách nhau 3 phút. Ví dụ: Hậu Thổ trước khi độ kiếp, Canh Kim khi vào bí cảnh, Liệt Hỏa lúc bế quan.']) +
   sec('Thiên Kiêu Bảng', [
-    'Mở ở Luyện Khí tầng 7, nằm ở mục Nhân vật. Bảng có mười hai đồng đạo cùng lứa và ngươi. Lúc đầu ai cũng đi trước ngươi; càng về sau ngươi càng đuổi kịp.',
+    'Mở ở Luyện Khí tầng 7, nằm ở mục Nhân vật. Bảng có mười hai đồng đạo cùng lứa và ngươi: chính là mười ba cái tên khắc trên bậc đá đầu tiên. Kẻ ngươi gặp bên suối hồi mới lên núi có sẵn chút thiện cảm hoặc ác cảm với ngươi, tùy câu ngươi đáp hôm ấy. Lúc đầu ai cũng đi trước ngươi; càng về sau ngươi càng đuổi kịp.',
     'Leo hạng: thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ. Trước trận có ba vòng nhịp, mỗi nhịp trúng thêm 8% công kích trong trận ấy, hoàn mỹ thêm 12%. Mỗi người đấu xong phải 3 phút sau mới nhận lời tiếp; sinh mệnh dưới 50% thì không tỷ thí được.',
     'Sức của đồng đạo: kiếm tu và thể tu đánh mạnh, đan tu và trận tu đánh yếu hơn, thiên tư càng cao càng khó thắng. Dòng so sánh cho biết cửa thắng lúc này: chắc thắng, nhỉnh hơn, ngang ngửa, lép vế, quá sức.',
     'Quan hệ có năm bậc: tử thù, có oán, sơ giao, đạo hữu, tri kỷ. Tặng lễ chỉ đưa quan hệ tới mức quen thân; xa hơn phải nhờ luận đạo, tỷ thí và những lần giúp nhau trong kỳ ngộ.',
@@ -424,14 +448,14 @@ function helpHtml() {
     'Danh vọng còn tới từ việc ngươi thông bí cảnh, hạ thủ lĩnh vùng lần đầu và vượt thiên kiếp.',
     'Hạng tông môn: Tân lập, Tam lưu (100 danh vọng), Nhị lưu (400), Nhất lưu (1.500), Đỉnh cấp (5.000), Thánh địa (15.000). Lên Nhị lưu và Đỉnh cấp mỗi lần thêm một chỗ cho đệ tử; hạng cao thì người tới cầu đạo linh căn cũng tốt hơn.']) +
   sec('Linh thú', [
-    'Mở ở Trúc Cơ trung kỳ, nằm đầu mục Động phủ. Có ba quả trứng, nhận được một: Hồ (thiên về công: công kích, bạo kích), Quy (thiên về thủ: sinh mệnh, lôi kiếp nhẹ đi), Lộc (thiên về tu: tốc độ tu luyện, kỳ ngộ tới dày hơn). Chỉ nuôi một con, không có rút thăm, và nó không bao giờ chết.',
-    'Ấp: trứng ấm dần theo thời gian (chừng bốn phút nếu để yên, vắng mặt thì chậm gấp đôi), mỗi nhịp thổ nạp hoàn mỹ sưởi thêm 2 điểm. Đủ 100 thì truyền linh khí: sáu vòng theo nhịp thở của loài, trúng 1 điểm, hoàn mỹ 2 điểm. Từ 5 điểm nở ra Linh phẩm, từ 9 điểm là Huyền phẩm, dưới đó là Phàm phẩm.',
+    'Mở ở Luyện Khí tầng 5, nằm đầu mục Động phủ. Có ba quả trứng, nhận được một: Hồ (thiên về công: công kích, bạo kích), Quy (thiên về thủ: sinh mệnh, lôi kiếp nhẹ đi), Lộc (thiên về tu: tốc độ tu luyện, kỳ ngộ tới dày hơn). Chỉ nuôi một con, không có rút thăm, và nó không bao giờ chết.',
+    'Ấp: trứng ấm dần theo thời gian (chừng ba phút nếu để yên, vắng mặt thì chậm gấp đôi), mỗi nhịp thổ nạp hoàn mỹ sưởi thêm 4 điểm, chạm lệch chút ít thêm 1 điểm. Đủ 100 thì truyền linh khí: sáu vòng theo nhịp thở của loài, trúng 1 điểm, hoàn mỹ 2 điểm. Từ 5 điểm nở ra Linh phẩm, từ 9 điểm là Huyền phẩm, dưới đó là Phàm phẩm.',
     'Lớn: cho ăn (linh thảo, yêu đan, khoáng thạch, Tụ Khí Đan; món ưa của loài cho kinh nghiệm nhân rưỡi), cộng minh (tám vòng nhịp, mỗi lượt hồi 10 phút, trữ được 3), thắng trận cùng ngươi, hoặc chỉ cần ở cạnh ngươi. Cấp cao nhất là 60, nhưng trần lúc này bằng 10 cộng 6 cho mỗi đại cảnh giới của ngươi.',
     'Hóa hình ba lần, ở cấp 10, 25, 45, khi ngươi đã tới Kim Đan, Hóa Thần, Đại Thừa; tốn yêu đan và linh thạch. Hóa hình không bao giờ hỏng. Tám vòng nhịp được 10 điểm trở lên thì tư chất lên một bậc (Phàm, Linh, Huyền, Địa, Thiên), nên tư chất lúc nở không phải là mãi mãi.',
     'Phần cộng cho ngươi luôn ghi bằng con số ở thẻ Linh thú và lớn theo bốn thứ: cấp, hình thái, tư chất, độ thân. Thú tột bậc cho nhiều nhất là: Hồ công kích +30%, bạo kích +8%; Quy sinh mệnh +30%, lôi kiếp nhẹ 12%; Lộc tu luyện +18%, kỳ ngộ nhanh hơn 25%.',
     'Độ thân từ 0 tới 100, chỉ tăng, không bao giờ giảm. 10: bắt đầu tha quà về, chừng mười phút một lần, cả lúc ngươi vắng mặt. 30: theo ngươi ra trận (Hồ cắn trước một đòn, Quy gánh bớt sát thương, Lộc liếm lành sau mỗi trận thắng). 60: mỗi kiếp nó đỡ thay ngươi đạo lôi hụt nhịp đầu tiên, rồi phải dưỡng thương mấy phút. 100: bản mệnh, tư chất tính cao thêm một bậc.',
     'Bị thương (đỡ lôi, hoặc ngươi thua thủ lĩnh vùng) thì phần cộng còn một nửa, nó không ra trận và không hộ chủ cho tới khi lành. Tự lành sau vài phút, hoặc chữa ngay bằng một viên Hồi Xuân Đan.',
-    'Luân hồi: thú không mất. Đời sau, khi ngươi có động phủ (Luyện Khí tầng 4), nó tìm lại ngươi: giữ tên và tư chất, cấp còn ba phần mười, độ thân còn sáu phần mười, hình thái trở về ban đầu. Bù lại, mỗi đời nó đã theo ngươi thì nó lớn nhanh hơn 50% (tối đa gấp ba), nên đời sau dù ngắn hơn nó vẫn kịp lớn lại. Xua nó đi thì tới Trúc Cơ trung kỳ ngươi nhận trứng mới như thường.']) +
+    'Luân hồi: thú không mất. Đời sau, khi ngươi có động phủ (Luyện Khí tầng 4), nó tìm lại ngươi: giữ tên và tư chất, cấp còn ba phần mười, độ thân còn sáu phần mười, hình thái trở về ban đầu. Bù lại, mỗi đời nó đã theo ngươi thì nó lớn nhanh hơn 50% (tối đa gấp ba), nên đời sau dù ngắn hơn nó vẫn kịp lớn lại. Xua nó đi thì tới Luyện Khí tầng 5 ngươi nhận trứng mới như thường.']) +
   sec('Thành tựu và danh hiệu', [
     'Sổ Thành tựu ở mục Nhân vật ghi 41 cái mốc: cảnh giới, nhịp chạm, kiếp nạn, chiến trận, linh thú, tông môn, cốt truyện, luân hồi, Lôi Đài. Sổ giữ qua mọi đời, luân hồi không xóa.',
     'Mỗi mốc chỉ thưởng chút minh ngộ (3%, 6% hoặc 10%) cho lần đột phá kế tiếp, không cho linh thạch hay tu vi. Thành tựu là để ghi lại, không phải việc phải cày.',
@@ -713,7 +737,7 @@ function thSheet() {
   const h = TD.thInfo(); if (!h.open) return;
   const rows = h.list.map(n => n.me
     ? `<div class="opt cur">#${n.rank} ${esc(n.name)} · ${n.realm}<small>${n.path ? n.path + ' · ' : ''}là ngươi</small></div>`
-    : `<button class="opt" data-act="thNpc" data-id="${n.id}">#${n.rank} ${esc(n.name)} · ${n.realm}<small>${n.path ? n.path + ' · ' : ''}${n.pers} · ${n.tier} · ${thOddsText(n)}</small></button>`).join('');
+    : `<button class="opt" data-act="thNpc" data-id="${n.id}">#${n.rank} ${esc(n.name)} · ${n.realm}<small>${n.met ? 'gặp bên suối · ' : ''}${n.path ? n.path + ' · ' : ''}${n.pers} · ${n.tier} · ${thOddsText(n)}</small></button>`).join('');
   openSheet(`<p class="kick">Thiên hạ · mười hai người cùng lứa</p><h2>Thiên Kiêu Bảng</h2>
 <p class="d">Thắng người đứng trên trong vòng ba hạng thì lấy hạng của họ. Hạng càng cao bổng lộc càng nhiều${h.next ? `; lần đầu lên hạng ${h.next} được ${h.nextRw}` : ''}.${h.soul ? ` ${h.soul} tri kỷ đang hộ đạo: lôi kiếp nhẹ đi ${h.soul * 4}%.` : ''}</p>
 <div class="opts">${rows}</div>
@@ -725,7 +749,7 @@ function thNpcSheet(id) {
   const lead = n.lead > 0 ? `hơn ngươi ${n.lead} tiểu cảnh giới` : n.lead < 0 ? `kém ngươi ${-n.lead} tiểu cảnh giới` : 'ngang tiểu cảnh giới với ngươi';
   const low = S.hpf < 0.5, dn = n.cdD ? `vừa đấu xong, chờ ${n.cdD} phút` : low ? 'sinh mệnh dưới 50%, dưỡng thương đã' : n.takes ? `thắng thì lên hạng ${n.rank}` : n.above ? 'xa quá ba hạng: thắng không đổi hạng' : 'đứng dưới ngươi: thắng không đổi hạng';
   openSheet(`<p class="kick">Hạng ${n.rank} · ${n.root}${n.path ? ' · ' + n.path : ''}</p><h2>${esc(n.name)}</h2>
-<p>${n.realm}, ${lead}. Tính nết ${n.pers.toLowerCase()}: ${n.persd}</p>
+<p>${n.realm}, ${lead}. Tính nết ${n.pers.toLowerCase()}: ${n.persd}${n.met ? ' Đây là kẻ rửa kiếm bên suối hồi ngươi mới lên núi, cái tên khắc ngay trên tên ngươi ở bậc đá đầu tiên.' : ''}</p>
 <div class="vit"><span>Quan hệ</span><div class="bar${n.rel < 0 ? ' neg' : ''}"><i style="width:${Math.abs(Math.round(n.rel))}%"></i></div><span class="num">${n.tier}</span></div>
 <p class="d">So với ngươi lúc này: ${n.odds}, chưa tính khí thế từ nhịp chạm.${n.pw + n.pl ? ` Đã đấu ${n.pw + n.pl} trận, ngươi thắng ${n.pw}.` : ''}${n.owes ? ' Đang nợ ngươi linh thạch.' : ''}</p>
 <div class="opts"><button class="seal" data-act="thDuel" data-id="${n.id}" ${n.cdD || low ? 'disabled' : ''}><b>Tỷ thí</b><small>${dn}</small></button>
@@ -1028,8 +1052,9 @@ ${c.past.length ? `<h4>Tiền kiếp</h4><ul class="sum">${c.past.map(x => `<li>
 <textarea id="ck-io" rows="5" readonly hidden aria-label="Truyện ký dạng chữ"></textarea>
 <div class="two"><button class="sm" data-act="ckCopy">Chép truyện ký</button>${mi.canRe ? '<button class="sm" data-act="reAsk">Luân hồi</button>' : ''}<button class="sm" data-act="close">Đóng</button></div>`);
 }
-const CR_LEAD = 'Năm ngươi mười sáu tuổi, một tu sĩ vân du ghé qua thôn nhỏ dưới chân núi. Người ấy đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, hôm nay sẽ rõ.»';
-const CR_LEAD2 = 'Lại năm ngươi mười sáu tuổi. Lại một tu sĩ áo xám ghé qua thôn, đặt lên bàn một khối trắc linh thạch: «Đặt tay lên.» Ngươi không nhớ gì cả. Chỉ có bàn tay là tự biết đường tìm tới khối đá.';
+const CR_LEAD = 'Năm ngươi mười sáu tuổi, một đêm mưa, có người áo xám xách đèn đồng ghé trú dưới hiên. Người ấy đặt lên bàn một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, đêm nay sẽ rõ.»';
+const CR_LEAD_C = 'Người áo xám đặt ngọn đèn xuống bàn, lấy trong tay áo ra một khối trắc linh thạch: «Đặt tay lên. Có linh căn hay không, đêm nay sẽ rõ.»';   // vừa xem xong hai trang đầu của truyện thì khỏi kể lại
+const CR_LEAD2 = 'Lại một đêm mưa năm ngươi mười sáu tuổi. Lại một người áo xám xách đèn ghé trú dưới hiên, đặt lên bàn một khối trắc linh thạch: «Đặt tay lên.» Ngươi không nhớ gì cả. Chỉ có bàn tay là tự biết đường tìm tới khối đá.';
 
 /* ----- Lưu tiến độ ----- */
 function save() { if (!S || !S.created) return; try { localStorage.setItem(KEY, JSON.stringify(TD.dump())); } catch (e) { /* trình duyệt chặn lưu thì vẫn chơi tiếp */ } cloudPush(false); }
@@ -1060,12 +1085,21 @@ async function cloudInit() {
     }
   } catch (e) { /* không có lưu theo tài khoản thì vẫn chơi bình thường */ }
 }
-function adopt(data) { TD.load(data); S = TD.S; enter(true); save(); }
+function adopt(data) { cmStop(); TD.load(data); S = TD.S; enter(true); save(); }
 
 /* ----- Hành động ----- */
 const ACT = {
   roll() { TD.rollChar(); crRender(); },
-  go() { TD.begin($('#in-name').value.trim().slice(0, 16)); enter(false); save(); },
+  go() { TD.begin($('#in-name').value.trim().slice(0, 16).trim()); S = TD.S; save(); cmAfterGo(false); },
+  cmNext() {
+    if (!cm.on) return; const now = performance.now(); if (now - cm.at < 240) return;
+    setTimeout(() => { if (cm.on) Sfx.rain(!!CM_NIGHT[cm.pages[cm.i].id]); }, 300);   // lần chạm đầu tiên mới cho phép phát tiếng: bật mưa nếu đang là trang đêm
+    if (now - cm.at < cm.reveal) { $('#cm-txt').classList.add('all'); cm.reveal = 0; cm.at = now; return; }   // lời chưa hiện hết thì lần chạm đầu cho hiện hết
+    if (cm.i < cm.pages.length - 1) cmShow(cm.i + 1); else cmEnd(false);
+  },
+  cmSkip() { cmEnd(true); },
+  cmReplay() { closeSheet(); const info = cmInfo(), pages = cmPages1().concat(cmPages2(info)); pages[pages.length - 1].go = 'Trở về'; cmPlay(pages, info, () => { refresh(); }); },
+  vib(b) { vibOn = !vibOn; try { localStorage.setItem(VIB_KEY, vibOn ? '1' : '0'); } catch (e) { /* không lưu được thì chỉ giữ trong phiên này */ } b.classList.toggle('hot', vibOn); b.textContent = vibOn ? 'Đang bật' : 'Đang tắt'; if (vibOn) buzz(20); },
   tab(b, id) {
     const t = TABS.find(x => x[0] === id); if (!t) return;
     if (S.stage < t[2]) return toast(`Mục này mở khi đạt ${TD.stageName(t[2]).full}.`);
@@ -1196,6 +1230,8 @@ const ACT = {
     openSheet(`<h2>Thiết lập</h2>
 ${rw('Tự đột phá tiểu cảnh giới', 'Đầy tu vi thì tự thử đột phá. Lúc vắng mặt luôn tự thử; đại cảnh giới luôn do ngươi quyết.', `<button class="sm" data-act="automin">${S.autoMinor ? 'Đang bật' : 'Đang tắt'}</button>`)}
 ${rw('Đồ họa', Scene.kind === '3d' ? 'Đang dựng cảnh 3D' + (Scene.quality === 'low' ? ' bản nhẹ.' : '.') + (gfxPref === 'auto' ? ' Máy đuối thì game tự hạ xuống bản nhẹ, vẫn giật thì đổi sang Cổ điển.' : ' Máy vẫn nóng hay giật thì chọn Cổ điển.') : gfxWhy === 'slow' ? 'Cảnh 3D chạy chậm trên máy này nên game đang dùng cảnh Cổ điển. Chọn 3D để thử lại.' : gfxWhy === 'nogl' ? 'Máy này không dựng được cảnh 3D nên đang dùng cảnh Cổ điển.' : 'Đang dùng cảnh Cổ điển (tranh Canvas của các bản trước).', (e => ['auto', 'low', '2d'].map(k => `<button class="sm${e === k ? ' hot' : ''}" data-act="gfx" data-id="${k}">${{auto: '3D', low: '3D nhẹ', '2d': 'Cổ điển'}[k]}</button>`).join(' '))(Scene.kind === '2d' ? '2d' : gfxPref === 'low' ? 'low' : 'auto'))}
+${rw('Truyện mở đầu', 'Sáu trang tranh kể chuyện đêm mưa năm ngươi mười sáu tuổi.', '<button class="sm" data-act="cmReplay">Xem lại</button>')}
+${navigator.vibrate ? rw('Rung', 'Rung nhẹ lúc trúng nhịp, nhập định và đột phá. Máy nào không rung được thì dòng này không có tác dụng.', `<button class="sm${vibOn ? ' hot' : ''}" data-act="vib">${vibOn ? 'Đang bật' : 'Đang tắt'}</button>`) : ''}
 ${rw('Âm thanh', 'Tiếng tự tổng hợp, không tải tệp nào. Lựa chọn giữ theo máy này.', `<button class="sm${Sfx.on.fx ? ' hot' : ''}" data-act="snd" data-id="fx">Hiệu ứng: ${Sfx.on.fx ? 'bật' : 'tắt'}</button> <button class="sm${Sfx.on.music ? ' hot' : ''}" data-act="snd" data-id="music">Nhạc nền: ${Sfx.on.music ? 'bật' : 'tắt'}</button>`)}
 ${rw('Mã bản lưu', (cloud.on ? 'Tiến độ đang lưu theo tài khoản Claude và trên máy này.' : 'Tiến độ đang lưu trong trình duyệt này.') + ' Sao chép mã để giữ riêng hoặc chuyển máy.', '<button class="sm" data-act="export">Sao chép</button>')}
 <div class="field"><label for="io">Mã bản lưu</label><textarea id="io" rows="3" spellcheck="false" placeholder="Dán mã vào đây rồi bấm Nhập"></textarea></div>
@@ -1224,7 +1260,7 @@ ${rw('Tu lại từ đầu', 'Xóa toàn bộ tiến độ, kể cả các đờ
     if (!resetArm) { resetArm = true; b.textContent = 'Bấm lần nữa'; return; }
     try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
     if (cloud.ref) cloud.ref.delete().catch(() => {});
-    closeSheet(); coach.on = false; $('#coach').hidden = true; TD.load(null); S = TD.S; tab = 'tu'; lastFight = null; Scene.active = false; petSync(); $('#in-name').value = ''; crRender(); $('#creator').classList.add('on'); introShow();
+    closeSheet(); coach.on = false; $('#coach').hidden = true; TD.load(null); S = TD.S; tab = 'tu'; lastFight = null; Scene.active = false; petSync(); $('#in-name').value = ''; crRender(); $('#creator').classList.add('on'); introShow(); cmIntro();
   },
   st(b, id) {
     const r = TD.storyChoose(+id); if (!r) return closeSheet();
@@ -1303,13 +1339,84 @@ document.addEventListener('click', e => {
   const fn = ACT[b.dataset.act]; if (fn) { Sfx.play('click'); fn(b, b.dataset.id); }
 });
 
+/* ----- Truyện mở đầu (comic.js, bản 0.10) -----
+   Lần đầu mở game: hai trang (đêm mưa, người áo xám), rồi màn tạo nhân vật, rồi bốn trang nữa (quyển sách, sáng hôm sau, đường lên núi, bậc đá khắc mười ba cái tên).
+   Đời sau chỉ còn một trang: bậc đá, với tên các đời trước đã bị gạch. Trong lúc truyện đang mở, game không chạy và cảnh tu luyện tạm nghỉ. */
+const cm = {on: false, pages: [], i: 0, at: 0, reveal: 0, done: null, raf: 0, t0: 0, data: null, last: 0, held: null, c: null, w: 0, h: 0, seen1: false, skipped: false, base: 0, total: 0, dpr: 0, gap: 40, prev: 0, lag: 0, lagN: 0, grain: false};
+const CM_RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), CM_NIGHT = {mua: 1, khach: 1, sach: 1};
+function cmPages1() {
+  return [{id: 'mua', t: ['Năm ngươi mười sáu tuổi, có một đêm mưa không dứt.', 'Trên đường núi có một đốm lửa đi xuống.']},
+    {id: 'khach', t: ['Người áo xám xin trú dưới hiên nhà ngươi, tay xách một ngọn đèn đồng.', 'Gió tạt, mưa quất, mà lửa không lay.']}];
+}
+function cmBac(info) {   // trang cuối: đời đầu là tên ngươi mới khắc; đời sau có thêm tên các đời trước đã bị gạch
+  const named = info.name && info.name !== 'Vô Danh', past = (info.past || []).slice(-3), n = past.length, W = ['', 'một', 'hai', 'ba'][n];
+  if (!n) return {id: 'bac', snd: 'twist', go: 'Bước lên', t: ['Bậc đá đầu tiên khắc mười ba cái tên.', named ? 'Cái cuối cùng là tên ngươi. Vụn đá còn chưa kịp trôi.' : 'Cái cuối cùng chỉ có hai chữ «Vô Danh», và vụn đá còn chưa kịp trôi.'].concat(named ? [] : ['Ngươi biết nó được khắc cho ai.'])};
+  const same = past.every(x => x === info.name);
+  return {id: 'bac', snd: 'twist', go: 'Bước lên', t: ['Bậc đá đầu tiên vẫn nằm đó, mười ba cái tên.',
+    same ? (n === 1 ? 'Ngay trên tên ngươi có một cái tên đã bị gạch đi. Nó cũng là tên ngươi.' : `Ngay trên tên ngươi có ${W} cái tên đã bị gạch đi. Cái nào cũng là tên ngươi.`) : (n === 1 ? 'Ngay trên tên ngươi có một cái tên đã bị gạch đi. Ngươi đọc nó lên và thấy quen miệng lạ thường.' : `Ngay trên tên ngươi có ${W} cái tên đã bị gạch đi. Ngươi đọc từng cái lên và thấy quen miệng lạ thường.`),
+    'Chỉ cái dưới cùng là vụn đá còn chưa kịp trôi.']};
+}
+function cmPages2(info) {
+  const named = info.name && info.name !== 'Vô Danh';
+  return [{id: 'sach', snd: 'twist', t: ['Trắc xong, người ấy đẩy sang một quyển sách mỏng.', {say: named ? `«Thuộc hết thì lên núi, ${info.name}.»` : '«Thuộc hết thì lên núi.»'}, named ? 'Đạo hiệu ấy ngươi vừa nghĩ ra trong đầu, chưa nói với ai.' : 'Người ấy không hỏi tên ngươi. Như thể đã biết từ trước.']},
+    {id: 'sang', t: ['Sáng ra, cả làng không ai nhớ đêm qua có khách.', 'Chỉ quyển sách còn đó. Trang cuối dày gấp đôi, dán kín bằng sáp xám.']},
+    {id: 'duong', t: ['Hết mùa đông năm ấy, ngươi thuộc tới chữ cuối cùng, và lên núi.', 'Con đường đá ấy, người ta gọi là Đăng Tiên Lộ.']},
+    cmBac(info)];
+}
+function cmInfo() { const info = TD.introInfo(); info.glow = auraOf() || ''; return info; }
+function cmSize() {
+  const cv = $('#cm-cv'), r = cv.getBoundingClientRect(), d = cm.dpr || Math.min(2, window.devicePixelRatio || 1); if (r.width < 2 || r.height < 2) return;
+  cm.w = r.width; cm.h = r.height; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); cm.c = cv.getContext('2d'); cm.c.setTransform(d, 0, 0, d, 0, 0); cm.last = 0;
+}
+function cmFrame(ms) {
+  if (!cm.on) return; cm.raf = requestAnimationFrame(cmFrame);
+  if (document.hidden) { cm.prev = 0; return; }
+  /* máy đuối: khung hình tới thưa hẳn thì hạ độ nét trước, vẫn thưa thì vẽ thưa lại. Truyện phải lật được trơn tru trên máy yếu. */
+  if (cm.prev) { cm.lag += Math.min(400, ms - cm.prev); if (++cm.lagN >= 24) { const avg = cm.lag / cm.lagN; cm.lag = cm.lagN = 0; if (avg > 48) { if (cm.dpr !== 1) { cm.dpr = 1; cmSize(); } else if (cm.gap < 160) cm.gap *= 2; } } }
+  cm.prev = ms;
+  if (ms - cm.last < (CM_RM ? 900 : cm.gap)) return;   // chừng 24 hình một giây là đủ cho mưa rơi, lửa cháy
+  cm.last = ms; const p = cm.pages[cm.i]; if (!p || !cm.c) return;
+  try { Comic.paint(cm.c, p.id, cm.w, cm.h, (performance.now() - cm.t0) / 1000, cm.data); } catch (e) { /* tranh hỏng thì vẫn còn lời dẫn */ }
+}
+function cmShow(i) {
+  const p = cm.pages[i], last = i === cm.pages.length - 1, tx = $('#cm-txt'), cv = $('#cm-cv');
+  cm.i = i; cm.at = cm.t0 = performance.now(); cm.last = 0; cm.reveal = CM_RM ? 0 : 250 + (p.t.length - 1) * 850 + 500;
+  tx.className = 'cm-txt'; tx.style.removeProperty('--fs');
+  tx.innerHTML = p.t.map((x, k) => `<p style="--i:${k}"${x.say ? ' class="say"' : ''}>${esc(x.say || x)}</p>`).join('');
+  for (let fs = parseFloat(getComputedStyle(tx.firstElementChild).fontSize) || 21; tx.scrollHeight > tx.clientHeight + 1 && fs > 14;) { fs -= 1; tx.querySelectorAll('p').forEach(el => { el.style.fontSize = fs + 'px'; }); }   // màn hình thấp thì thu chữ cho vừa
+  $('#cm-dots').innerHTML = cm.total > 1 ? Array.from({length: cm.total}, (_, k) => `<i class="${k === cm.base + i ? 'on' : ''}"></i>`).join('') : '';
+  $('#cm-art').classList.toggle('night', Comic.night(p.id));
+  $('#cm-hint').hidden = last && !!p.go; $('#cm-go').hidden = !(last && p.go); if (p.go) $('#cm-go-t').textContent = p.go;
+  cv.classList.remove('go'); cv.style.transition = 'none'; cv.style.opacity = '0'; void cv.offsetWidth; if (!CM_RM) cv.classList.add('go'); cv.style.transition = 'opacity .5s ease-out'; cv.style.opacity = '1';   // tranh mới hiện dần lên
+  Sfx.rain(!!CM_NIGHT[p.id]); if (i > 0 || p.snd) Sfx.play(p.snd || 'page');
+}
+function cmPlay(pages, data, done, base, total) {   // base, total: trang đầu của lượt này là trang thứ mấy trong cả truyện, để hàng chấm đếm đủ sáu trang
+  if (!pages.length || typeof Comic === 'undefined') { if (done) done(); return; }
+  cm.pages = pages; cm.data = Object.assign({}, data || {}, {raw: true}); cm.done = done || null; cm.on = true; cm.skipped = false; cm.base = base | 0; cm.total = total || pages.length; cm.prev = 0; cm.lag = cm.lagN = 0;
+  if (!cm.grain) { cm.grain = true; try { const g = Comic.grainTile(); if (g) $('#cm-gr').style.backgroundImage = `url(${g.toDataURL()})`; } catch (e) { /* không có hạt giấy thì tranh vẫn xem được */ } }
+  cm.held = !!(S && S.created) && !$('#creator').classList.contains('on') ? 'game' : 'creator'; Scene.active = false; Intro.active = false;   // cảnh tu luyện nghỉ trong lúc xem truyện
+  $('#comic').classList.add('on'); cmSize(); cmShow(0); cancelAnimationFrame(cm.raf); cm.raf = requestAnimationFrame(cmFrame);
+}
+function cmEnd(skipped) {
+  if (!cm.on) return; cancelAnimationFrame(cm.raf); cm.on = false; cm.skipped = !!skipped; $('#comic').classList.remove('on'); Sfx.rain(false);
+  if (cm.held === 'game') Scene.active = true; else if (!(S && S.created)) introShow();   // xem lại giữa game thì cảnh chạy tiếp; đang ở màn tạo nhân vật thì dựng lại khung tranh (cảnh có thể vừa bị đổi sang Cổ điển)
+  cm.held = null; lastT = Date.now(); const d = cm.done; cm.done = null; if (d) d();
+}
+function cmStop() { cm.done = null; cmEnd(true); }   // đóng mà không làm gì tiếp (bản lưu khác vừa được nạp)
+function cmIntro() { if (TD.metaInfo().lives) return; cm.seen1 = false; cmPlay(cmPages1(), {}, () => { cm.seen1 = !cm.skipped; crRender(); }, 0, 6); }   // lần đầu mở game: hai trang đầu rồi mới tới màn tạo nhân vật
+function cmAfterGo(resume) {   // sau khi nhập đạo: phần còn lại của truyện, xong mới vào game
+  const info = cmInfo();
+  cmPlay(info.lives ? [cmBac(info)] : cmPages2(info), info, () => { S.st.f.cm = 1; enter(!!resume); save(); }, info.lives ? 0 : 2, info.lives ? 1 : 6);
+}
+document.addEventListener('keydown', e => { if (!cm.on) return; if (e.key === 'Escape') ACT.cmSkip(); else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); ACT.cmNext(); } });
+
 /* ----- Màn tạo nhân vật ----- */
 function crRender() {
   const el = $('#cr-roll'), br = $('#btn-roll'), bgo = $('#btn-go');
   introAura();
-  const mi = TD.metaInfo(), cm = $('#cr-meta'); $('#cr-lead').textContent = mi.lives ? CR_LEAD2 : CR_LEAD;
+  const mi = TD.metaInfo(), meta = $('#cr-meta'); $('#cr-lead').textContent = mi.lives ? CR_LEAD2 : cm.seen1 ? CR_LEAD_C : CR_LEAD;
   inboxNote();
-  cm.hidden = !mi.lives; if (mi.lives) cm.textContent = `Đời thứ ${mi.lifeW}. Di sản: ${mi.legacy}${mi.fruits.length ? '. Đạo quả: ' + mi.fruits.join(', ') : ''}.`;
+  meta.hidden = !mi.lives; if (mi.lives) meta.textContent = `Đời thứ ${mi.lifeW}. Di sản: ${mi.legacy}${mi.fruits.length ? '. Đạo quả: ' + mi.fruits.join(', ') : ''}.`;
   if (!S.root) { el.innerHTML = '<p class="d">Trắc linh thạch còn lạnh. Hãy đặt tay lên.</p>'; br.textContent = 'Trắc linh căn'; br.disabled = false; bgo.disabled = true; return; }
   const g = TD.ROOTS[S.root.g];
   el.innerHTML = `<p class="rootn rg${S.root.g}">${g.name}</p>${elsHtml()}<p class="d">${g.say} Tốc độ tu luyện ${mult(g.mult)}. ${rootKeys().map(k => TD.EL[k][0] + ': ' + TD.EL[k][1].toLowerCase()).join('; ')}.</p>${attrHtml()}`;
@@ -1318,7 +1425,8 @@ function crRender() {
 
 /* ----- Vào game, vòng lặp ----- */
 const NEWS = [
-  ['v12', 'Bản 0.9: linh thú', ['Mục Động phủ có Linh thú, mở từ Trúc Cơ trung kỳ: ba quả trứng, nhận một. Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu; mỗi loài một nhịp thở riêng.', 'Ấp nở, cộng minh và hóa hình đều bằng nhịp chạm. Thú hóa hình ba lần, mỗi lần một dáng mới, và ngồi ngay cạnh ngươi trên tranh.', 'Càng thân nó càng giúp nhiều: tha quà về, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp. Mọi phần cộng đều ghi bằng con số ở thẻ Linh thú.', 'Luân hồi không làm mất nó: đời sau nó tự tìm lại ngươi.']],
+  ['v13', 'Bản 0.10: năm phút đầu', ['Có truyện mở đầu sáu trang tranh. Ngươi đã qua đoạn ấy từ lâu, nhưng xem lại được ở Thiết lập.', 'Luyện Khí và Trúc Cơ đi nhanh hơn hẳn: thanh tu vi ngắn lại rồi mới dài dần, tầng nào cũng mở một thứ mới. Từ Kim Đan trở đi giữ nguyên.', 'Nhịp chạm nặng tay hơn ở hai cảnh giới đầu. Năm chấm ở cuối thanh tu vi đếm chuỗi giữ nhịp; sáng đủ năm là nhập định, được thêm một khoản tu vi.', 'Trứng linh thú có từ Luyện Khí tầng 5. Mười hai người trên Thiên Kiêu Bảng giờ có tên từ lúc ngươi nhập đạo.']],
+  ['v12', 'Bản 0.9: linh thú', ['Mục Động phủ có Linh thú: ba quả trứng, nhận một. Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu; mỗi loài một nhịp thở riêng.', 'Ấp nở, cộng minh và hóa hình đều bằng nhịp chạm. Thú hóa hình ba lần, mỗi lần một dáng mới, và ngồi ngay cạnh ngươi trên tranh.', 'Càng thân nó càng giúp nhiều: tha quà về, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp. Mọi phần cộng đều ghi bằng con số ở thẻ Linh thú.', 'Luân hồi không làm mất nó: đời sau nó tự tìm lại ngươi.']],
   ['v11', 'Bản 0.8: hoàn thiện', ['Cảnh tu luyện vẽ lại hoàn toàn, dựng bằng 3D: núi thủy mặc, biển mây sóng vảy, nhân vật tô bóng viền mực có tóc và dải lụa bay theo gió. Tông môn, đệ tử, pháp tắc, bí cảnh, đối thủ lúc tỷ thí của ngươi đều hiện lên cảnh. Máy đuối thì game tự hạ mức; muốn tự chọn thì vào Thiết lập.', 'Có âm thanh: nhạc nền gảy thưa, tiếng cho nhịp chạm, đột phá, lôi kiếp, giao chiến. Bật tắt ở Thiết lập.', 'Mục Nhân vật có sổ Thành tựu: 36 mốc giữ qua mọi đời, vài mốc cho danh hiệu để mang lên Lôi Đài.', 'Thanh tu vi cuối cùng (Độ Kiếp) ngắn đi ba phần mười, để chặng chót không dài gấp ba chặng trước nó.']],
   ['v10', 'Bản 0.7: người thật', ['Mục Nhân vật có Lôi Đài: đấu với bóng của người chơi thật. Game không có máy chủ: bấm Chép lời mời, gửi tin nhắn cho bạn, họ mở link là bóng của ngươi lên đài của họ.', 'Đấu đồng cảnh ép bóng về cảnh giới của ngươi, nên người mới chơi vẫn đấu được với người đã tu lâu.', 'Chưa có ai để đấu thì thử với ba bóng mẫu. Sau mỗi lần luân hồi, tiền kiếp của ngươi cũng lên đài.']],
   ['v9', 'Bản 0.6: chuyện để kể', ['Cốt truyện mười hồi, mỗi đại cảnh giới một hồi. Lựa chọn của ngươi để lại hậu quả thật và dẫn tới sáu kết cục khác nhau lúc phi thăng.', 'Truyện ký tự chép mọi việc lớn của đời tu. Mở ở mục Tu luyện, ngay trên Nhật ký tu hành; chép ra được để gửi cho người khác đọc.', 'Kỳ ngộ có thêm ba chuỗi chuyện dài nhiều bước. Sau kết cục, ngươi có thể luân hồi: tu lại từ đầu, mang theo đạo quả của đời trước.', 'Với bản lưu cũ: những hồi đã lỡ sẽ được kể bù lần lượt, cách nhau chừng một phút rưỡi. Muốn đọc ngay thì mở Truyện ký.']],
@@ -1338,13 +1446,14 @@ function enter(resume) {
   const news = NEWS.filter(n => !S.flags[n[0]]); NEWS.forEach(n => { S.flags[n[0]] = 1; });
   if (!S.tut && S.stage === 0 && S.stat.perfect < 3) { coach.step = 0; setTimeout(coachShow, 450); }
   else { S.tut = 1; if (coach.on) coachEnd(); }
-  if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>${news.some(n => n[0] === 'v11') && (Sfx.on.fx || Sfx.on.music) ? '<button class="line c" data-act="sndOff">Tắt tiếng</button>' : ''}`);
+  if (news.length && S.stat.play > 60) queueSheet(`<p class="kick">Cập nhật</p><h2>Có gì mới</h2>${news.map(n => `<h4>${n[1]}</h4><ul class="sum">${n[2].map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}<button class="seal" data-act="close"><b>Đã rõ</b></button>${news.some(n => n[0] === 'v13') ? '<button class="line c" data-act="cmReplay">Xem truyện mở đầu</button>' : ''}${news.some(n => n[0] === 'v11') && (Sfx.on.fx || Sfx.on.music) ? '<button class="line c" data-act="sndOff">Tắt tiếng</button>' : ''}`);
   if (S.stage >= 9 && !S.path) queueSheet(pathHtml());
   takeInbox();
   { const ai = TD.achInfo(); if (ai.old) { toast(`Đã ghi nhận ${ai.old} thành tựu từ những gì ngươi làm trước đây.`); TD.achSeen(); save(); } }
 }
 function loop() {
   if (!S || !S.created) return;
+  if (cm.on) { lastT = Date.now(); return; }   // đang xem truyện mở đầu: thời gian trong game đứng yên
   const now = Date.now(), dt = (now - lastT) / 1000; lastT = now; if (dt <= 0) return;
   if (dt > 5) { const sum = TD.offline(dt); if (dt > 120) offlineSheet(sum); Scene.setRealm(TD.stageInfo(S.stage).r); renderTabs(); draw(); return; }
   TD.tick(dt, false); if (!maybeStory() && !maybePet()) maybeEvent(); refresh();
@@ -1355,7 +1464,7 @@ function boot(hot) {
   if (hot && hot.save && hot.save.created) data = hot.save;
   else { try { const raw = localStorage.getItem(KEY); if (raw) data = JSON.parse(raw); } catch (e) { data = null; } }
   TD.load(data); S = TD.S; bootAt = S.savedAt || 0;
-  TD.hook.up = r => { Scene.breakFx(false); Scene.setRealm(r.r); renderTabs(); toast(`Đột phá: ${r.name.full}.`); draw(); unlockSheet(S.stage); };
+  TD.hook.up = r => { buzz([24, 36, 30]); Scene.breakFx(false); Scene.setRealm(r.r); renderTabs(); toast(`Đột phá: ${r.name.full}.`); draw(); unlockSheet(S.stage); };
   TD.hook.mis = txt => { toast(txt); };
   TD.hook.rank = () => { Scene.breakFx(false); };
   TD.hook.ach = a => { Sfx.play('ach'); toast(`Thành tựu: ${a.t}. Minh ngộ +${a.ins}%.` + (a.title ? ` Có danh hiệu «${a.title}».` : '')); refresh(); };
@@ -1366,9 +1475,10 @@ function boot(hot) {
   };
   TD.hook.fight = r => { if (!r || r.err) return; lastFight = r; Scene.fight(r); const fb = $('#fbox'); if (tab === 'hunt' && fb) fb.innerHTML = fightHtml(r); };
   Scene.resize();
-  if (S.created) enter(true); else { crRender(); introShow(); }
+  if (S.created) { if (!S.st.f.cm && S.stat.play < 2 && S.stage === 0 && Array.isArray(S.th.names)) cmAfterGo(true); else enter(true); }   // nhập đạo rồi nhưng tắt máy giữa truyện: kể nốt
+  else { crRender(); introShow(); cmIntro(); }
   setInterval(loop, 250); setInterval(save, 10000);
-  window.addEventListener('resize', () => { Scene.resize(); Intro.resize(); if (coach.on) coachShow(); });
+  window.addEventListener('resize', () => { Scene.resize(); Intro.resize(); if (coach.on) coachShow(); if (cm.on) cmSize(); });
   window.addEventListener('hashchange', () => { grabHash(); if (S && S.created) { takeInbox(); refresh(); } else inboxNote(); });
   if (window.ResizeObserver) new ResizeObserver(() => Scene.resize()).observe($('#scene'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloudPush(true); } else loop(); });

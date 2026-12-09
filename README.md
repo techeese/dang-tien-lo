@@ -4,20 +4,22 @@ Game tu tiên chạy thẳng trên trình duyệt, làm cho màn hình điện t
 
 **Chơi ngay:** https://techeese.github.io/dang-tien-lo/
 
-Bản hiện tại: 0.9
+Bản hiện tại: 0.10
 
 ## Trong game có gì
 
-- **Thổ nạp theo nhịp.** Chạm đúng lúc vòng hơi thở nở hết để tu nhanh hơn. Cũng nhịp chạm ấy dùng để xung quan lúc đột phá, đỡ lôi lúc độ kiếp, phá cấm chế trong bí cảnh và ngộ pháp tắc.
+- **Truyện mở đầu:** sáu trang tranh kể đêm mưa năm nhân vật mười sáu tuổi, người áo xám xách đèn, quyển sách có trang cuối dán sáp, và bậc đá đầu tiên đã khắc sẵn tên mình. Hai trang trước màn tạo nhân vật, bốn trang sau; lúc nào cũng bỏ qua được, xem lại ở Thiết lập. Đời sau chỉ còn một trang: bậc đá, với tên các đời trước đã bị gạch.
+- **Thổ nạp theo nhịp.** Chạm đúng lúc vòng hơi thở nở hết để tu nhanh hơn; mỗi nhịp trúng thấy ngay trên thanh tu vi. Giữ nhịp năm hơi liền là nhập định, được thêm một khoản tu vi. Cũng nhịp chạm ấy dùng để xung quan lúc đột phá, đỡ lôi lúc độ kiếp, phá cấm chế trong bí cảnh và ngộ pháp tắc.
+- **Năm phút đầu đi nhanh:** chín thanh tu vi của Luyện Khí ngắn rồi dài dần, tầng nào cũng mở một thứ mới (lịch luyện, hồi truyện đầu, động phủ, trứng linh thú, phường thị, Thiên Kiêu Bảng), và Trúc Cơ cùng việc chọn đạo lộ tới sau chừng năm phút chơi.
 - **Mười cảnh giới**, từ Luyện Khí tới Chân Tiên. Mỗi cảnh giới nhân vật và cảnh vật đổi khác.
 - **Cảnh dựng bằng 3D, vẽ theo lối tranh:** núi thủy mặc, biển mây sóng vảy, nhân vật tô bóng viền mực có tóc và dải lụa bay theo gió. Tông môn, đệ tử, pháp tắc, bí cảnh của người chơi đều hiện lên cảnh. Máy đuối thì game tự hạ mức, cuối cùng lùi về tranh Canvas của các bản trước.
 - **Âm thanh tự tổng hợp**, không dùng tệp tiếng nào: nhạc nền ngũ cung gảy thưa, tiếng cho nhịp chạm, đột phá, lôi kiếp, giao chiến.
 - **Bốn đạo lộ** từ Trúc Cơ: Kiếm tu, Đan tu, Thể tu, Trận tu. Mỗi đạo một cách chơi và một cây tâm pháp.
 - **Mỗi cảnh giới một việc mới:** bí cảnh ở Kim Đan, phân thân và đệ tử ở Nguyên Anh, pháp tắc ở Hóa Thần, khai tông lập phái ở Hợp Thể.
-- **Thế giới có người:** Thiên Kiêu Bảng với mười hai đồng đạo có tên, có tính nết, tự tu luyện và tự thách đấu nhau. Tỷ thí để leo hạng, tặng lễ và luận đạo để kết giao; có kẻ thua là ghi hận.
+- **Thế giới có người:** Thiên Kiêu Bảng với mười hai đồng đạo có tên, có tính nết, tự tu luyện và tự thách đấu nhau. Tên của họ chính là mười hai cái tên khắc trên bậc đá ở truyện mở đầu, và kỳ ngộ đầu tiên của mỗi đời là gặp một người trong số ấy bên suối. Tỷ thí để leo hạng, tặng lễ và luận đạo để kết giao; có kẻ thua là ghi hận.
 - **Chuyện để kể:** cốt truyện mười hồi, mỗi đại cảnh giới một hồi, lựa chọn nào cũng để lại hậu quả thật. Sáu kết cục lúc phi thăng. Truyện ký tự chép lại cả đời tu thành văn và chép ra ngoài được. Xong một đời thì luân hồi, mang đạo quả sang đời sau.
 - **Người thật:** Lôi Đài, nơi đấu với bóng của người chơi khác. Game không có máy chủ nên bóng đi bằng một đoạn mã: bấm chép lời mời, gửi tin nhắn cho bạn, họ mở link là bóng của mình lên đài của họ. Đấu đồng cảnh ép bóng về cảnh giới của người thách đấu, nên người mới vẫn đấu được với người đã tu lâu. Sau mỗi lần luân hồi, tiền kiếp của chính mình cũng lên đài.
-- **Linh thú:** từ Trúc Cơ trung kỳ nhận một quả trứng trong ba (Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu). Ấp nở, cộng minh và hóa hình đều bằng nhịp chạm, mỗi loài một nhịp thở riêng. Thú hóa hình ba lần, ngồi ngay cạnh nhân vật trên cảnh, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp, và tìm lại chủ ở đời sau. Chỉ nuôi một con, không rút thăm, thú không chết.
+- **Linh thú:** từ Luyện Khí tầng 5 nhận một quả trứng trong ba (Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu). Ấp nở, cộng minh và hóa hình đều bằng nhịp chạm, mỗi loài một nhịp thở riêng. Thú hóa hình ba lần, ngồi ngay cạnh nhân vật trên cảnh, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp, và tìm lại chủ ở đời sau. Chỉ nuôi một con, không rút thăm, thú không chết.
 - **Thành tựu và danh hiệu:** 41 mốc giữ qua mọi đời. Thưởng chỉ là chút minh ngộ; vài mốc cho danh hiệu để mang lên Lôi Đài.
 - Lịch luyện, thủ lĩnh vùng, động phủ, luyện đan, phường thị, kỳ ngộ có lựa chọn, có cả những chuỗi chuyện dài nhiều bước.
 - Đóng game nhân vật vẫn tu luyện.
@@ -33,7 +35,7 @@ Mỗi trình duyệt là một bản lưu riêng. Link mời lên Lôi Đài mà
 
 ## Chạy trên máy mình
 
-Mở `index.html` bằng trình duyệt là chơi được (bảy tệp `index.html`, `core.js`, `beast.js`, `scene.js`, `scene3d.js`, `audio.js`, `ui.js` phải nằm cùng thư mục). Hoặc:
+Mở `index.html` bằng trình duyệt là chơi được (tám tệp `index.html`, `core.js`, `beast.js`, `comic.js`, `scene.js`, `scene3d.js`, `audio.js`, `ui.js` phải nằm cùng thư mục). Hoặc:
 
 ```
 python3 -m http.server
@@ -48,6 +50,7 @@ rồi vào http://localhost:8000
 | `index.html` | Khung trang và CSS |
 | `core.js` | Toàn bộ luật chơi, không đụng tới giao diện, chạy được trong Node |
 | `beast.js` | Hình linh thú: quả trứng và ba loài, mỗi loài bốn hình thái, vẽ bằng nét trên Canvas 2D. Cảnh 3D, cảnh Cổ điển và thẻ trong Động phủ dùng chung một bộ vẽ này |
+| `comic.js` | Truyện mở đầu: sáu khung tranh vẽ bằng nét và mảng màu trên Canvas 2D (mưa rơi, lửa cháy, sương trôi), không dùng tệp hình nào. `Comic.paint(ngữ cảnh, tên khung, rộng, cao, giây, dữ liệu)` |
 | `scene.js` | Cảnh Cổ điển: tranh vẽ trên Canvas 2D. Là đường lui khi máy không chạy nổi cảnh 3D |
 | `src3d/` | Mã nguồn cảnh 3D: `main.js` (máy quay, vòng nhịp, nhịp khung hình), `world.js` (trời, núi, mây, đỉnh núi, cây tùng, lầu các), `figure.js` (nhân vật và những thứ quanh người), `fx.js` (hạt, sét, yêu thú), `pet.js` (linh thú: vẽ bằng `beast.js` lên một tấm phẳng cạnh nhân vật), `loft.js`, `look.js`, `util.js` |
 | `scene3d.js` | Tệp gộp của `src3d/` cùng three.js, sinh ra bằng `tools/build3d.sh`. Đừng sửa tay |
@@ -61,6 +64,9 @@ rồi vào http://localhost:8000
 | `tools/ld-check.js` | Kiểm tra Lôi Đài trong Node: mã bóng đi và về, mã hỏng, mã giả, đấu đồng cảnh, phần thưởng, bóng tiền kiếp, bản lưu cũ |
 | `tools/lt-check.js` | Kiểm tra Linh thú trong Node: trứng, ấp, cho ăn, cộng minh, hóa hình, trợ chiến, hộ chủ lúc độ kiếp, quà, luân hồi và gặp lại, bản lưu cũ |
 | `tools/lt-flow.js` | Chạy thử bằng Playwright trọn luồng Linh thú trên giao diện, từ chọn trứng tới gặp lại ở đời sau |
+| `tools/first5.js` | Đo mấy phút đầu bằng lõi game: ba kiểu người chơi giả lập (người mới, người quen tay, người ngồi nhìn), việc gì xảy ra vào giây thứ mấy, quãng lặng dài nhất, và ba chỉ tiêu của bản 0.10 |
+| `tools/first-check.js` | Kiểm tra các luật của bản 0.10 trong Node: thanh tu vi mới, sức nặng nhịp chạm, chuỗi giữ nhịp và nhập định, mười ba cái tên, người rửa kiếm bên suối, trứng ở tầng 5, bản lưu cũ |
+| `tools/intro-flow.js` | Chạy thử bằng Playwright phần mở đầu: truyện tranh hai nửa quanh màn tạo nhân vật, bỏ qua, xem lại, tắt máy giữa chừng, trang của đời sau, màn hình nhỏ, rồi mấy phút đầu trong game |
 | `tools/story-flow.js` | Chạy thử bằng Playwright luồng tự nhiên của cốt truyện: người mới vào game gặp hồi một, lên Trúc Cơ gặp hồi hai sau các bảng khác |
 | `tham-khao/` | Kho tham khảo: ghi chép và số liệu về các game tu tiên khác, bản đối chiếu ý tưởng của từng bản. Bắt đầu từ `tham-khao/MUC-LUC.md` |
 
@@ -82,12 +88,21 @@ Kiểm tra cốt truyện (in toàn bộ lời văn ra tệp để đọc soát)
 node tools/story-check.js core.js loi-van.txt
 ```
 
-Kiểm tra Lôi Đài và Linh thú:
+Kiểm tra Lôi Đài, Linh thú và các luật của năm phút đầu:
 
 ```
 node tools/ld-check.js core.js
 node tools/lt-check.js core.js
+node tools/first-check.js core.js
 ```
+
+Đo mấy phút đầu (200 lượt mỗi kiểu người chơi, theo dõi 10 phút). Dòng cuối in ba chỉ tiêu: quãng lặng dài nhất của người mới trong 5 phút đầu, đồ chơi mới trong 3 phút, và lúc tới Trúc Cơ:
+
+```
+node tools/first5.js core.js 200 600
+```
+
+Muốn thử một bộ thanh tu vi khác mà không sửa tệp thì đặt `LK="18,40,..."` (chín thanh của Luyện Khí) hoặc `TC="3600,..."` (bốn thanh của Trúc Cơ) trước lệnh.
 
 Mã bóng có dạng `DTL1.<dữ liệu>.<5 ký tự tổng kiểm>`. Tổng kiểm chỉ để bắt lỗi chép thiếu, không phải chữ ký: mã không chống sửa được, nên phần thưởng trên Lôi Đài nhỏ và có hạn lượt. Sức của một bóng khi đấu đồng cảnh được so với mặt bằng người chơi cùng cảnh giới, là trung bình nhân của hai bảng `TH_CL` và `TH_CH` (xem dưới). Trong mô phỏng, thêm `nold` ở phần hệ thống để người chơi giả lập không lên đài.
 
@@ -104,6 +119,7 @@ node tools/smoke.js index.html shots
 node tools/smoke.js index.html shots low
 node tools/gfx-check.js index.html shots 3d
 node tools/lt-flow.js index.html shots low
+node tools/intro-flow.js index.html shots
 ```
 
 Trên máy thử không có card đồ họa, WebGL chạy bằng phần mềm nên chậm; các bước bắt nhịp vì vậy chạm từ bên trong trang theo từng khung hình. Thêm `?gfx=2d`, `?gfx=low` hoặc `?gfx=3d` vào địa chỉ để ép một mức đồ họa khi thử tay.
@@ -132,6 +148,6 @@ Cảnh 3D dùng [three.js](https://threejs.org) (giấy phép MIT), gộp sẵn 
 
 ## Lộ trình
 
-Tám bước của lộ trình ban đầu (0.1 tới 0.8) đã xong. Bản 0.9 thêm Linh thú, hệ thống phổ biến nhất trong kho tham khảo mà game còn thiếu.
+Tám bước của lộ trình ban đầu (0.1 tới 0.8) đã xong. Bản 0.9 thêm Linh thú, hệ thống phổ biến nhất trong kho tham khảo mà game còn thiếu. Bản 0.10 làm lại năm phút đầu sau khi có người chơi thử bỏ game vì «chơi năm phút không thấy gì»: thêm truyện mở đầu, rút ngắn Luyện Khí và Trúc Cơ, cho nhịp chạm nặng tay hơn. Số đo trước và sau ở `tham-khao/doi-chieu/ban-0.10.md`.
 
 - Chưa xếp lịch: bảng chung tự cập nhật giữa người chơi. Việc này cần máy chủ; định dạng mã bóng của bản 0.7 dùng lại làm bản ghi được.

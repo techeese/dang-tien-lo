@@ -12,14 +12,15 @@ const file = 'file://' + path.resolve(process.argv[2]), out = path.resolve(proce
   const sheet = async () => (await page.locator('#sheet.on').count()) ? ((await page.locator('#sheet .kick').count()) ? (await page.locator('#sheet .kick').innerText()) + ' | ' : '') + (await page.locator('#sheet h2').innerText()) : '';
   const tapScene = async () => { const b = await page.locator('#cv').boundingBox(); await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.6); };
   const ride = async (maxMs, want) => { let n = 0; const t0 = Date.now(); while (Date.now() - t0 < maxMs) { const p = await page.evaluate(() => DTL_DEBUG.Scene.debug.pulse); if (p && p.eta != null && p.eta < 0.045 && p.eta > -0.1 && (want == null || n < want)) { await tapScene(); n++; await page.waitForTimeout(160); } else if (!p && n) break; else await page.waitForTimeout(12); } return n; };
+const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comic.on').count()); i++) await pg.waitForTimeout(50); if (await pg.locator('#comic.on').count()) { await pg.locator('#cm-skip').tap(); await pg.waitForTimeout(350); } };   // bản 0.10: truyện mở đầu hiện trước và sau màn tạo nhân vật; các bài thử cũ bỏ qua nó (tools/intro-flow.js thử riêng)
   await page.goto(file); await page.waitForTimeout(400);
-  await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await page.waitForTimeout(900);
+  await skipCm(page); await page.fill('#in-name', 'Lâm Thanh'); await page.tap('#btn-roll'); await page.waitForTimeout(100); await page.tap('#btn-go'); await skipCm(page); await page.waitForTimeout(900);
   // bỏ qua hướng dẫn, rồi cho thời gian trôi tới tầng 3 mà không đụng gì tới cốt truyện
   await page.tap('[data-act="coachSkip"]'); await page.waitForTimeout(300);
   const log = [];
   for (let i = 0; i < 40; i++) {
     const s = await sheet();
-    if (s) { log.push(`tầng ${await page.evaluate(() => TD.S.stage + 1)}: ${s}`); if (/hồi một/i.test(s)) break; await page.waitForTimeout(380); const c = page.locator('#sheet [data-act="close"]'); if (await c.count()) await c.first().tap(); else { const o = page.locator('#sheet .opt:not([disabled])'); await o.first().tap(); } await page.waitForTimeout(300); continue; }
+    if (s) { log.push(`tầng ${await page.evaluate(() => TD.S.stage + 1)}: ${s}`); if (/hồi một/i.test(s)) break; await page.waitForTimeout(380); const c = page.locator('#sheet [data-act="close"]'); if (await c.count()) await c.first().tap(); else { const o = page.locator('#sheet .opt:not([disabled])'); await o.first().tap(); } await page.waitForTimeout(1900); continue; }   // bản 0.10: mấy tầng đầu tới dồn dập; chờ gần hai giây sau mỗi bảng để hồi truyện kịp chen vào như lúc chơi thật
     await page.evaluate(() => { TD.tick(20, false); const b = TD.breakInfo(); if (b.ready && b.type !== 'kiep') { const r = TD.tryBreak(false, 0.18); if (r && r.ok && TD.hook.up) TD.hook.up(r); } });
     await page.waitForTimeout(350);
   }

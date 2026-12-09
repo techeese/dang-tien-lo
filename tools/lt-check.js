@@ -10,13 +10,14 @@ const born = (stage, grade) => { const TD = mk(); TD.load(null); TD.S.rerolls = 
 const hatch = (TD, k, hits) => { TD.ltPick(k); TD.S.lt.egg.w = 100; TD.ltHatchStart(); return TD.ltHatchFinish(hits || [2, 2, 2, 2, 2, 2]); };
 
 /* 1. Mở khóa và chọn trứng */
-{ const TD = born(9); let i = TD.ltInfo();
-  ok(!i.open && i.state === 'none', 'Trúc Cơ sơ kỳ chưa mở Linh thú'); ok(!!TD.ltPick('ho').err, 'chưa tới lúc thì không chọn trứng được');
-  TD.S.stage = 10; i = TD.ltInfo(); ok(i.open && i.state === 'offer' && i.kinds.length === 3, 'Trúc Cơ trung kỳ: có ba quả trứng');
+{ const TD = born(3); let i = TD.ltInfo();   // bản 0.10: trứng có từ Luyện Khí tầng 5 (trước là Trúc Cơ trung kỳ)
+  ok(!i.open && i.state === 'none', 'Luyện Khí tầng 4 chưa mở Linh thú'); ok(!!TD.ltPick('ho').err, 'chưa tới lúc thì không chọn trứng được');
+  TD.S.stage = 4; i = TD.ltInfo(); ok(i.open && i.state === 'offer' && i.kinds.length === 3 && /tầng 5/.test(i.at), 'Luyện Khí tầng 5: có ba quả trứng'); TD.S.stage = 10;
   ok(!!TD.ltPick('rong').err, 'loài không có thì từ chối'); ok(TD.ltPick('quy').ok, 'chọn được trứng'); ok(!!TD.ltPick('ho').err, 'đã có trứng thì không chọn thêm');
   i = TD.ltInfo(); eq(i.state, 'egg', 'trạng thái trứng'); eq(i.egg.w, 0, 'trứng mới còn lạnh'); ok(!!TD.ltHatchStart().err, 'trứng lạnh thì chưa ấp được');
-  TD.tick(60, false); const w1 = TD.ltInfo().egg.w; ok(w1 >= 23 && w1 <= 25, 'một phút ấm thêm chừng 24: ' + w1);
-  TD.tap(true, 0); TD.tap(true, 1); TD.tap(false, 0); eq(TD.ltInfo().egg.w, w1 + 4, 'mỗi nhịp thổ nạp trúng sưởi thêm 2, nhịp hụt thì không');
+  TD.tick(60, false); const w1 = TD.ltInfo().egg.w; ok(w1 >= 35 && w1 <= 37, 'một phút ấm thêm chừng 36: ' + w1);
+  TD.tap(true, 0); TD.tap(true, 1); TD.tap(false, 0); eq(TD.ltInfo().egg.w, w1 + 4, 'nhịp hoàn mỹ sưởi thêm 4; chạm dồn trong cùng một hơi và nhịp hụt thì không');
+  TD.S.lt.egg.w = w1; TD.tick(3.2, false); const w2 = TD.S.lt.egg.w; TD.tap('near', 0); eq(TD.S.lt.egg.w, w2 + 1, 'chạm lệch chút ít sưởi thêm 1'); TD.tick(3.2, false); const w3 = TD.S.lt.egg.w; TD.tap('off', 0); eq(TD.S.lt.egg.w, w3, 'chạm sai hẳn thì không sưởi');
   TD.tick(400, false); i = TD.ltInfo(); ok(i.egg.ready && i.egg.w === 100, 'đủ ấm thì sẵn sàng nở'); ok(TD.S.log.some(l => /sắp nở/.test(l.x)), 'có lời nhắc trứng sắp nở');
   const r = TD.ltHatchStart(); ok(r.ok && r.n === 6 && r.offs.length === 6 && r.offs[0] === 0 && r.offs[5] > r.offs[4], 'ấp: sáu vòng nhịp tăng dần'); ok(Math.abs(r.offs[1] - 1.2) < 0.06, 'nhịp của Quy chậm: ' + r.offs[1]);
   ok(!!TD.ltHatchStart().err, 'đang ấp thì không bắt đầu lần nữa');
@@ -120,7 +121,7 @@ const hatch = (TD, k, hits) => { TD.ltPick(k); TD.S.lt.egg.w = 100; TD.ltHatchSt
   eq(i.b.grow, 50, 'theo chủ sang đời thứ hai: lớn nhanh hơn 50%'); S3.stage = 9; S3.lt.b.xp = 0; S3.mats.core = 5; const fr = TD.ltFeed('core', 1); eq(fr.xp, 18, 'một viên yêu đan (món ưa) cho 12 × 1,5 = 18 kinh nghiệm'); eq(TD.ltInfo().foods.find(f => f.id === 'core').xp, 18, 'bảng cho ăn ghi đúng con số ấy'); S3.stage = 3;
   TD.tick(2, false); ok(TD.achInfo().list.find(a => a.id === 'lt5').done, 'thành tựu ẩn «Cố nhân bốn chân»');
   S3.st.end = 'tat'; S3.stage = 38; TD.reincarnate(); eq(TD.S.meta.lt.n, 1, 'đếm số đời đã theo'); TD.rollChar(); TD.begin('Đời Ba'); TD.S.stage = 3; eq(TD.ltInfo().old.grow, 100, 'đời thứ ba: báo trước sẽ lớn nhanh gấp đôi'); eq(TD.ltInfo().old.n, 2, 'lần thứ hai nó tìm lại');
-  ok(TD.ltReunion(false).left, 'từ chối cố nhân'); eq(TD.ltInfo().state, 'none', 'từ chối rồi thì đời này nó không chờ nữa'); TD.S.stage = 10; eq(TD.ltInfo().state, 'offer', 'tới Trúc Cơ trung kỳ vẫn có ba quả trứng');
+  ok(TD.ltReunion(false).left, 'từ chối cố nhân'); eq(TD.ltInfo().state, 'none', 'từ chối rồi thì đời này nó không chờ nữa'); TD.S.stage = 4; eq(TD.ltInfo().state, 'offer', 'tới Luyện Khí tầng 5 vẫn có ba quả trứng');
   TD.S.st.end = 'den'; TD.S.stage = 38; TD.reincarnate(); eq(TD.S.meta.lt.name, 'Lửa Nhỏ', 'đời ấy không nuôi con nào thì cố nhân vẫn chờ ở đời kế');
   TD.rollChar(); TD.begin('Đời Bốn'); TD.S.stage = 10; eq(TD.ltInfo().state, 'old', 'tới lúc có trứng mà cố nhân còn chờ thì hỏi cố nhân trước'); ok(TD.ltPick('quy').ok, 'chọn trứng mới'); eq(TD.ltInfo().state, 'egg', 'có trứng mới thì thôi chờ');
 }
@@ -140,7 +141,7 @@ const hatch = (TD, k, hits) => { TD.ltPick(k); TD.S.lt.egg.w = 100; TD.ltHatchSt
 }
 /* 14. Lõi báo cho giao diện khi thú làm gì đó lúc người chơi đang xem, và im lặng lúc tính bù thời gian vắng mặt */
 { const TD = born(10), S = TD.S, calls = []; TD.hook.lt = (k, v) => calls.push(k + (v == null ? '' : ':' + v));
-  TD.ltPick('ho'); TD.tick(255, false); ok(calls.join() === 'ready', 'trứng đủ ấm: báo một lần: ' + calls); TD.tick(30, false); eq(calls.length, 1, 'không báo lặp');
+  TD.ltPick('ho'); TD.tick(170, false); ok(calls.join() === 'ready', 'trứng đủ ấm: báo một lần: ' + calls); TD.tick(30, false); eq(calls.length, 1, 'không báo lặp');
   TD.ltHatchStart(); TD.ltHatchFinish([2, 2, 2, 2, 2, 2]); calls.length = 0; S.lt.b.bond = 9.99; TD.tick(5, false); ok(calls.includes('bond:10'), 'mốc độ thân 10 có báo: ' + calls);
   calls.length = 0; S.lt.gT = 0.5; TD.tick(1, false); ok(calls.some(x => /^gift/.test(x)), 'tha quà về có báo: ' + calls);
   calls.length = 0; S.mats.core = 200; for (let i = 0; i < 12 && S.lt.b.lv < 10; i++) { S.lt.b.full = 0; TD.ltFeed('core', 12); } ok(S.lt.b.lv >= 10 && calls.includes('grown'), 'đủ cấp hóa hình có báo: cấp ' + S.lt.b.lv + ', ' + calls);
