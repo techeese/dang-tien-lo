@@ -154,7 +154,8 @@ function vMe() {
     const it = S.gear[k]; if (!it) return rw(SLOT[k], 'Chưa có. Săn yêu thú hoặc ghé phường thị.');
     const cst = TD.enhCost(k);
     return rw(`<span class="q${it.rar}">${esc(it.name)}</span>${S.glv[k] ? ' +' + S.glv[k] : ''}`, `${SLOT[k]} · ${TD.RAR[it.rar]} phẩm bậc ${it.tier + 1} · ${SLOT_EFF[k]} +${pct(TD.gearBonus(k))}`,
-      S.glv[k] < 9 ? `<button class="sm" data-act="enh" data-id="${k}" data-cost="${cst.stones}" ${S.mats.ore < cst.ore ? 'data-off="1"' : ''}>Cường hóa<small>${fmt(cst.stones)} · ${cst.ore} khoáng</small></button>` : '');
+      S.glv[k] < 9 ? `<button class="sm" data-act="enh" data-id="${k}" data-cost="${cst.stones}" ${S.mats.ore < cst.ore ? 'data-off="1"' : ''}>Cường hóa<small>${fmt(cst.stones)} · ${cst.ore} khoáng</small></button>`
+        : it.rar >= 4 && it.tier >= 8 ? '<span class="chip max" title="Thiên phẩm, bậc 9, cường hóa +9: không còn món nào mạnh hơn">Kịch trần</span>' : '<span class="chip" title="Cường hóa đã tới +9. Món phẩm hoặc bậc cao hơn vẫn mạnh hơn món này">+9 tối đa</span>');   // hết cường hóa được thì nói rõ, kẻo người chơi phải hỏi món này đã là nhất chưa
   }).join('');
   const pills = Object.keys(TD.PILLS).filter(k => S.pills[k] > 0 || k === 'hx' || k === 'tk').map(k => rw(`${TD.PILLS[k].name} <span class="d num">×${S.pills[k]}</span>`, TD.PILLS[k].desc, `<button class="sm" data-act="pill" data-id="${k}" ${S.pills[k] > 0 ? '' : 'disabled'}>Dùng</button>`)).join('');
   return `<article class="card"><header><h3>Linh căn</h3><span class="rg${r.g}">${g.name}</span></header>${elsHtml()}
@@ -394,9 +395,10 @@ function helpHtml() {
     'Thủ lĩnh Đầm Lôi Trạch, Hàn Băng Uyên, Khe Nứt Hư Không, Biển Cửu U lần lượt giữ công pháp Huyền, Địa, Thiên, Tiên phẩm.']) +
   sec('Pháp bảo', [
     'Ba ô: vũ khí (công kích), hộ giáp (sinh mệnh), linh bội (tốc độ tu luyện, thêm chút bạo kích).',
-    'Phẩm từ thấp tới cao: Phàm, Linh, Bảo, Địa, Thiên. Bậc theo đại cảnh giới của vùng rơi ra nó.',
+    'Phẩm từ thấp tới cao: Phàm, Linh, Bảo, Địa, Thiên. Bậc theo đại cảnh giới của vùng rơi ra nó, cao nhất là bậc 9 ở Độ Kiếp.',
     'Món mạnh hơn tự trang bị, món cũ và món yếu hơn tự bán lấy linh thạch.',
-    'Cường hóa: mỗi cấp thêm 10% chỉ số của món, tối đa +9. Cấp cường hóa thuộc về ô, đổi món không mất.']) +
+    'Cường hóa: mỗi cấp thêm 10% chỉ số của món, tối đa +9. Cấp cường hóa thuộc về ô, đổi món không mất.',
+    'Kịch trần là món Thiên phẩm bậc 9 cường hóa +9: vũ khí và hộ giáp +532%, linh bội +86%. Tên gọi (Vô Cực, Hỗn Nguyên, Thái Cổ, Tinh Thần; Đao, Kiếm, Bào) chỉ là tên, không đổi chỉ số.']) +
   sec('Đan dược và luyện đan', [
     ...Object.keys(TD.PILLS).map(k => `${TD.PILLS[k].name}: ${TD.PILLS[k].desc.charAt(0).toLowerCase() + TD.PILLS[k].desc.slice(1)}.`),
     'Đan độc: mỗi viên Tụ Khí Đan thêm 12%, viên sau yếu đi đúng bằng mức đan độc, từ 90% thì không uống được nữa. Tan 10% mỗi phút.',

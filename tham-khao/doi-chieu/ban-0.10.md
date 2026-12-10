@@ -97,6 +97,10 @@ Không đụng tới điều gì các hồi sau mới tiết lộ (ai trao sách
 
 Lúc đầu mình thử một cách khác: bảo đảm mỗi nhịp hoàn mỹ ít nhất 5% thanh. Đo thì thấy cách ấy làm thời gian mỗi thanh gần như không còn phụ thuộc vào độ dài thanh với người có chạm, còn người không chạm thì bị bỏ xa gấp bốn. Tính theo giây tu luyện thì nhịp chạm lớn nhỏ theo đúng mọi thứ khác trong game và không tách rời được.
 
+### Việc nhỏ làm thêm sau khi phát hành
+
+Cong chụp màn hình ba món Thiên phẩm bậc 9 +9 và hỏi "pháp bảo này là ngon nhất à". Đúng là nhất, nhưng game không nói: món hết cường hóa được chỉ mất cái nút. Giờ món Thiên phẩm bậc 9 +9 mang nhãn "Kịch trần", món +9 mà phẩm hoặc bậc còn thấp mang nhãn "+9 tối đa", và Cẩm nang ghi rõ ba cái trần (Thiên phẩm, bậc 9, +9) cùng việc tên gọi không đổi chỉ số.
+
 ## Số đo sau khi làm
 
 ### Năm phút đầu
@@ -177,7 +181,7 @@ Cách bù: hệ số lôi kiếp Kim Đan từ 0,33 xuống 0,30. Thử cả 0,2
 Chạy trên đúng những tệp được phát hành (so mã băm trước và sau).
 
 - Trong Node: `first-check.js` 326 phép thử (mới), `lt-check.js` 195, `ld-check.js` 104, `story-check.js` 682 dòng lời văn.
-- Trong Chromium khung điện thoại: `intro-flow.js` (mới) 16 trên 16 bước ở cả ba mức đồ họa; `smoke.js` 39 trên 39 ở cảnh Cổ điển và cảnh 3D bản nhẹ; `lt-flow.js` 14 trên 14 ở hai mức ấy; `gfx-check.js` 12 trên 12 ở 3D và 3D bản nhẹ; `story-flow.js` qua. Không lỗi console.
+- Trong Chromium khung điện thoại: `intro-flow.js` (mới) 16 trên 16 bước ở cả ba mức đồ họa; `smoke.js` 40 trên 40 ở cảnh Cổ điển và cảnh 3D bản nhẹ; `lt-flow.js` 14 trên 14 ở hai mức ấy; `gfx-check.js` 12 trên 12 ở 3D và 3D bản nhẹ; `story-flow.js` qua. Không lỗi console.
 - `intro-flow.js` thử: truyện tự hiện lần đầu mở game; chạm lần đầu chỉ cho hiện hết lời; đạo hiệu vừa đặt nằm trong lời thoại; tên trên bậc đá khớp tên trong game; thời gian không trôi lúc xem truyện; bỏ qua cả hai nửa; xem lại từ Thiết lập; tắt máy giữa chừng rồi mở lại; trang của đời sau; màn hình 320×568 không cắt chữ; thanh tu vi không tràn ngang khi số lớn; năm chấm, nhập định, chạm dồn; kỳ ngộ đầu tiên và thiện cảm để lại; trứng ở tầng 5; Thiên Kiêu Bảng dùng đúng mười hai cái tên.
 - Các bộ thử cũ bắt được một lỗi thật của bản này trước khi phát hành: năm chấm giữ nhịp lúc đầu nằm chung dòng với con số tu vi, tới cảnh giới cao số dài ra thì cả trang bị tràn ngang. Đã dời năm chấm ra cuối thanh.
 

@@ -111,6 +111,14 @@ const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comi
     if (!(await page.evaluate(() => TD.S.stat.bought))) throw new Error('chưa đếm mua hàng');
     await page.tap('#tab-me'); await page.waitForTimeout(300); const e = page.locator('[data-act="enh"]:not([disabled])'); if (await e.count()) { await e.first().tap(); await page.waitForTimeout(100); }
   });
+  await step('pháp bảo: món hết cường hóa được thì ghi rõ, món Thiên phẩm bậc 9 +9 ghi Kịch trần', async () => {
+    const keep = await page.evaluate(() => { const S = TD.S, k = JSON.stringify([S.gear, S.glv]); S.gear.w = {slot: 'w', tier: 8, rar: 4, name: 'Vô Cực Đao'}; S.glv.w = 9; S.gear.a = {slot: 'a', tier: 2, rar: 2, name: 'Huyền Thiết Giáp'}; S.glv.a = 9; S.gear.c = {slot: 'c', tier: 8, rar: 4, name: 'Vô Cực Ngọc Bội'}; S.glv.c = 8; return k; });
+    await page.tap('#tab-tu'); await page.waitForTimeout(200); await page.tap('#tab-me'); await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({max: [...document.querySelectorAll('#view .chip.max')].map(x => x.textContent), cap: [...document.querySelectorAll('#view .chip:not(.max)')].map(x => x.textContent).filter(x => /tối đa/.test(x)), enh: document.querySelectorAll('#view [data-act="enh"]').length, w: Math.round(TD.gearBonus('w') * 100), txt: document.querySelector('#view').innerText}));
+    await page.evaluate(k => { const S = TD.S, v = JSON.parse(k); S.gear = v[0]; S.glv = v[1]; }, keep); await page.tap('#tab-tu'); await page.waitForTimeout(200);
+    if (r.max.join() !== 'Kịch trần' || r.cap.join() !== '+9 tối đa' || r.enh !== 1) throw new Error('nhãn pháp bảo sai: ' + JSON.stringify([r.max, r.cap, r.enh]));
+    if (r.w !== 532 || !/công kích \+532%/.test(r.txt)) throw new Error('món kịch trần phải là +532%: ' + r.w);
+  });
   await step('thiết lập: sao chép + nhập lại mã', async () => {
     await page.tap('#btn-set'); await page.waitForTimeout(450); await page.locator('[data-act="export"]').tap(); await page.waitForTimeout(200);
     if ((await page.inputValue('#io')).length < 200) throw new Error('mã ngắn bất thường');
