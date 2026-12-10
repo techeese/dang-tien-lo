@@ -30,7 +30,7 @@ const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comi
   // lên Trúc Cơ qua giao diện: bảng chương, bảng chọn đạo, bảng mở mục, rồi mới tới hồi hai
   const clear = async () => { for (let i = 0; i < 6 && await page.locator('#sheet.on').count(); i++) { await page.waitForTimeout(380); const c = page.locator('#sheet [data-act="close"]'); if (await c.count()) await c.first().tap(); else await page.locator('#sheet .opt:not([disabled])').first().tap(); await page.waitForTimeout(300); } };
   await page.evaluate(() => { TD.S.evPending = false; TD.S.evT = 999; }); await clear();
-  await page.evaluate(() => { const S = TD.S; S.stage = 8; S.tu = TD.stageInfo(8).need; S.hpf = 1; S.insight = 30; S.evPending = false; S.evT = 999; S.st.cd = 0; });
+  await page.evaluate(() => { const S = TD.S; S.stage = 8; S.tu = TD.stageInfo(8).need; S.hpf = 1; S.insight = 30; S.pity = 5; S.evPending = false; S.evT = 999; S.st.cd = 0; });   // pity = 5: lần xung quan này chắc chắn thành dù ngộ tính thấp và các nhịp chạm từ ngoài trang có hụt (trước đây bài thử này thỉnh thoảng hỏng vì đúng chỗ đó)
   await clear(); await page.tap('#tab-tu'); await page.waitForTimeout(500); await page.tap('#b-break'); await ride(6000, 3); await page.waitForTimeout(1000);
   const seq = [];
   for (let i = 0; i < 8; i++) {

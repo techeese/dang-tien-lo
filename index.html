@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1720">
 <title>Đăng Tiên Lộ</title>
-<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, nuôi một linh thú đồng hành (hồ, quy hoặc lộc) từ quả trứng cho tới lúc hóa hình thành thần thú, theo một cốt truyện mười hồi có sáu kết cục, mở đầu bằng sáu trang truyện tranh. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
+<meta name="claude:search" content="Đăng Tiên Lộ là game tu tiên (xianxia, cultivation idle game) làm cho màn hình điện thoại. Người chơi chạm theo nhịp thở để tu luyện, đột phá qua mười cảnh giới từ Luyện Khí tới Chân Tiên, vượt thiên kiếp, chọn đạo lộ, lập tông môn, nuôi một linh thú đồng hành (hồ, quy hoặc lộc) từ quả trứng cho tới lúc hóa hình thành thần thú, theo một cốt truyện mười hồi có sáu kết cục, mở đầu bằng sáu trang truyện tranh. Mỗi kết cục để lại một đạo quả đổi cách chơi của đời sau khi luân hồi. Cảnh dựng bằng 3D theo lối tranh thủy mặc: một tu sĩ ngồi thiền trên đỉnh núi giữa biển mây, có nhạc nền và sổ thành tựu.">
 <meta name="description" content="Game tu tiên chạy trên trình duyệt, cảnh 3D vẽ theo lối tranh thủy mặc: thổ nạp theo nhịp, vượt thiên kiếp, chọn đạo lộ, xuống bí cảnh, thu đồ đệ, khai tông lập phái, một cốt truyện mười hồi với sáu kết cục, và Lôi Đài để đấu với bóng của bạn bè.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đăng Tiên Lộ">
@@ -131,7 +131,7 @@ h1,h2,h3{text-wrap:balance}
     <canvas id="cv3" aria-hidden="true"></canvas>
     <canvas id="cv"></canvas>
     <div class="hud">
-      <div><b id="h-name">Vô Danh</b><br><span class="num" id="h-age">16 / 100 tuổi</span></div>
+      <div><b id="h-name">Vô Danh</b><span class="h-fr" id="h-fr" aria-hidden="true"></span><br><span class="num" id="h-age">16 / 100 tuổi</span></div>
       <div class="r"><div class="stones gold" title="Linh thạch"><svg class="ic" aria-hidden="true"><use href="#i-stone"/></svg><span class="num" id="h-stones">0</span></div><button data-act="help" id="btn-help" aria-label="Cẩm nang"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></button><button data-act="set" id="btn-set" aria-label="Thiết lập"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     </div>
     <p class="hint" id="hint"></p>
@@ -161,6 +161,7 @@ h1,h2,h3{text-wrap:balance}
   .pips{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
   .pips i{width:7px;height:7px;border-radius:50%;background:#1c2f3a;border:1px solid var(--line);transition:background .15s,transform .15s}
   .pips i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+  .pips.n4 i:last-child{display:none}
   .pips.zen i{background:#f6de8c;border-color:#f6de8c;animation:pipZen .9s ease-out}
   @keyframes pipZen{0%{transform:scale(2.1);box-shadow:0 0 10px 3px rgba(246,222,140,.9)}100%{transform:scale(1.15);box-shadow:0 0 0 0 rgba(246,222,140,0)}}
   #zen{position:absolute;left:14px;bottom:12px;z-index:3;pointer-events:none;opacity:0;transform-origin:0 100%;font:700 28px/1 var(--disp);color:#f8e7a6;text-shadow:0 2px 0 rgba(6,12,16,.85),0 0 12px rgba(6,12,16,.9),0 0 24px rgba(246,222,140,.55)}
@@ -260,6 +261,40 @@ h1,h2,h3{text-wrap:balance}
 .opt small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 .sum{padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .sum.plain{list-style:none;padding-left:0}
+/* Đạo quả (bản 0.11): mỗi quả một màu, một hình ấn. --fc là màu quả, --fg là quầng sáng của nó */
+.fr{--fc:var(--gold);--fg:rgba(217,180,90,.14);border:1px solid var(--line);border-left:3px solid var(--fc);border-radius:3px;padding:12px 12px 11px;background:radial-gradient(130% 120% at 0 0,var(--fg),transparent 62%),var(--ink3);display:flex;flex-direction:column;gap:8px}
+.fr.den,.fr-n.den,.fr-t.den{--fc:#e8c46c;--fg:rgba(232,196,108,.16)}
+.fr.ve,.fr-n.ve,.fr-t.ve{--fc:#63c79e;--fg:rgba(99,199,158,.15)}
+.fr.doat,.fr-n.doat,.fr-t.doat{--fc:#f08a56;--fg:rgba(240,138,86,.16)}
+.fr.dong,.fr-n.dong,.fr-t.dong{--fc:#74b6ee;--fg:rgba(116,182,238,.15)}
+.fr.tat,.fr-n.tat,.fr-t.tat{--fc:#b9a9ee;--fg:rgba(185,169,238,.16)}
+.fr.van,.fr-n.van,.fr-t.van{--fc:#f7e199;--fg:rgba(247,225,153,.17)}
+.fr-h{display:flex;align-items:center;gap:12px}
+.fr-h > div{min-width:0}
+.fr-seal{flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:3px;color:var(--fc);background:rgba(8,18,24,.6);box-shadow:inset 0 0 0 1.5px var(--fc),inset 0 0 0 4.5px rgba(8,18,24,.7),inset 0 0 0 5.5px var(--fg)}
+.fr-ic{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fr-ic .f{fill:currentColor;fill-opacity:.2}
+.fr-ic .d{fill:currentColor;stroke:none}
+.fr h3{font:700 27px/1.05 var(--disp);letter-spacing:0;text-transform:none;color:var(--fc);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fr .kick{color:var(--dim)}
+.fr-lv{display:inline-flex;gap:5px;vertical-align:middle;padding:0 2px}
+.fr-lv i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--fc,var(--gold));opacity:.5}
+.fr-lv i.on{background:var(--fc,var(--gold));opacity:1}
+.fr-lore{font-style:italic;color:var(--dim);font-size:13.5px}
+.fr .sum{font-size:14px;gap:5px}
+.fr .sum li::marker{color:var(--fc)}
+.fr-now{font-size:12.5px;color:var(--fc);border-top:1px solid rgba(39,70,87,.6);padding-top:7px}
+.fr.glow{animation:frIn .7s ease-out both}
+.fr.glow:nth-of-type(2){animation-delay:.14s}.fr.glow:nth-of-type(3){animation-delay:.28s}.fr.glow:nth-of-type(4){animation-delay:.42s}.fr.glow:nth-of-type(5){animation-delay:.56s}.fr.glow:nth-of-type(6){animation-delay:.7s}
+.fr.glow .fr-seal{animation:frSeal 2.6s ease-in-out .5s infinite}
+@keyframes frIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes frSeal{0%,100%{box-shadow:inset 0 0 0 1.5px var(--fc),inset 0 0 0 4.5px rgba(8,18,24,.7),inset 0 0 0 5.5px var(--fg),0 0 0 0 var(--fg)}50%{box-shadow:inset 0 0 0 1.5px var(--fc),inset 0 0 0 4.5px rgba(8,18,24,.7),inset 0 0 0 5.5px var(--fg),0 0 16px 4px var(--fg)}}
+.fr-n{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;color:var(--fc,var(--gold))}
+.h-fr{display:inline-flex;gap:3px;margin-left:7px;vertical-align:-2px}
+.h-fr .fr-n{gap:0}
+.fr-t{font-weight:600;color:var(--fc,var(--gold));margin-right:4px}
+.fr-notes{border-top:1px solid rgba(39,70,87,.6);padding-top:9px;gap:6px}
+@media (prefers-reduced-motion:reduce){.fr.glow,.fr.glow .fr-seal{animation:none}}
 canvas.pet{display:block;flex:none;background:radial-gradient(ellipse at 50% 88%,rgba(143,224,192,.16),transparent 68%)}
 .lt.c{display:flex;justify-content:center}
 .opt.lt-o{display:flex;gap:12px;align-items:center}

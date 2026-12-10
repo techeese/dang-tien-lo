@@ -4,7 +4,7 @@ Game tu tiên chạy thẳng trên trình duyệt, làm cho màn hình điện t
 
 **Chơi ngay:** https://techeese.github.io/dang-tien-lo/
 
-Bản hiện tại: 0.10
+Bản hiện tại: 0.11
 
 ## Trong game có gì
 
@@ -17,7 +17,8 @@ Bản hiện tại: 0.10
 - **Bốn đạo lộ** từ Trúc Cơ: Kiếm tu, Đan tu, Thể tu, Trận tu. Mỗi đạo một cách chơi và một cây tâm pháp.
 - **Mỗi cảnh giới một việc mới:** bí cảnh ở Kim Đan, phân thân và đệ tử ở Nguyên Anh, pháp tắc ở Hóa Thần, khai tông lập phái ở Hợp Thể.
 - **Thế giới có người:** Thiên Kiêu Bảng với mười hai đồng đạo có tên, có tính nết, tự tu luyện và tự thách đấu nhau. Tên của họ chính là mười hai cái tên khắc trên bậc đá ở truyện mở đầu, và kỳ ngộ đầu tiên của mỗi đời là gặp một người trong số ấy bên suối. Tỷ thí để leo hạng, tặng lễ và luận đạo để kết giao; có kẻ thua là ghi hận.
-- **Chuyện để kể:** cốt truyện mười hồi, mỗi đại cảnh giới một hồi, lựa chọn nào cũng để lại hậu quả thật. Sáu kết cục lúc phi thăng. Truyện ký tự chép lại cả đời tu thành văn và chép ra ngoài được. Xong một đời thì luân hồi, mang đạo quả sang đời sau.
+- **Chuyện để kể:** cốt truyện mười hồi, mỗi đại cảnh giới một hồi, lựa chọn nào cũng để lại hậu quả thật. Sáu kết cục lúc phi thăng. Truyện ký tự chép lại cả đời tu thành văn và chép ra ngoài được. Xong một đời thì luân hồi.
+- **Đạo quả:** mỗi kết cục để lại một quả cho mọi đời sau, và mỗi quả đổi một phần cách chơi chứ không chỉ cộng chỉ số: nhập định sau bốn hơi thay vì năm, thiên kiếp còn nửa số đạo lôi và mỗi kiếp vượt qua để lại một lôi ấn, đòn mở đầu thiêu trước sinh mệnh yêu thú, người gặp bên suối đầu đời nhận ra mình, tri kỷ canh lò lúc vắng mặt, tiền kiếp gửi lại hạt lửa ở mỗi đại cảnh giới. Gặp lại kết cục cũ thì quả ấy chín thêm một bậc, tối đa bậc 3.
 - **Người thật:** Lôi Đài, nơi đấu với bóng của người chơi khác. Game không có máy chủ nên bóng đi bằng một đoạn mã: bấm chép lời mời, gửi tin nhắn cho bạn, họ mở link là bóng của mình lên đài của họ. Đấu đồng cảnh ép bóng về cảnh giới của người thách đấu, nên người mới vẫn đấu được với người đã tu lâu. Sau mỗi lần luân hồi, tiền kiếp của chính mình cũng lên đài.
 - **Linh thú:** từ Luyện Khí tầng 5 nhận một quả trứng trong ba (Hồ thiên về công, Quy thiên về thủ, Lộc thiên về tu). Ấp nở, cộng minh và hóa hình đều bằng nhịp chạm, mỗi loài một nhịp thở riêng. Thú hóa hình ba lần, ngồi ngay cạnh nhân vật trên cảnh, theo ra trận, đỡ thay một đạo lôi lúc độ kiếp, và tìm lại chủ ở đời sau. Chỉ nuôi một con, không rút thăm, thú không chết.
 - **Thành tựu và danh hiệu:** 41 mốc giữ qua mọi đời. Thưởng chỉ là chút minh ngộ; vài mốc cho danh hiệu để mang lên Lôi Đài.
@@ -66,6 +67,8 @@ rồi vào http://localhost:8000
 | `tools/lt-flow.js` | Chạy thử bằng Playwright trọn luồng Linh thú trên giao diện, từ chọn trứng tới gặp lại ở đời sau |
 | `tools/first5.js` | Đo mấy phút đầu bằng lõi game: ba kiểu người chơi giả lập (người mới, người quen tay, người ngồi nhìn), việc gì xảy ra vào giây thứ mấy, quãng lặng dài nhất, và ba chỉ tiêu của bản 0.10 |
 | `tools/first-check.js` | Kiểm tra các luật của bản 0.10 trong Node: thanh tu vi mới, sức nặng nhịp chạm, chuỗi giữ nhịp và nhập định, mười ba cái tên, người rửa kiếm bên suối, trứng ở tầng 5, bản lưu cũ |
+| `tools/fruit-check.js` | Kiểm tra đạo quả của bản 0.11 trong Node: từng cơ chế của sáu quả, ba bậc, thời điểm có tác dụng, đời đầu không đổi, bậc 1 không yếu hơn bản 0.10, bản lưu cũ |
+| `tools/fruit-flow.js` | Chạy thử bằng Playwright đạo quả trên giao diện: màn thức tỉnh, bốn chấm giữ nhịp, đột phá một chạm, tiên hỏa, người bên suối, thiên kiếp nửa số đạo lôi và lôi ấn, hạt lửa tiền kiếp, tri kỷ canh lò, bảng kết cục và bảng luân hồi. Đặt `DTL_FONTS` trỏ tới thư mục `@fontsource` nếu muốn ảnh chụp đúng phông |
 | `tools/intro-flow.js` | Chạy thử bằng Playwright phần mở đầu: truyện tranh hai nửa quanh màn tạo nhân vật, bỏ qua, xem lại, tắt máy giữa chừng, trang của đời sau, màn hình nhỏ, rồi mấy phút đầu trong game |
 | `tools/story-flow.js` | Chạy thử bằng Playwright luồng tự nhiên của cốt truyện: người mới vào game gặp hồi một, lên Trúc Cơ gặp hồi hai sau các bảng khác |
 | `tham-khao/` | Kho tham khảo: ghi chép và số liệu về các game tu tiên khác, bản đối chiếu ý tưởng của từng bản. Bắt đầu từ `tham-khao/MUC-LUC.md` |
@@ -148,6 +151,6 @@ Cảnh 3D dùng [three.js](https://threejs.org) (giấy phép MIT), gộp sẵn 
 
 ## Lộ trình
 
-Tám bước của lộ trình ban đầu (0.1 tới 0.8) đã xong. Bản 0.9 thêm Linh thú, hệ thống phổ biến nhất trong kho tham khảo mà game còn thiếu. Bản 0.10 làm lại năm phút đầu sau khi có người chơi thử bỏ game vì «chơi năm phút không thấy gì»: thêm truyện mở đầu, rút ngắn Luyện Khí và Trúc Cơ, cho nhịp chạm nặng tay hơn. Số đo trước và sau ở `tham-khao/doi-chieu/ban-0.10.md`.
+Tám bước của lộ trình ban đầu (0.1 tới 0.8) đã xong. Bản 0.9 thêm Linh thú, hệ thống phổ biến nhất trong kho tham khảo mà game còn thiếu. Bản 0.10 làm lại năm phút đầu sau khi có người chơi thử bỏ game vì «chơi năm phút không thấy gì»: thêm truyện mở đầu, rút ngắn Luyện Khí và Trúc Cơ, cho nhịp chạm nặng tay hơn. Số đo trước và sau ở `tham-khao/doi-chieu/ban-0.10.md`. Bản 0.11 làm lại sáu đạo quả sau khi có người chơi tới được kết cục «Dập đèn» rồi chê phần thưởng («kiếp sau lôi kiếp giảm 10%») quá nhạt: mỗi quả giờ có cơ chế riêng, có ba bậc, và bảng kết cục ghi đủ những gì theo sang đời sau. Lý do, bảng đối chiếu và số đo ở `tham-khao/doi-chieu/ban-0.11.md`.
 
 - Chưa xếp lịch: bảng chung tự cập nhật giữa người chơi. Việc này cần máy chủ; định dạng mã bóng của bản 0.7 dùng lại làm bản ghi được.

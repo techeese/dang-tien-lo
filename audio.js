@@ -47,6 +47,7 @@ const Sfx = (() => {
     /* bản 0.10: nhập định (ba tiếng chuông dâng lên trên một nốt nền), lật trang truyện, và tiếng trống trầm cho hai chỗ bất ngờ của truyện mở đầu */
     zen: t => { tone(hz(0), t, 1.5, 0.07, 'sine'); [0, 2, 4].forEach((k, i) => bell(hz(12 + PENTA[k]), t + 0.09 * i, 0.13, 1.1)); bell(hz(24 + PENTA[0]), t + 0.3, 0.09, 1.4); },
     page: t => { noise(t, 0.2, 0.05, 'bandpass', 1500, 3400, 0.8); noise(t + 0.06, 0.1, 0.03, 'highpass', 4200, 0, 0.7); },
+    fruit: t => { tone(hz(-12), t, 2.6, 0.09, 'sine'); tone(hz(-5), t + 0.1, 2.2, 0.05, 'sine'); [0, 2, 4].forEach((k, i) => pluck(hz(PENTA[k]), t + 0.17 * i, 0.09, fxG)); bell(hz(12 + PENTA[0]), t + 0.56, 0.13, 1.8); bell(hz(12 + PENTA[2]), t + 0.78, 0.1, 2); bell(hz(24), t + 1.05, 0.08, 2.6); },   /* đạo quả trổ: ba tiếng đàn đi lên rồi ba tiếng chuông ngân */
     twist: t => { tone(72, t, 0.9, 0.34, 'sine', null, 40); noise(t, 0.12, 0.16, 'lowpass', 420, 110, 0.8); bell(hz(15), t + 0.2, 0.07, 2.2); bell(hz(16), t + 0.2, 0.045, 1.8); },
     ach: t => { [0, 2, 4, 5].forEach((k, i) => bell(hz(12 + PENTA[k % 5] + (k >= 5 ? 12 : 0)), t + 0.09 * i, 0.12, 0.8)); },
     end: t => { [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => pluck(hz(PENTA[k % 5] + 12 * Math.floor(k / 5)), t + 0.34 * i, 0.12, fxG)); gong(hz(-12), t + 2.4, 0.25, 3); }

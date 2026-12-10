@@ -3,6 +3,7 @@
 // Mỗi cấu hình: đạo[:tay nghề none|casual|good[:active|idle[:bậc linh căn[:all|bare|nobc|nomh|nopt|notm|noth|nold|nolt[:cốt truyện]]]]]
 // Linh thú: Kiếm tu nuôi Hồ, Thể và Trận tu nuôi Quy, còn lại nuôi Lộc; đặt SIM_LT=ho|quy|loc để ép một loài. Đời sau (cốt truyện có chữ số) thì có cố nhân chờ sẵn.
 // Cốt truyện: mix (chọn ngẫu nhiên), t, d hoặc c (luôn theo tình, đạo, chấp), kèm một chữ số là số đời đã qua. Ví dụ kiem:casual:active:2:all:t1 = đời thứ hai, thiên về tình.
+// Đời sau mặc định mang đạo quả Tĩnh tâm bậc 1 (đời trước giữ đèn). Đặt SIM_FRUIT để đổi: SIM_FRUIT=tat, SIM_FRUIT=den:2,ve,doat (số sau dấu hai chấm là bậc), SIM_FRUIT=none là không có quả nào.
 // Đặt TH_CAL=1 để in hệ số sức chiến đấu của người chơi theo từng tiểu cảnh giới (dùng cho hai bảng TH_CL, TH_CH trong core.js)
 const fs = require('fs'), vm = require('vm');
 const core = fs.readFileSync(process.argv[2], 'utf8');
@@ -21,6 +22,7 @@ function run(cfg) {
   const TD = mk(); TD.load(null);
   let S = TD.S; S.rerolls = 9999;
   if (cfg.lives) { S.meta.lives = cfg.lives; S.meta.fruit = {den: 1}; S.meta.ends = {den: 1}; S.meta.clues = {1: 1, 2: 1}; if (cfg.lt !== false) S.meta.lt = {k: cfg.ltKind, name: 'Cố Nhân', q: 2, lv: 40, bond: 100, st: 2, n: cfg.lives - 1}; }   // đời trước: giữ đèn, đã tìm được hai manh mối
+  if (cfg.lives && process.env.SIM_FRUIT != null) { S.meta.fruit = {}; S.meta.ends = {}; for (const x of process.env.SIM_FRUIT.split(',')) { const [k, n] = x.split(':'); if (!k || k === 'none') continue; S.meta.fruit[k] = 1; S.meta.ends[k] = +n || 1; } }
   do { TD.rollChar(); } while (S.root.g !== cfg.grade);
   S.attr = {ngo: 5 + Math.min(2, cfg.lives || 0), van: 5, cot: 5}; S.rerolls = 0; TD.begin('Sim'); S = TD.S;
   const sk = SKILL[cfg.skill], active = cfg.mode === 'active';

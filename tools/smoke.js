@@ -459,8 +459,10 @@ const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comi
     const n = await page.locator('#sheet .opt').count(), off = await page.locator('#sheet .opt[disabled]').count(); if (n !== 5 || off < 1) throw new Error(`hồi mười: ${n} lựa chọn, ${off} khóa`); await shot('32-final');
     await page.waitForTimeout(380); await page.locator('#sheet .opt').first().tap(); await page.waitForTimeout(500);
     const end = await page.locator('#sheet-box').innerText(); if (!/1\/6/.test(end) || !/Người giữ đèn/.test(end) || !/Tĩnh tâm/.test(end)) throw new Error('bảng kết cục thiếu nội dung'); await shot('33-ending');
+    if (!/Đời này kết được một đạo quả/.test(end) || !/Đột phá tiểu cảnh giới không còn thất bại/.test(end) || !/Cùng theo ngươi sang đời thứ hai/i.test(end) || !/Di sản 1 đời: tu luyện \+50%/.test(end) || await page.locator('#sheet-box .fr.den').count() !== 1) throw new Error('bảng kết cục thiếu thẻ đạo quả hoặc phần mang sang đời sau');   // bản 0.11
     await page.waitForTimeout(380); await page.locator('#sheet [data-act="reAsk"]').tap(); await page.waitForTimeout(450);
     const ask = await page.locator('#sheet-box').innerText(); if (!/đời thứ hai/i.test(ask) || !/tu luyện \+50%/.test(ask) || !/Bỏ lại/i.test(ask)) throw new Error('bảng luân hồi thiếu nội dung'); await shot('34-reincarnate');
+    if (!/Đạo quả mang theo/i.test(ask) || !/Mới kết ở đời này/i.test(ask) || await page.locator('#sheet-box .fr.den').count() !== 1) throw new Error('bảng luân hồi thiếu thẻ đạo quả mang theo');   // bản 0.11
     await page.waitForTimeout(380); await page.locator('#sheet [data-act="reDo"]').tap(); await page.waitForTimeout(300); if (await page.locator('#creator.on').count()) throw new Error('luân hồi ngay từ lần bấm đầu');
     await page.locator('#sheet [data-act="reDo"]').tap(); await page.waitForTimeout(600); if (!(await page.locator('#creator.on').count())) throw new Error('không về màn tạo nhân vật');
     const cr = await page.evaluate(() => [document.querySelector('#in-name').value, document.querySelector('#cr-meta').hidden, document.querySelector('#cr-meta').textContent, document.querySelector('#cr-lead').textContent.startsWith('Lại một đêm mưa'), TD.S.meta.lives, TD.S.created, TD.S.rerolls]);
@@ -468,7 +470,10 @@ const skipCm = async pg => { for (let i = 0; i < 12 && !(await pg.locator('#comi
     await page.tap('#btn-roll'); await page.waitForTimeout(150); await page.tap('#btn-go'); await skipCm(page); await page.waitForTimeout(900);
     if (await page.locator('#creator.on').count()) throw new Error('không vào được đời hai'); if (!(await page.locator('#coach[hidden]').count())) throw new Error('hướng dẫn hiện lại ở đời hai');
     const s2 = await page.evaluate(() => { const S = TD.S; return [S.stage, S.meta.lives, S.meta.past.length, S.ck[0].v[1], TD.storyInfo().legacy, Object.keys(S.qd).length, document.querySelector('#chips').textContent.includes('Di sản 1 đời')]; });
-    if (s2.join() !== '0,1,1,2,50,0,true') throw new Error('đời hai sai: ' + s2); await shot('36-life2');
+    if (s2.join() !== '0,1,1,2,50,0,true') throw new Error('đời hai sai: ' + s2);
+    const wk = await sheetOpen() ? await page.locator('#sheet-box').innerText() : ''; if (!/Đạo quả thức tỉnh/.test(wk) || !/Tĩnh tâm/.test(wk) || !/bốn hơi là nhập định/.test(wk) || !/Tu luyện \+10%/.test(wk)) throw new Error('đời hai không có màn đạo quả thức tỉnh: ' + wk.slice(0, 120));   // bản 0.11
+    const fr = await page.evaluate(() => [TD.tapState().n, document.querySelector('#pips').classList.contains('n4'), document.querySelectorAll('#h-fr .fr-n').length, TD.S.st.f.fw, document.querySelector('#chips').textContent.includes('Tĩnh tâm: tu luyện +10%')]); if (fr.join() !== '4,true,1,1,true') throw new Error('dấu hiệu đạo quả ở đời hai sai: ' + fr);
+    await page.waitForTimeout(900); await shot('36-life2'); await closeSheet(); await shot('36b-life2-game');
   });
   await step('lôi đài: sau luân hồi, tiền kiếp lên đài và đấu được', async () => {
     const p = await page.evaluate(() => { const S = TD.S; S.tut = 1; S.stage = 6; S.tu = 0; S.hpf = 1; S.evT = 999; S.evPending = false; S.st.cd = 1e12; TD.tick(0.5, false); const i = TD.ldInfo(); return [i.open, i.list.filter(x => x.src === 'past').map(x => x.id + '|' + x.realm + '|' + x.oddsRaw + '|' + x.life).join(), i.list.every(x => !x.cd)]; });
